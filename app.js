@@ -6,6 +6,7 @@ import { setupCompare } from './ui/compare.js';
 import { setupReceipt } from './ui/receipt.js';
 import { setupMethods } from './ui/methods.js';
 import { setupYear } from './ui/year.js';
+import { setupSavings } from './ui/savings.js';
 import { setupSchoolPages } from './ui/school-pages.js';
 
 loadAnalytics();
@@ -28,6 +29,7 @@ try {
   setupReceipt(rates);
   setupMethods(schoolData);
   setupYear(getOptions);
+  setupSavings(getOptions);
   setupSchoolPages(schoolData);
 } catch (error) {
   console.error(error);

@@ -91,6 +91,7 @@ button.small { padding: .3rem .7rem; font-size: .9rem; }
 /* Notices and results */
 .note { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: .75rem .9rem; margin: 1rem 0 0; max-width: none; }
 .note a { color: inherit; }
+.note.good { background: var(--good-bg); color: var(--good); }
 .panel { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem; }
 .panel h3 { margin-top: 0; }
 .result { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
