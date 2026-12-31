@@ -30,6 +30,81 @@
       "checked": "2026-12-31"
     }
   },
+  "wireCosts": {
+    "incoming": {
+      "cad": 15,
+      "min": 14,
+      "max": 17,
+      "note": "What Canada's five biggest banks charge to receive an international wire: BMO CA$14, CIBC, Scotiabank and TD CA$15, RBC CA$17.",
+      "sourceName": "Xe's guide to Canadian bank wire fees",
+      "source": "https://www.xe.com/blog/money-transfer/a-guide-to-canadian-bank-fees-for-wire-transfers/",
+      "checked": "2026-12-31"
+    },
+    "intermediary": {
+      "usd": 25,
+      "min": 15,
+      "max": 50,
+      "isAssumption": true,
+      "note": "Banks between yours and Canada can each take US$15 to US$50. We assume US$25 in total.",
+      "sourceName": "Wise's guide to SWIFT fees",
+      "source": "https://wise.com/help/articles/3KEJruODkhi59TZbSxO2xn/what-are-swift-correspondent-fees",
+      "checked": "2026-12-31"
+    }
+  },
+  "taxes": [
+    {
+      "currency": "INR",
+      "name": "GST on currency conversion",
+      "kind": "india-gst",
+      "share": 0.18,
+      "note": "18% of a set part of the exchange (₹250 to ₹60,000), plus 18% of the bank's fee.",
+      "sourceName": "CGST Rules, Rule 32(2)",
+      "source": "https://cbic-gst.gov.in/pdf/CGST-Rules-2017-Part-A-Rules.pdf",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "INR",
+      "name": "TCS (tax collected upfront, claimable later)",
+      "kind": "upfront",
+      "threshold": 1000000,
+      "share": 0.02,
+      "loanShare": 0,
+      "note": "2% of the part above ₹10 lakh in a financial year if you pay from savings, 0% from an education loan. This assumes it is your first transfer of the year.",
+      "sourceName": "Standard Chartered India",
+      "source": "https://www.sc.bank.in/important-information/others/lrs-amendment-in-tcs/",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "NPR",
+      "name": "Education Service Fee",
+      "kind": "amount",
+      "share": 0.03,
+      "note": "3% of all foreign currency bought for study abroad.",
+      "sourceName": "Kharcha Patra, a Nepali finance guide",
+      "source": "https://kharchapatra.com/blog/pay-foreign-tuition-from-nepal-swift-tt",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "PHP",
+      "name": "Documentary stamp tax",
+      "kind": "amount",
+      "share": 0.003,
+      "note": "₱0.60 for every ₱200 sent from a peso account.",
+      "sourceName": "Wise's guide to BPI's published fees",
+      "source": "https://wise.com/ph/blog/bpi-outward-remittance",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "KES",
+      "name": "Excise duty on the fee",
+      "kind": "fee",
+      "share": 0.15,
+      "note": "15% of money transfer fees.",
+      "sourceName": "Stanbic Bank Kenya pricing guide",
+      "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/stanbicpricingguide.pdf",
+      "checked": "2026-12-31"
+    }
+  ],
   "worldBank": {
     "file": "https://datacatalogfiles.worldbank.org/ddh-published/0037898/DR0095523/rpw_dataset_2011_2025_q3.xlsx",
     "checked": "2026-12-31",
@@ -88,22 +163,30 @@
       "type": "bank",
       "availableToResidents": {
         "value": true,
-        "note": "A bank in the country, quoting its own customers.",
+        "note": "A bank in this country, quoting its own customers.",
         "sourceName": "SBI forex card rates",
         "source": "https://sbi.co.in/documents/16012/1400784/FOREX_CARD_RATES.pdf",
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.0133,
+        "value": 0.016,
         "bankRate": 65.81,
-        "midRate": 64.948,
-        "midDate": "2026-12-30",
+        "midRate": 64.776069,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
         "sourceName": "SBI forex card rates",
         "source": "https://sbi.co.in/documents/16012/1400784/FOREX_CARD_RATES.pdf",
         "checked": "2026-12-31",
         "note": "Rate for ₹10 lakh to ₹20 lakh. SBI calls it a reference rate."
       },
-      "fee": null
+      "fee": {
+        "fixed": 500,
+        "percent": 0,
+        "sourceName": "SBI foreign exchange service charges",
+        "source": "https://sbi.bank.in/documents/16012/22770835/01102026_FOREIGN+EXCHANGFE+TRANSACTION+RELATED+SERVICEW+CHARGES.pdf/b53af2e4-017a-d782-6a92-8cd5c9f963b6?t=1790851531761",
+        "checked": "2026-12-31",
+        "note": "SBI charges individuals no commission, only ₹500 for the SWIFT message. No commission on education-loan payments either."
+      }
     },
     {
       "currency": "INR",
@@ -111,16 +194,17 @@
       "type": "bank",
       "availableToResidents": {
         "value": true,
-        "note": "A bank in the country, quoting its own customers.",
+        "note": "A bank in this country, quoting its own customers.",
         "sourceName": "ICICI Bank forex card rate",
         "source": "https://www.icicibank.com/corporate/global-markets/forex/forex-card-rate",
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.0222,
+        "value": 0.0249,
         "bankRate": 66.39,
-        "midRate": 64.948,
-        "midDate": "2026-12-30",
+        "midRate": 64.776069,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
         "sourceName": "ICICI Bank forex card rate",
         "source": "https://www.icicibank.com/corporate/global-markets/forex/forex-card-rate",
         "checked": "2026-12-31",
@@ -132,7 +216,7 @@
         "sourceName": "ICICI Bank wire transfer page",
         "source": "https://www.icicibank.com/personal-banking/accounts/outward-remittance/wire-transfer",
         "checked": "2026-12-31",
-        "note": "Online transfer; ₹1,500 at a branch. GST and other banks' charges are extra."
+        "note": "Online transfer; ₹1,500 at a branch."
       }
     },
     {
@@ -141,21 +225,31 @@
       "type": "bank",
       "availableToResidents": {
         "value": true,
-        "note": "A bank in the country, quoting its own customers.",
+        "note": "A bank in this country, quoting its own customers.",
         "sourceName": "Bank of China exchange rates",
         "source": "https://www.boc.cn/sourcedb/whpj/enindex_1619.html",
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.003,
-        "bankRate": 4.6364,
-        "midRate": 4.6224,
-        "midDate": "2026-12-30",
+        "value": 0.0045,
+        "bankRate": 4.6404,
+        "midRate": 4.619578,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
         "sourceName": "Bank of China exchange rates",
         "source": "https://www.boc.cn/sourcedb/whpj/enindex_1619.html",
         "checked": "2026-12-31"
       },
-      "fee": null
+      "fee": {
+        "fixed": 150,
+        "percent": 0.001,
+        "min": 50,
+        "max": 260,
+        "sourceName": "Bank of China price list, November 2026",
+        "source": "https://pic.bankofchina.com/bocappd/pricelist/202611/P020261130358531065456.pdf",
+        "checked": "2026-12-31",
+        "note": "0.1% (¥50 to ¥260) plus ¥150 for the telex."
+      }
     },
     {
       "currency": "CNY",
@@ -163,21 +257,31 @@
       "type": "bank",
       "availableToResidents": {
         "value": true,
-        "note": "A bank in the country, quoting its own customers.",
+        "note": "A bank in this country, quoting its own customers.",
         "sourceName": "ICBC exchange rates",
         "source": "https://papi.icbc.com.cn/exchanges/ns/getLatest",
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.0036,
-        "bankRate": 4.6391,
-        "midRate": 4.6224,
-        "midDate": "2026-12-30",
+        "value": 0.0045,
+        "bankRate": 4.6402,
+        "midRate": 4.619578,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
         "sourceName": "ICBC exchange rates",
         "source": "https://papi.icbc.com.cn/exchanges/ns/getLatest",
         "checked": "2026-12-31"
       },
-      "fee": null
+      "fee": {
+        "fixed": 150,
+        "percent": 0.001,
+        "sourceName": "Dabaiketang, a Chinese guide quoting each bank's price list",
+        "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+        "checked": "2026-12-31",
+        "min": 50,
+        "max": 260,
+        "note": "0.1% (¥50 to ¥260) plus ¥150 for the telex. The 0.1% part is 20% cheaper online."
+      }
     },
     {
       "currency": "CNY",
@@ -185,21 +289,31 @@
       "type": "bank",
       "availableToResidents": {
         "value": true,
-        "note": "A bank in the country, quoting its own customers.",
+        "note": "A bank in this country, quoting its own customers.",
         "sourceName": "China Merchants Bank exchange rates",
         "source": "https://fx.cmbchina.com/api/v1/fx/rate",
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.0031,
-        "bankRate": 4.63694,
-        "midRate": 4.6224,
-        "midDate": "2026-12-30",
+        "value": 0.0041,
+        "bankRate": 4.63831,
+        "midRate": 4.619578,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
         "sourceName": "China Merchants Bank exchange rates",
         "source": "https://fx.cmbchina.com/api/v1/fx/rate",
         "checked": "2026-12-31"
       },
-      "fee": null
+      "fee": {
+        "fixed": 100,
+        "percent": 0.001,
+        "sourceName": "Dabaiketang, a Chinese guide quoting each bank's price list",
+        "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+        "checked": "2026-12-31",
+        "min": 50,
+        "max": 280,
+        "note": "0.1% (¥50 to ¥280) plus ¥100 for the telex."
+      }
     },
     {
       "currency": "VND",
@@ -207,7 +321,7 @@
       "type": "bank",
       "availableToResidents": {
         "value": true,
-        "note": "A bank in the country, quoting its own customers.",
+        "note": "A bank in this country, quoting its own customers.",
         "sourceName": "Vietcombank exchange rate feed",
         "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
         "checked": "2026-12-31"
@@ -221,7 +335,46 @@
         "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
         "checked": "2026-12-31"
       },
-      "fee": null
+      "fee": {
+        "fixed": 0,
+        "percent": 0.002,
+        "min": 200000,
+        "max": 3900000,
+        "sourceName": "Vietcombank transfer fees, from July 6, 2026",
+        "source": "https://vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/KHCN/Bieu-mau-Bieu-phi-KHCN/Update-30062026/BP-dich-vu-chuyen-tien-nuoc-ngoai.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price: 0.2%, from VND 200,000 to VND 3,900,000. A branch adds US$5 for SWIFT."
+      }
+    },
+    {
+      "currency": "NPR",
+      "name": "Nepal Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Nepal Bank forex rates",
+        "source": "https://nepalbank.com.np/forex",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0018,
+        "bankRate": 104.15,
+        "midRate": 103.966,
+        "midDate": "2026-12-30",
+        "sourceName": "Nepal Bank forex rates",
+        "source": "https://nepalbank.com.np/forex",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 1000,
+        "percent": 0.001,
+        "min": 749,
+        "sourceName": "Nepal Bank service charges",
+        "source": "https://nepalbank.com.np/digital/service-charge/remittance",
+        "checked": "2026-12-31",
+        "note": "0.10% (at least US$5) plus NPR 1,000 for SWIFT, for account holders. Charges by other banks are extra."
+      }
     },
     {
       "currency": "KES",
@@ -245,36 +398,6 @@
         "note": "NCBA says this is the average rate of the main banks, and is only indicative."
       },
       "fee": null
-    },
-    {
-      "currency": "NPR",
-      "name": "Nepal Bank",
-      "type": "bank",
-      "availableToResidents": {
-        "value": true,
-        "note": "A bank in the country, quoting its own customers.",
-        "sourceName": "Nepal Bank forex rates",
-        "source": "https://nepalbank.com.np/forex",
-        "checked": "2026-12-31"
-      },
-      "markup": {
-        "value": 0.0018,
-        "bankRate": 104.15,
-        "midRate": 103.966,
-        "midDate": "2026-12-30",
-        "sourceName": "Nepal Bank forex rates",
-        "source": "https://nepalbank.com.np/forex",
-        "checked": "2026-12-31"
-      },
-      "fee": {
-        "fixed": 1000,
-        "percent": 0.001,
-        "min": 749,
-        "sourceName": "Nepal Bank service charges",
-        "source": "https://nepalbank.com.np/digital/service-charge/remittance",
-        "checked": "2026-12-31",
-        "note": "0.10% (at least US$5) plus NPR 1,000 for SWIFT, for account holders. Charges by other banks are extra."
-      }
     }
   ],
   "noPrice": [

@@ -4,6 +4,7 @@ export const state = {
   schoolId: '',
   cad: 10000,
   dueDate: '',
+  funding: 'own', // 'loan' changes the tax India collects upfront
   quote: null, // what the school quoted: { total, fee } in home currency
   routes: null, // the results, or null before the first search
 };

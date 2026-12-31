@@ -2,6 +2,7 @@
 import { rateOn } from './rates.js';
 import { cad as cadText } from './format.js';
 import { looksWrong, markup } from './math.js';
+import { priceTransfer, upfrontTax } from './costs.js';
 import { daysBetween } from './dates.js';
 import { arrivalWindow, businessDaysBetween, deadlineStatus } from './deadline.js';
 import { findCorridor } from './corridors.js';
@@ -31,11 +32,6 @@ export function priceAt(points, cad) {
   const along = (cad - low.cad) / (high.cad - low.cad);
   const between = (key) => low[key] + (high[key] - low[key]) * along;
   return { total: between('total'), fee: Math.max(between('fee'), 0), exact: false };
-}
-
-function feeFor(fee, amount) {
-  const share = Math.min(Math.max(amount * fee.percent, fee.min ?? 0), fee.max ?? Infinity);
-  return fee.fixed + share;
 }
 
 function schoolRoute({ school, quote, providers }, reference) {
@@ -75,18 +71,30 @@ function livePrices({ corridor, cad, live, providers, today }) {
   });
 }
 
-function estimatedPrices({ corridor, cad, providers }, reference) {
+// Banks price their rate and fee separately, so we add up the whole route ourselves.
+function publishedPrices({ corridor, cad, rates, providers, today }, reference, kind) {
+  const usd = rateOn(rates, 'USD', today);
   return providers.providers.filter((p) => p.currency === corridor && usable(p)).map((p) => {
-    const exchanged = cad * reference.mid * (1 + p.markup.value);
-    const fee = p.fee ? feeFor(p.fee, exchanged) : null;
-    const days = p.type === 'bank' ? providers.typicalDays.bank : null;
+    const price = priceTransfer({
+      cad, mid: reference.mid, homePerUsd: reference.mid / usd.mid, markup: p.markup.value, fee: p.fee,
+      wireCosts: p.localPayout ? null : providers.wireCosts, incomingWire: kind === 'own-account',
+      taxes: providers.taxes.filter((tax) => tax.currency === corridor && tax.kind !== 'upfront'),
+    });
+    const days = p.localPayout ? null : providers.typicalDays.bank;
     return {
-      name: p.name, method: p.type, total: exchanged + (fee ?? 0), fee, feeKnown: Boolean(p.fee), mid: reference.mid,
+      ...price, name: p.name, method: p.type, feeKnown: Boolean(p.fee), mid: reference.mid,
       priceType: p.markup.reported ? 'estimate' : 'published', sourceName: p.markup.sourceName, source: p.markup.source, checked: p.markup.checked,
       note: [p.markup.note, p.fee?.note].filter(Boolean).join(' '),
       days: days && { min: days.min, max: days.max }, daysSources: days ? [days] : [],
     };
   });
+}
+
+// A total we were given whole, split into its fee and everything else above mid-market.
+function splitTotal({ total, fee, mid }, cad) {
+  if (total === null) return null;
+  const above = total - cad * mid;
+  return fee === null ? { markup: above, fees: null, taxes: [] } : { markup: above - fee, fees: [{ name: 'Its fee', amount: fee }], taxes: [] };
 }
 
 function steps(route, school) {
@@ -96,25 +104,27 @@ function steps(route, school) {
   if (route.kind === 'wire') {
     return [`Ask ${route.name} for a wire in Canadian dollars to the school's account.`, 'Put your student number in the message, as the school asks.'];
   }
-  return [`Send the money with ${route.name} to your own Canadian bank account.`, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
+  const send = route.sendCad > route.cad ? ` Send about ${cadText(Math.ceil(route.sendCad))}, so ${cadText(route.cad)} is left after the banks take their fees.` : '';
+  return [`Send the money with ${route.name} to your own Canadian bank account.${send}`, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
 }
 
-// search: { school, corridor, cad, quote: { total, fee } or null, rates, providers, live, today, dueDate }
+// search: { school, corridor, cad, quote: { total, fee } or null, funding: 'own' or 'loan', rates, providers, live, today, dueDate }
 export function findRoutes(search) {
-  const { school, corridor, cad, rates, today, dueDate } = search;
+  const { school, corridor, cad, rates, providers, today, dueDate, funding = 'own' } = search;
   const reference = rateOn(rates, corridor, today);
   if (!reference) return [];
 
-  const newest = new Map(); // a daily price beats an estimate
-  for (const price of [...estimatedPrices(search, reference), ...livePrices(search)]) {
-    newest.set(price.name, price);
-  }
-  const others = [...newest.values()];
+  const live = livePrices(search);
+  const others = (kind) => {
+    const isLive = (price) => live.some((l) => l.name === price.name); // a daily price beats a worked-out one
+    return [...live, ...publishedPrices(search, reference, kind).filter((p) => !isLive(p))].map((price) => ({ ...price, kind }));
+  };
   const routes = [schoolRoute(search, reference)];
-  if (school.acceptsCanadianBillPayment) routes.push(...others.map((price) => ({ ...price, kind: 'own-account' })));
-  if (school.wireAccepted) routes.push(...others.filter((p) => p.method === 'bank').map((price) => ({ ...price, kind: 'wire' })));
+  if (school.acceptsCanadianBillPayment) routes.push(...others('own-account'));
+  if (school.wireAccepted) routes.push(...others('wire').filter((p) => p.method === 'bank'));
 
   const { rule, ownAccountWarning } = findCorridor(corridor);
+  const upfront = providers.taxes.find((tax) => tax.currency === corridor && tax.kind === 'upfront');
   const complete = routes.map((route) => {
     const share = route.total === null ? null : markup(route.total, cad, route.mid);
     const arrival = arrivalWindow(route, today, school.allowDays);
@@ -123,6 +133,8 @@ export function findRoutes(search) {
       ...route,
       key: `${route.kind}-${route.name}`,
       cad, reference, arrival, uncertain,
+      costs: route.costs ?? splitTotal(route, cad),
+      upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged ?? route.total, funding) } : null,
       markup: share,
       suspicious: share !== null && looksWrong(share),
       status: dueDate ? deadlineStatus(arrival, dueDate) : null,
@@ -159,7 +171,7 @@ export function sortRoutes(routes, by) {
   const price = (r) => (r.total === null || r.suspicious ? Infinity : r.total);
   const arrives = (r) => r.arrival?.latest ?? '9999';
   const compare = (a, b) => (a === b ? 0 : a < b ? -1 : 1);
-  const order = ['school', 'app', 'bank'];
+  const order = ['school', 'app', 'exchange', 'bank'];
   const orders = {
     price: (a, b) => compare(price(a), price(b)),
     speed: (a, b) => compare(arrives(a), arrives(b)) || compare(price(a), price(b)),

@@ -30,6 +30,7 @@ export function setupSearch({ schools }, data) {
     const code = fields.corridor.value;
     const restricted = isRestricted(code);
     byId('quote-box').hidden = restricted;
+    byId('funding-box').hidden = !data.providers.taxes.some((tax) => tax.currency === code && tax.kind === 'upfront');
     byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
     byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
     form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code; });
@@ -88,7 +89,7 @@ function setupPresets(form) {
 }
 
 function readSearch(form, rates) {
-  const { amount, corridor, school, due, quoteType, total, rate: rateField, fee } = form.elements;
+  const { amount, corridor, school, due, quoteType, total, rate: rateField, fee, funding } = form.elements;
   const errors = {};
   const cadAmount = parseAmount(amount.value);
   if (!(cadAmount > 0)) errors.amount = 'Enter an amount in numbers, for example 10,000.';
@@ -115,7 +116,7 @@ function readSearch(form, rates) {
   if (Object.keys(errors).length) return { errors, search: null };
   return {
     errors,
-    search: { cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote },
+    search: { cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote, funding: funding.value },
   };
 }
 

@@ -2,7 +2,7 @@
 import { escapeHtml, link } from '../html.js';
 import { cad, day, home, percent, rate } from '../format.js';
 
-const METHODS = { school: "Your school's option", app: 'Transfer app', bank: 'Bank' };
+const METHODS = { school: "Your school's option", app: 'Transfer app', bank: 'Bank', exchange: 'Exchange house or forex service' };
 const STATUS = {
   risky: 'May arrive after your due date',
   late: 'Arrives after your due date',
@@ -57,22 +57,46 @@ function unknownPrice() {
     <p class="ask"><a href="#total" data-ask>Enter your school's quote to see your real savings.</a></p>`;
 }
 
+const range = ({ min, max, cad: fixed, usd }) => {
+  if (fixed) return ` Usually ${cad(min)} to ${cad(max)}.`;
+  return usd ? ` We assume US$${usd}; the range is US$${min} to US$${max}.` : '';
+};
+
+function costLine({ name, amount, sourceName, source: url, note }, currency, extra = '') {
+  const from = url ? `<span class="sub">${escapeHtml(note ?? '')}${extra} ${link(url, sourceName)}</span>` : '';
+  return `<div><dt>${escapeHtml(name)}${from}</dt><dd>${home(amount, currency)}</dd></div>`;
+}
+
+// Mid-market value + markup + fees + taxes = what you pay.
+function breakdown(route, currency) {
+  const { markup, fees, taxes } = route.costs;
+  const missing = route.feeKnown ? '' : '<div class="missing"><dt>Its own sending fee</dt><dd>Not published</dd></div>';
+  const lines = [
+    costLine({ name: `${cad(route.cad)} at the mid-market rate`, amount: route.cad * route.mid }, currency),
+    costLine({ name: fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', amount: markup }, currency),
+    ...(fees ?? []).map((line) => costLine({ ...line, note: line.cad || line.usd ? '' : undefined }, currency, range(line))),
+    missing,
+    ...taxes.map((line) => costLine(line, currency)),
+    `<div class="sum"><dt>${route.feeKnown ? 'Total' : 'Total so far'}<span class="sub">${percent(route.markup)} above mid-market</span></dt><dd>${home(route.total, currency)}</dd></div>`,
+  ];
+  const { upfront } = route;
+  const later = upfront?.amount > 0 && route.kind !== 'school'
+    ? `<p class="upfront"><strong>Also collected: ${home(upfront.amount, currency)} ${escapeHtml(upfront.name)}.</strong> Not part of the total. ${escapeHtml(upfront.note)} ${link(upfront.source, upfront.sourceName)}</p>`
+    : '';
+  return `<div class="breakdown"><h4>Where the money goes</h4><dl class="costs">${lines.join('')}</dl>${later}</div>`;
+}
+
 export function routeCard(route, currency) {
   const { mid, source: rateSource, date } = route.reference;
-  const fee = route.feeKnown ? (route.fee === null ? 'Included in the total' : home(route.fee, currency)) : 'Not published, so not included';
-  const facts = [
-    ['Hidden markup and fees', route.markup === null ? 'Unknown' : `${percent(route.markup)} above mid-market`],
-    ['Fee', route.total === null ? 'Unknown' : fee],
-    ['School receives', cad(route.cad)],
-    ['Time to reach the school', timing(route)],
-  ];
+  const facts = [['School receives', cad(route.cad)], ['Time to reach the school', timing(route)]];
   const warnings = [...route.warnings];
   if (route.suspicious) warnings.unshift('This price is far from the market rate. Check the amount, the currency and any missing zeros.');
-  if (!route.feeKnown) warnings.push("The bank's own fee comes on top. Ask before you send.");
+  if (!route.feeKnown) warnings.push("Its own fee comes on top. Ask before you send.");
   if (STATUS[route.status]) warnings.unshift(STATUS[route.status]);
   const good = route.badges.map((badge) => [badge, badge === 'Cheapest' ? 'best' : 'good']);
   const daySource = route.daysSources.map((d) => link(d.source, d.sourceName)).join(', ');
   const id = `card-${route.key.replace(/\W+/g, '-')}`;
+  const known = route.total !== null;
 
   return `<article class="card ${route.kind === 'school' ? 'own' : ''} ${route.badges.includes('Cheapest') ? 'cheapest' : ''}" aria-labelledby="${id}">
     <div class="card-head">
@@ -80,10 +104,11 @@ export function routeCard(route, currency) {
       <h3 id="${id}">${escapeHtml(route.name)}</h3>
       <p class="tags">${[...good, priceTag(route)].map(tag).join('')}</p>
     </div>
-    ${route.total === null ? unknownPrice() : `<div class="card-price">
-      <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : 'You pay, before the bank’s fee'}</span> ${home(route.total, currency)}</p>
+    ${known ? `<div class="card-price">
+      <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : 'You pay, before its own fee'}</span> ${home(route.total, currency)}</p>
       ${saving(route)}
-    </div>`}
+    </div>
+    ${breakdown(route, currency)}` : unknownPrice()}
     <dl class="card-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
     ${warnings.length ? `<ul class="warnings">${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>` : ''}
     <details>
@@ -93,6 +118,6 @@ export function routeCard(route, currency) {
       ${daySource ? `<p class="hint">Delivery time from ${daySource}.</p>` : ''}
       <p class="hint">Mid-market rate used: 1 CAD = ${rate(route.mid)} ${currency}${route.mid === mid ? `, ${day(date)}, ${link(rateSource.url, rateSource.name)}` : `, ${day(route.checked)}, from the same quote`}.</p>
     </details>
-    ${route.total === null ? '' : `<p class="source">${source(route)}</p>`}
+    ${known ? `<p class="source">${source(route)}</p>` : ''}
   </article>`;
 }

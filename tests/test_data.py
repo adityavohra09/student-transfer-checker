@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).parent.parent / "data"
-CURRENCIES = {"INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT"}
+CURRENCIES = {"INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT", "USD", "EUR", "HKD", "KRW", "GHS"}
 
 
 def load(name):
@@ -34,13 +34,13 @@ class Data(unittest.TestCase):
 
     def test_every_provider_number_has_a_source_and_date(self):
         data = load("providers.json")
-        numbers = [*data["typicalDays"].values(), *data["noPrice"]]
+        numbers = [*data["wireCosts"].values(), *data["taxes"], *data["typicalDays"].values(), *data["noPrice"]]
         for provider in data["liveProviders"] + data["providers"]:
             self.assertIn(provider["currency"], CURRENCIES)
             self.assertIsInstance(provider["availableToResidents"]["value"], bool, provider["name"])
             numbers.append(provider["availableToResidents"])
         for provider in data["providers"]:
-            self.assertIn(provider["type"], {"bank", "app"})
+            self.assertIn(provider["type"], {"bank", "app", "exchange"})
             self.assertTrue(-0.02 < provider["markup"]["value"] < 0.15, provider["name"])
             numbers += [provider["markup"]] + ([provider["fee"]] if provider["fee"] else [])
         for number in numbers:

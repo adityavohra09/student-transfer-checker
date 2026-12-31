@@ -4,8 +4,8 @@ export const CORRIDORS = [
   {
     code: 'INR', country: 'India', name: 'Indian rupee',
     rule: {
-      short: 'India may collect tax (TCS) on top. Not included here.',
-      text: 'India collects tax at source (TCS) on money sent abroad under the Liberalised Remittance Scheme. Since April 1, 2026, self-funded education transfers are charged 2% on the part above ₹10 lakh in a financial year; money from an education loan is not charged. TCS is not included in the costs shown here.',
+      short: 'India may collect tax upfront (TCS). We show it separately.',
+      text: 'India collects tax at source (TCS) on money sent abroad under the Liberalised Remittance Scheme. Since April 1, 2026, self-funded education transfers are charged 2% on the part above ₹10 lakh in a financial year; money from an education loan is not charged. You can claim it back when you file taxes, so we show it apart from the total. We also add the 18% GST on the currency conversion.',
       sourceName: 'Standard Chartered India',
       source: 'https://www.sc.com/in/important-information/lrs-amendment-in-tcs/',
     },

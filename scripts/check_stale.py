@@ -23,6 +23,10 @@ def old_numbers(providers, live, today):
             if provider.get(what):
                 number = provider[what]
                 check(provider["currency"], provider["name"], what, number["checked"], number["source"])
+    for name, cost in providers.get("wireCosts", {}).items():
+        check("All", f"Wire cost, {name}", "typical amount", cost["checked"], cost["source"])
+    for tax in providers.get("taxes", []):
+        check(tax["currency"], tax["name"], "tax rate", tax["checked"], tax["source"])
     for name, days in providers.get("typicalDays", {}).items():
         check("All", name, "delivery time", days["checked"], days["source"])
     for item in providers["noPrice"]:

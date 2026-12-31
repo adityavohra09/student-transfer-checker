@@ -62,6 +62,14 @@
               </div>
             </div>
 
+            <fieldset id="funding-box" class="quote" hidden>
+              <legend>Paying from</legend>
+              <div class="segments">
+                <label><input type="radio" name="funding" value="own" checked><span>Savings or income</span></label>
+                <label><input type="radio" name="funding" value="loan"><span>Education loan</span></label>
+              </div>
+              <p class="hint">India collects 2% tax upfront (TCS) above ₹10 lakh a year, but not on an education loan.</p>
+            </fieldset>
             <fieldset id="quote-box" class="quote">
               <legend>What your school's payment service quoted you <span class="optional">(optional)</span></legend>
               <div class="segments">
@@ -109,6 +117,7 @@
               <option value="school">School's option</option>
               <option value="app">Transfer apps</option>
               <option value="bank">Banks</option>
+              <option value="exchange">Exchange houses and forex</option>
             </select></label>
             <label class="check"><input type="checkbox" name="inTime"> Arrives in time</label>
             <span id="result-count" role="status"></span>
@@ -167,6 +176,8 @@
         <li><strong>Your quote:</strong> the price you typed in from your school's payment service. Without it we show "Price unknown", because payment services don't publish their markup and we won't guess. We only show savings against a real quote.</li>
         <li>We only list a provider if we could confirm that people living in that country can send with it.</li>
       </ul>
+      <h3>What we add up</h3>
+      <p>For a bank wire to your own Canadian account: the exchange-rate markup, the bank's sending fee, a typical US$25 taken by banks in the middle, a typical CA$15 your Canadian bank charges to receive it, and taxes such as India's GST. The two typical amounts are marked on each card with their range and source. Live prices are complete totals, so we don't add anything to them. We couldn't confirm whether Wise's fee in India already includes GST.</p>
       <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every school listed here accepts bill payment from a Canadian bank.</p>
       <p id="savings" class="note good" hidden></p>
       <h3>Watch out for "tuition discounts"</h3>

@@ -5,7 +5,7 @@
 
 Main source: currency-api (https://github.com/fawazahmed0/exchange-api).
 Cross-check and backup: ExchangeRate-API (https://www.exchangerate-api.com).
-Both are free, need no key and cover all ten currencies. Every day in the file
+Both are free, need no key and cover every currency we list. Every day in the file
 records which source it came from.
 """
 import argparse
@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-CURRENCIES = ["INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT"]
+CURRENCIES = ["INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT", "USD", "EUR", "HKD", "KRW", "GHS"]
 RATES_FILE = Path(__file__).parent.parent / "data" / "rates.json"
 KEEP_DAYS = 800
 PRIMARY_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{day}/v1/currencies/cad.json"

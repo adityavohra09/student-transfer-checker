@@ -2,7 +2,7 @@ import { test, equal, near, finish } from './check.js';
 import { schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline } from '../routes.js';
 
 const today = '2026-12-31';
-const rates = { sources: { x: { name: 'X', url: 'https://x' } }, days: { '2026-12-31': { source: 'x', INR: 65, NGN: 965 } } };
+const rates = { sources: { x: { name: 'X', url: 'https://x' } }, days: { '2026-12-31': { source: 'x', INR: 65, NGN: 965, USD: 0.5 } } };
 const checked = { sourceName: 'S', source: 'https://s', checked: today };
 const yes = { value: true, ...checked };
 const providers = {
@@ -13,6 +13,8 @@ const providers = {
     { currency: 'INR', name: 'SBI', type: 'bank', availableToResidents: yes, markup: { value: 0.001, ...checked }, fee: null },
   ],
   liveProviders: [{ currency: 'INR', name: 'Wise', availableToResidents: yes }],
+  wireCosts: { incoming: { cad: 15, ...checked }, intermediary: { usd: 25, ...checked } },
+  taxes: [{ currency: 'INR', kind: 'upfront', name: 'TCS', threshold: 500000, share: 0.02, loanShare: 0, ...checked }],
   noPrice: [],
 };
 const point = (cad, total, fee) => ({ cad, total, fee, mid: 65, date: today, delivery: '2027-01-04' });
@@ -55,9 +57,9 @@ test("a bank's own rate is labelled as published; someone else's report of it is
   const reported = { ...providers, providers: [{ ...providers.providers[0], markup: { value: 0.02, reported: true, ...checked } }] };
   equal(named(routes({ providers: reported }), 'ICICI').priceType, 'estimate');
 });
-test('an estimate is amount x mid x (1 + markup) + fee', () => {
+test('an estimate covers the wire costs, the markup and the fee', () => {
   const bank = named(routes(), 'ICICI');
-  equal([Math.round(bank.total), bank.priceType], [663750, 'published']);
+  equal([Math.round(bank.total), bank.priceType], [668060, 'published']);
 });
 test('savings compare each route with the school option, in CAD', () => {
   near(named(routes(), 'Wise').savingCad, 14500 / 65, 1e-9);
@@ -121,6 +123,18 @@ test('the headline names the best route, or says why there is none', () => {
   equal(headline(routes({ quote: null, live: {}, providers: { ...providers, providers: [] } })), "We don't have a full price to compare yet");
   equal(headline(routes({ quote: { total: 650100, fee: null } })), "We found nothing cheaper than your school's quote");
   equal(headline(routes({ quote: { total: 66950, fee: null } })), "Check the numbers in your school's quote");
+});
+test('every price splits into markup, fees and taxes', () => {
+  const list = routes({ quote: { total: 669500, fee: 1000 } });
+  const parts = (name) => { const { markup, fees, taxes } = named(list, name).costs; return [Math.round(markup), fees.length, taxes.length]; };
+  equal([parts('PayMyTuition'), parts('Wise'), parts('ICICI')], [[18500, 1, 0], [-2600, 1, 0], [13085, 3, 0]]);
+  equal(routes().find((r) => r.kind === 'school').costs.fees, null);
+  equal(routes({ quote: null }).find((r) => r.kind === 'school').costs, null);
+});
+test('tax collected upfront is shown apart from the total, and depends on how you pay', () => {
+  equal(named(routes(), 'Wise').upfront.amount, 3100);
+  equal(named(routes({ funding: 'loan' }), 'Wise').upfront.amount, 0);
+  equal(named(routes(), 'Wise').total, 655000);
 });
 test('each route explains itself in 2 or 3 steps', () => {
   for (const route of routes()) equal(route.steps.length >= 2 && route.steps.length <= 3, true);
