@@ -26,9 +26,9 @@ for f in tests/test_*.py; do python3 "$f"; done
 
 | File | What it holds | Updated by |
 | --- | --- | --- |
-| `data/rates.json` | Mid-market rates for 10 currencies, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
-| `data/live-quotes.json` | Wise's real prices for India, China, UAE and Philippines | Daily |
-| `data/providers.json` | Bank markups, fees and delivery times, each with a source and date | Vietcombank daily, the rest by hand |
+| `data/rates.json` | Mid-market rates for 15 currencies, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
+| `data/live-quotes.json` | Wise's real prices for India, UAE, the Philippines, Hong Kong, the US and France (China is fetched too, but not shown) | Daily |
+| `data/providers.json` | Markups, fees, wire costs, taxes and delivery times, each with a source and date | Vietcombank daily, the rest by hand |
 | `data/schools.json` | What each school accepts | By hand |
 
 The daily job is `.github/workflows/update-data.yml`. It also keeps one GitHub issue, "Prices to check by hand", listing anything older than 30 days.

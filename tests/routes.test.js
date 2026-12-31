@@ -152,4 +152,10 @@ test('the cheapest card says why it is cheaper', () => {
   equal(named(routes(), 'ICICI').why, null);
 });
 
+test('two options tied for cheapest say so', () => {
+  const [icici] = providers.providers;
+  const twins = { ...providers, liveProviders: [], providers: [icici, { ...icici, name: 'Twin' }] };
+  equal(named(routes({ quote: null, providers: twins }), 'ICICI').why, 'Same total as Twin. Pick the one you already bank with.');
+});
+
 finish('routes');

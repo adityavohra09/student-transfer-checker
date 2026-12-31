@@ -40,5 +40,21 @@ class Accessibility(unittest.TestCase):
             self.assertIn(target, ids)
 
 
+class StaticForm(unittest.TestCase):
+    """The form has to make sense before the data loads, or if a script fails."""
+    page = (ROOT / "index.html").read_text()
+
+    def test_every_common_amount_is_in_the_page(self):
+        box = self.page.split('id="presets"')[1].split("</div>")[0]
+        found = re.findall(r"id: '(\w+)', label: '([^']+)'", (ROOT / "presets.js").read_text())
+        self.assertGreater(len(found), 3)
+        for value, label in found:
+            self.assertIn(f'value="{value}"', box)
+            self.assertIn(f"<span>{label}</span>", box)
+
+    def test_quote_labels_never_show_empty_brackets(self):
+        self.assertNotIn("<span data-currency></span>", self.page)
+
+
 if __name__ == "__main__":
     unittest.main()

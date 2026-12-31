@@ -186,6 +186,7 @@ function whyCheaper(best, routes) {
   const rivals = routes.filter((r) => canWin(r) && r !== best).sort((a, b) => a.total - b.total);
   const rival = own !== best && canWin(own) ? own : rivals[0];
   const name = rival === own ? "your school's option" : rival.name;
+  if (rival.total === best.total) return `Same total as ${name}. Pick the one you already bank with.`;
   if (!rival.costs.fees || !best.costs.fees) {
     return `It costs ${percent(best.markup)} above the mid-market rate, against ${percent(rival.markup)} for ${name}.`;
   }

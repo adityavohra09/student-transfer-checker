@@ -66,9 +66,6 @@ export function setupSearch({ schools }, data) {
 function setupPresets(form) {
   const amount = form.elements.amount;
   const box = byId('presets');
-  box.innerHTML = PRESETS
-    .map((p) => `<label><input type="radio" name="preset" value="${p.id}"><span>${p.label}</span></label>`)
-    .join('');
   const choose = (id) => {
     box.querySelector(`[value=${id}]`).checked = true;
     byId('amount-hint').textContent = presetHint(id);

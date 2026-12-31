@@ -3,7 +3,7 @@
 ## What this is
 A free website that shows international students (and their parents) the true cost of paying Canadian university tuition from abroad: the visible fee plus the hidden exchange-rate markup.
 
-It works like a hotel booking site. The student searches (amount, country, school, due date, and optionally the price their school's payment service quoted), and gets one card per route their school accepts, cheapest first. Each card shows the total in home currency, hidden markup, fee, delivery time, warnings, and "Save $X vs your school's option".
+It works like a hotel booking site. The student searches (amount, country, school, due date, and optionally the price their school's payment service quoted), and gets one card per route their school accepts, cheapest first. Each card shows, in this order: the total in home currency and "Save $X" (only against a real quote), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
 
 The main alternative to the school's service is sending money with a transfer app or bank to the student's own Canadian account, then paying the school by online banking bill payment. Every school in `data/schools.json` accepts that. A direct bank wire only appears if `wireAccepted` is true.
 
@@ -24,12 +24,12 @@ I'm a first-year business + computer science student. I want this built, not tau
 
 ## Tech stack (keep it simple)
 - Plain HTML, CSS and JavaScript: `index.html`, `style.css`, `app.js`, plus small modules (`math.js`, etc.).
-- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `ui/search.js`, `ui/results.js` and `ui/route-card.js` draw them. `corridors.js` holds the countries, their rules, and the sanctioned countries where we show no options.
+- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `ui/search.js`, `ui/results.js` and `ui/route-card.js` draw them. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules.
 - Data files the page loads:
   - `data/schools.json`: each school's accepted payment channels and rules (from my research, last checked Dec 31, 2026)
-  - `data/rates.json`: mid-market rates (home currency per 1 CAD) for 10 currencies, with date and source
+  - `data/rates.json`: mid-market rates (home currency per 1 CAD) for 15 currencies, with date and source
   - `data/live-quotes.json`: today's real Wise prices at 1,000 / 5,000 / 10,000 / 25,000 CAD, overwritten daily. Other amounts are worked out between those.
-  - `data/providers.json`: bank markups and fees, delivery times, the school-channel assumption, and prices we couldn't find. Every number has a source and a checked date.
+  - `data/providers.json`: markups and fees, who can use each provider, typical wire fees, taxes, delivery times, and prices we couldn't find. Every number has a source and a checked date.
 - Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first.
 - Hosting: GitHub Pages (free). The repo is public.
 - Analytics: one privacy-friendly script (GoatCounter or similar), no cookies, no personal data.
@@ -43,11 +43,30 @@ I'm a first-year business + computer science student. I want this built, not tau
 - Always ask for the **total including fees** (or the rate plus the fee). The search assumes the quote is from today. The receipt checker asks for the **date** and uses that day's mid-market rate.
 - Every displayed price shows its **date and source**. Never show a stale number as if it were live.
 
+## Every cost we count
+For "send to your own Canadian account, then pay the bill", the total is: mid-market value + exchange-rate markup + fees + taxes.
+- **Sending fee**: the bank's own published fee. If unknown, the card says "before its own fee" and can't be "Cheapest".
+- **Wire costs** (`wireCosts`): US$25 taken by banks in the middle (our assumption, range US$15 to US$50) and CA$15 to receive the wire in Canada (range CA$14 to CA$17). A provider with `localPayout: true` pays inside Canada, so it skips both.
+- **Taxes** (`taxes`): India GST, Nepal's 3% Education Service Fee, the Philippines' stamp tax, Kenya's excise duty. India's TCS is a separate line, not in the total: "tax collected upfront, claimable later", 2% above ₹10 lakh from savings, 0% from an education loan.
+- Live prices are complete totals, so nothing is added to them.
+
 ## Where prices come from
-- **Live price**: Wise's no-key quote endpoint. Browsers can't call it (CORS), so the daily Action does. It covers INR, CNY, AED and PHP; Wise doesn't send from the other six. After its fetch date the badge changes to "Price from [date]", and after 30 days the price is dropped.
-- **Estimate**: `amount x mid-market x (1 + markup) + fee`. A bank's markup is its published CAD selling rate divided by mid-market, minus 1. If its fee isn't published, the card says so and can't be "Cheapest".
-- **School's option**: the user's own quote. If blank, 3% above mid-market. That 3% is an assumption, not a sourced number, because payment services don't publish their markup. Always label it "Estimate".
+Every card has one label:
+- **Live**: Wise's no-key quote endpoint. Browsers can't call it (CORS), so the daily Action does. It covers INR, AED, PHP, HKD, USD and EUR. After its fetch date the label becomes **Price from [date]**, and after 30 days the price is dropped.
+- **Bank's published rate (indicative)**: the provider's own published CAD selling rate, checked by hand (Vietcombank daily). Markup = that rate divided by mid-market, minus 1.
+- **Estimate**: a rate reported by someone else, such as a comparison site (`markup.reported: true`).
+- **Your quote**: the school price the user typed. If blank, the school card says "Price unknown" and no card claims a saving. Payment services don't publish their markup, and we found no sourced range.
+
+`availableToResidents`: a provider only shows if we confirmed that people living in that country can send money with it. Wise is hidden for China because mainland Chinese citizens can't use it.
+
 - **Never guess a number.** If there is no public source, add it to `noPrice` in `providers.json` instead.
+
+## Which countries are listed
+- `listedCorridors()` in `routes.js` decides: at least 2 options with a rate and a fee, besides the school's own service. A country comes back by itself once it has two.
+- Listed: India, China, Philippines, France, Nepal, Vietnam, United States, South Korea, Ghana, Hong Kong, UAE, Kenya.
+- Researched but not listed (see `noPrice`): Nigeria, Pakistan, Bangladesh, Brazil, Mexico, Colombia, Morocco, Algeria, Ukraine, Cameroon.
+- Never listed, because of sanctions: Iran, Cuba, North Korea, Russia, Syria.
+- If live prices go stale, a country that depends on them drops off the list until they update.
 
 ## What runs by itself
 `.github/workflows/update-data.yml` runs daily at 03:23 UTC:
@@ -56,9 +75,9 @@ I'm a first-year business + computer science student. I want this built, not tau
 3. `update_providers.py`: Vietcombank's public XML feed, and the World Bank's Remittance Prices Worldwide file when a new edition appears. The 2025 Q3 edition has no prices for sending money to Canada, so it adds nothing for now.
 4. `check_stale.py`: keeps one GitHub issue, "Prices to check by hand", listing everything older than 30 days.
 
-A source that fails keeps its old data and turns the run red. Every other bank in `providers.json` is checked by hand, because we haven't confirmed that its terms allow automated use.
+A source that fails keeps its old data and turns the run red. Everything else in `providers.json` is checked by hand, because we haven't confirmed that its terms allow automated use.
 
-To add a country: add it to `CORRIDORS` in `corridors.js`, `CURRENCIES` in `scripts/update_rates.py`, `COUNTRIES` in `scripts/update_providers.py` and the test lists, then run `python3 scripts/update_rates.py --backfill 365`.
+To add a country: add it to `CORRIDORS` in `corridors.js`, `CURRENCIES` in `scripts/update_rates.py`, `COUNTRIES` in `scripts/update_providers.py`, the list in `tests/corridors.test.js` and the rates in `tests/test_update_rates.py`. Add its providers to `providers.json` (Wise also needs a `liveProviders` entry). Then run `python3 scripts/update_rates.py --backfill 365`.
 
 ## Optional: sharing quotes anonymously
 If I want users' quotes to build a shared dataset, the form gets an **opt-in** "share my quote anonymously" checkbox that sends only: school, channel, corridor, CAD amount, total in home currency, date. Never names, student IDs, emails or bank details. Use a simple form service (e.g. a Google Form) and add a short privacy note. Ask me before building this. The plan is in `docs/sharing-plan.md`.
@@ -68,5 +87,5 @@ If I want users' quotes to build a shared dataset, the form gets an **opt-in** "
 - Never use or suggest made-up student IDs to get quotes.
 - Show a clear note on the site: information only, prices change, check with the provider before sending.
 - Home-country rules (India TCS, China FX quota, Nigeria Form A and its $25,000 per-semester tuition cap) appear as warnings with a source link, never as legal advice. Nigeria: the transfer-app route may not be allowed for tuition, so say so.
-- Iran, Cuba, North Korea, Russia and Syria: show the "contact student accounts" message and no options.
+- Never list Iran, Cuba, North Korea, Russia or Syria. The note under the country picker sends those students to their school's student accounts office.
 - Warn against unofficial agents and "tuition discount" offers: schools flag these as scams.

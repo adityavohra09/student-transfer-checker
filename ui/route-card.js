@@ -9,12 +9,12 @@ const STATUS = {
   unknown: "Ask how long it takes, so you don't miss your due date",
 };
 
-function priceTag({ priceType, checked }) {
+function priceTag({ priceType, checked, method }) {
   if (priceType === 'live') return ['Live', 'live'];
   if (priceType === 'daily') return [`Price from ${day(checked)}`, 'plain'];
   return {
     yours: ['Your quote', 'plain'],
-    published: ["Bank's published rate (indicative)", 'plain'],
+    published: [`${method === 'bank' ? "Bank's published" : 'Published'} rate (indicative)`, 'plain'],
     unknown: ['Price unknown', 'warn'],
     estimate: ['Estimate', 'plain'],
   }[priceType];
@@ -42,7 +42,7 @@ function timing({ days, arrival, kind }) {
 function source(route) {
   const from = route.source ? link(route.source, route.sourceName) : route.sourceName;
   if (route.priceType === 'yours') return `Based on ${from}.`;
-  if (route.priceType === 'published') return `Worked out from ${from}, checked ${day(route.checked)}. The bank can change it before you send.`;
+  if (route.priceType === 'published') return `Worked out from ${from}, checked ${day(route.checked)}. It can change before you send.`;
   if (route.priceType === 'estimate') return `Estimate, based on ${from}, checked ${day(route.checked)}.`;
   const nearby = route.exact ? '' : ' Worked out from their prices for nearby amounts.';
   return `${from}, bank transfer price fetched ${day(route.checked)}.${nearby}`;
@@ -108,7 +108,7 @@ export function routeCard(route, currency) {
       <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : 'You pay, before its own fee'}</span> ${home(route.total, currency)}</p>
       ${saving(route)}
     </div>
-    ${route.why ? `<p class="why"><strong>Why it's cheaper:</strong> ${escapeHtml(route.why)}</p>` : ''}
+    ${route.why ? `<p class="why"><strong>${route.why.startsWith('Same') ? 'Tied:' : "Why it's cheaper:"}</strong> ${escapeHtml(route.why)}</p>` : ''}
     ${breakdown(route, currency)}` : unknownPrice()}
     <dl class="card-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
     ${warnings.length ? `<ul class="warnings">${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>` : ''}
