@@ -1,17 +1,21 @@
 import { test, equal, finish } from './check.js';
-import { CORRIDORS, findCorridor } from '../corridors.js';
+import { CORRIDORS, findCorridor, RESTRICTED, isRestricted } from '../corridors.js';
 
-test('covers the seven launch currencies', () => {
-  equal(CORRIDORS.map((c) => c.code), ['INR', 'CNY', 'NGN', 'PKR', 'AED', 'KES', 'VND']);
+test('covers the ten currencies', () => {
+  equal(CORRIDORS.map((c) => c.code), ['INR', 'CNY', 'NGN', 'PKR', 'AED', 'KES', 'VND', 'PHP', 'NPR', 'BDT']);
 });
-test('every country rule links to an https source', () => {
-  for (const { rule } of CORRIDORS) if (rule) equal(rule.source.startsWith('https://'), true);
+test('every country rule has a short label, a full text and an https source', () => {
+  for (const { rule } of CORRIDORS) {
+    if (rule) equal([Boolean(rule.short), Boolean(rule.text), rule.source.startsWith('https://')], [true, true, true]);
+  }
 });
-test('India, China and Nigeria carry a rule', () => {
-  equal(CORRIDORS.filter((c) => c.rule).map((c) => c.code), ['INR', 'CNY', 'NGN']);
+test('Nigeria and Pakistan warn about tuition going through your own account', () => {
+  equal(CORRIDORS.filter((c) => c.ownAccountWarning).map((c) => c.code), ['NGN', 'PKR']);
 });
-test('only Nigeria is marked as uncertain for the transfer-app route', () => {
-  equal(CORRIDORS.filter((c) => c.appRouteUncertain), [findCorridor('NGN')]);
+test('countries that payment services refuse are never treated as a corridor', () => {
+  equal(RESTRICTED.includes('Iran'), true);
+  equal([isRestricted('Iran'), isRestricted('INR')], [true, false]);
+  equal(findCorridor('Iran'), undefined);
 });
 
 finish('corridors');

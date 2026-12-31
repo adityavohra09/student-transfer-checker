@@ -1,12 +1,11 @@
 """Checks the data files. Run with: python3 tests/test_data.py"""
 import json
-import re
 import unittest
 from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).parent.parent / "data"
-CURRENCIES = {"INR", "CNY", "NGN", "PKR", "AED", "KES", "VND"}
+CURRENCIES = {"INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT"}
 
 
 def load(name):
@@ -33,17 +32,32 @@ class Data(unittest.TestCase):
                 self.assertIn(entry["source"], rates["sources"])
                 self.assertTrue(all(entry[code] > 0 for code in CURRENCIES))
 
-    def test_quotes_are_complete(self):
-        for quote in load("quotes.json")["quotes"]:
-            with self.subTest(quote):
-                self.assertIn(quote["currency"], CURRENCIES)
-                self.assertIn(quote["kind"], {"school", "alternative"})
-                self.assertGreater(quote["cad"], 0)
-                self.assertGreater(quote["total"], quote["fee"] or 0)
-                self.assertTrue(re.fullmatch(r"\d{4}-\d\d-\d\d", quote["date"]))
-                self.assertTrue(quote["source"].startswith("https://") and quote["sourceName"])
-                self.assertTrue(quote["days"] is None or quote["days"]["min"] <= quote["days"]["max"])
-                self.assertIn("time", quote)
+    def test_every_provider_number_has_a_source_and_date(self):
+        data = load("providers.json")
+        numbers = [data["school"], *data["typicalDays"].values(), *data["noPrice"]]
+        for provider in data["providers"]:
+            self.assertIn(provider["currency"], CURRENCIES)
+            self.assertIn(provider["type"], {"bank", "app"})
+            self.assertTrue(-0.02 < provider["markup"]["value"] < 0.15, provider["name"])
+            numbers += [provider["markup"]] + ([provider["fee"]] if provider["fee"] else [])
+        for number in numbers:
+            with self.subTest(number):
+                date.fromisoformat(number["checked"])
+                self.assertTrue(number["source"].startswith("https://"))
+                self.assertTrue(number.get("sourceName") or number.get("why"))
+
+    def test_daily_quotes_are_complete(self):
+        quotes = load("live-quotes.json")["quotes"]
+        self.assertEqual(set(quotes), CURRENCIES)
+        for currency, providers in quotes.items():
+            for name, entry in providers.items():
+                with self.subTest(f"{currency} {name}"):
+                    self.assertIn(entry["type"], {"bank", "app"})
+                    self.assertTrue(entry["source"].startswith("https://"))
+                    for point in entry["points"]:
+                        date.fromisoformat(point["date"])
+                        self.assertGreater(point["total"], point["fee"])
+                        self.assertTrue(-0.02 < point["total"] / (point["cad"] * point["mid"]) - 1 < 0.15)
 
 
 if __name__ == "__main__":

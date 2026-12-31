@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import update_rates as ur
 
-GOOD = {"INR": 64.9, "CNY": 4.6, "NGN": 965.1, "PKR": 192.5, "AED": 2.55, "KES": 90.2, "VND": 18069.1}
+GOOD = {"INR": 64.9, "CNY": 4.6, "NGN": 965.1, "PKR": 192.5, "AED": 2.55, "KES": 90.2, "VND": 18069.1, "PHP": 44.4, "NPR": 103.9, "BDT": 87.0}
 
 
 class Extract(unittest.TestCase):
@@ -55,6 +55,15 @@ class PickRates(unittest.TestCase):
     def test_fails_loudly_with_no_source_at_all(self):
         with self.assertRaisesRegex(ValueError, "no source"):
             ur.pick_rates(None, None)
+
+
+class Backfill(unittest.TestCase):
+    def test_a_day_missing_a_new_currency_is_fetched_again(self):
+        full = {code: 1 for code in ur.CURRENCIES}
+        days = {"2026-01-01": full, "2026-01-02": {"INR": 1}}
+        self.assertTrue(ur.is_complete(days, "2026-01-01"))
+        self.assertFalse(ur.is_complete(days, "2026-01-02"))
+        self.assertFalse(ur.is_complete(days, "2026-01-03"))
 
 
 if __name__ == "__main__":

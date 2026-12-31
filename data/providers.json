@@ -1,0 +1,236 @@
+{
+  "note": "Prices we checked by hand or that a script refreshes. markup is the share added to the mid-market rate (bankRate / midRate - 1). fee is in home currency; null means we couldn't find it. See scripts/update_providers.py.",
+  "school": {
+    "value": 0.03,
+    "isAssumption": true,
+    "sourceName": "our assumption, because payment services don't publish their markup",
+    "source": "https://convera.com/en-au/solutions/international-payments-educational-institutions/",
+    "checked": "2026-12-31"
+  },
+  "typicalDays": {
+    "PayMyTuition": {
+      "min": 2,
+      "max": 10,
+      "sourceName": "University of Manitoba's PayMyTuition guide",
+      "source": "https://umanitoba.ca/sites/default/files/2026-09/paymytuition-payments-guide-outside-canada.pdf",
+      "checked": "2026-12-31"
+    },
+    "Convera": {
+      "min": 2,
+      "max": 7,
+      "sourceName": "University of Waterloo's Convera page",
+      "source": "https://uwaterloo.ca/finance/student-financial-services/how-become-fees-arranged/payment-options/making-payment-bank-outside-canada/convera-frequently-asked-questions",
+      "checked": "2026-12-31"
+    },
+    "Flywire": {
+      "min": 4,
+      "max": 6,
+      "sourceName": "Flywire help centre",
+      "source": "https://help.flywire.com/hc/en-us/articles/360018462220-Payment-Status-Where-is-my-money",
+      "checked": "2026-12-31"
+    },
+    "bank": {
+      "min": 1,
+      "max": 10,
+      "sourceName": "Laurier's payment page (bank wires take up to 10 business days)",
+      "source": "https://students.wlu.ca/paymentoptions",
+      "checked": "2026-12-31"
+    }
+  },
+  "worldBank": {
+    "file": "https://datacatalogfiles.worldbank.org/ddh-published/0037898/DR0095523/rpw_dataset_2011_2025_q3.xlsx",
+    "checked": "2026-12-31",
+    "pricesIntoCanada": 0
+  },
+  "providers": [
+    {
+      "currency": "INR",
+      "name": "State Bank of India",
+      "type": "bank",
+      "markup": {
+        "value": 0.0133,
+        "bankRate": 65.81,
+        "midRate": 64.948,
+        "midDate": "2026-12-30",
+        "sourceName": "SBI forex card rates",
+        "source": "https://sbi.co.in/documents/16012/1400784/FOREX_CARD_RATES.pdf",
+        "checked": "2026-12-31",
+        "note": "Rate for ₹10 lakh to ₹20 lakh. SBI calls it a reference rate."
+      },
+      "fee": null
+    },
+    {
+      "currency": "INR",
+      "name": "ICICI Bank",
+      "type": "bank",
+      "markup": {
+        "value": 0.0222,
+        "bankRate": 66.39,
+        "midRate": 64.948,
+        "midDate": "2026-12-30",
+        "sourceName": "ICICI Bank forex card rate",
+        "source": "https://www.icicibank.com/corporate/global-markets/forex/forex-card-rate",
+        "checked": "2026-12-31",
+        "note": "ICICI calls this rate indicative."
+      },
+      "fee": {
+        "fixed": 750,
+        "percent": 0,
+        "sourceName": "ICICI Bank wire transfer page",
+        "source": "https://www.icicibank.com/personal-banking/accounts/outward-remittance/wire-transfer",
+        "checked": "2026-12-31",
+        "note": "Online transfer; ₹1,500 at a branch. GST and other banks' charges are extra."
+      }
+    },
+    {
+      "currency": "CNY",
+      "name": "Bank of China",
+      "type": "bank",
+      "markup": {
+        "value": 0.003,
+        "bankRate": 4.6364,
+        "midRate": 4.6224,
+        "midDate": "2026-12-30",
+        "sourceName": "Bank of China exchange rates",
+        "source": "https://www.boc.cn/sourcedb/whpj/enindex_1619.html",
+        "checked": "2026-12-31"
+      },
+      "fee": null
+    },
+    {
+      "currency": "CNY",
+      "name": "ICBC",
+      "type": "bank",
+      "markup": {
+        "value": 0.0036,
+        "bankRate": 4.6391,
+        "midRate": 4.6224,
+        "midDate": "2026-12-30",
+        "sourceName": "ICBC exchange rates",
+        "source": "https://papi.icbc.com.cn/exchanges/ns/getLatest",
+        "checked": "2026-12-31"
+      },
+      "fee": null
+    },
+    {
+      "currency": "CNY",
+      "name": "China Merchants Bank",
+      "type": "bank",
+      "markup": {
+        "value": 0.0031,
+        "bankRate": 4.63694,
+        "midRate": 4.6224,
+        "midDate": "2026-12-30",
+        "sourceName": "China Merchants Bank exchange rates",
+        "source": "https://fx.cmbchina.com/api/v1/fx/rate",
+        "checked": "2026-12-31"
+      },
+      "fee": null
+    },
+    {
+      "currency": "VND",
+      "name": "Vietcombank",
+      "type": "bank",
+      "markup": {
+        "value": 0.0135,
+        "bankRate": 18312.24,
+        "midRate": 18069.1,
+        "midDate": "2026-12-30",
+        "sourceName": "Vietcombank exchange rate feed",
+        "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
+        "checked": "2026-12-31"
+      },
+      "fee": null
+    },
+    {
+      "currency": "KES",
+      "name": "Kenyan banks (average)",
+      "type": "bank",
+      "markup": {
+        "value": 0.0625,
+        "bankRate": 95.82,
+        "midRate": 90.1803,
+        "midDate": "2026-12-30",
+        "sourceName": "NCBA Bank forex rates",
+        "source": "https://ncbagroup.com/ke/forex-rates/",
+        "checked": "2026-12-31",
+        "note": "NCBA says this is the average rate of the main banks, and is only indicative."
+      },
+      "fee": null
+    },
+    {
+      "currency": "NPR",
+      "name": "Nepal Bank",
+      "type": "bank",
+      "markup": {
+        "value": 0.0018,
+        "bankRate": 104.15,
+        "midRate": 103.966,
+        "midDate": "2026-12-30",
+        "sourceName": "Nepal Bank forex rates",
+        "source": "https://nepalbank.com.np/forex",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 1000,
+        "percent": 0.001,
+        "min": 749,
+        "sourceName": "Nepal Bank service charges",
+        "source": "https://nepalbank.com.np/digital/service-charge/remittance",
+        "checked": "2026-12-31",
+        "note": "0.10% (at least US$5) plus NPR 1,000 for SWIFT, for account holders. Charges by other banks are extra."
+      }
+    }
+  ],
+  "noPrice": [
+    {
+      "currency": "NGN",
+      "name": "Any Nigerian bank",
+      "why": "No bank page we could open shows a naira rate for Canadian dollars. The Central Bank allows a 0.1% commission plus the cost of foreign banks.",
+      "source": "https://www.cbn.gov.ng/Out/2026/CCD/Signed%20Guide%20to%20Charges%20April%202026.pdf",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "PKR",
+      "name": "Any Pakistani bank",
+      "why": "Only cash (open market) rates were readable, and those are not bank transfer rates.",
+      "source": "https://www.forex.pk/open_market_rates.asp",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "BDT",
+      "name": "Any Bangladeshi bank",
+      "why": "Bangladesh Bank publishes a reference rate, but no bank page we could open shows its selling rate for Canadian dollars.",
+      "source": "https://www.bb.org.bd/en/index.php/econdata/exchangerate",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "PHP",
+      "name": "BDO, BPI and Metrobank",
+      "why": "No published peso selling rate or fee for transfers to Canada.",
+      "source": "https://www.bpi.com.ph/personal/bank/remit-and-transfer/send-money",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "AED",
+      "name": "Remitly and OFX",
+      "why": "Both send from the UAE to Canada, but their pages show no fixed price.",
+      "source": "https://www.remitly.com/ae/en/canada",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "AED",
+      "name": "Emirates NBD and Al Ansari",
+      "why": "No published dirham rate for Canadian dollars that we could read.",
+      "source": "https://www.emiratesnbd.com/en/personal-banking/schedule-of-charges",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "INR",
+      "name": "BookMyForex, Niyo, DBS and Axis Bank",
+      "why": "They send to Canada, but we could not confirm a full price with fees.",
+      "source": "https://www.axis.bank.in/forex/send-money-abroad/send-money-to-canada",
+      "checked": "2026-12-31"
+    }
+  ]
+}

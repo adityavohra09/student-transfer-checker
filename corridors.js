@@ -1,8 +1,10 @@
 // Home currencies we support, with the home-country rules worth knowing about.
+// short: shown on every card. ownAccountWarning: shown on routes that use your own Canadian account.
 export const CORRIDORS = [
   {
     code: 'INR', country: 'India', name: 'Indian rupee',
     rule: {
+      short: 'India may collect tax (TCS) on top. Not included here.',
       text: 'India collects tax at source (TCS) on money sent abroad under the Liberalised Remittance Scheme. Since April 1, 2026, self-funded education transfers are charged 2% on the part above ₹10 lakh in a financial year; money from an education loan is not charged. TCS is not included in the costs shown here.',
       sourceName: 'Standard Chartered India',
       source: 'https://www.sc.com/in/important-information/lrs-amendment-in-tcs/',
@@ -11,6 +13,7 @@ export const CORRIDORS = [
   {
     code: 'CNY', country: 'China', name: 'Chinese yuan',
     rule: {
+      short: "Counts toward China's yearly US$50,000 exchange quota.",
       text: 'China sets a yearly foreign-exchange quota equal to US$50,000 per person. For tuition, banks can ask for an admission letter and a fee statement from the school.',
       sourceName: 'Bank of China',
       source: 'https://www.boc.cn/en/pbservice/pb4/200806/t20080626_1323972.html',
@@ -18,18 +21,66 @@ export const CORRIDORS = [
   },
   {
     code: 'NGN', country: 'Nigeria', name: 'Nigerian naira',
-    appRouteUncertain: true,
+    ownAccountWarning: 'This route may not be allowed for tuition from Nigeria. Ask your bank first.',
     rule: {
+      short: 'Tuition needs Form A and is capped at US$25,000 per semester.',
       text: 'Tuition from Nigeria goes through a bank using Form A, with a limit of US$25,000 per semester. Sending tuition through a transfer app to your own Canadian account may not be allowed, so ask your bank before you rely on that route.',
       sourceName: 'Nairametrics, quoting the Central Bank of Nigeria manual',
       source: 'https://nairametrics.com/2026/06/04/cbn-raises-tuition-fee-remittance-limit-to-25000-for-nigerians-studying-abroad/',
     },
   },
-  { code: 'PKR', country: 'Pakistan', name: 'Pakistani rupee' },
+  {
+    code: 'PKR', country: 'Pakistan', name: 'Pakistani rupee',
+    ownAccountWarning: 'Banks in Pakistan may only send tuition straight to the school. Ask your bank first.',
+    rule: {
+      short: 'Education transfers are capped at US$70,000 a year.',
+      text: 'Banks in Pakistan can send up to US$70,000 per student per calendar year for education, with proof from the school. The State Bank has told banks to send tuition straight to the school, so using your own Canadian account may not be possible.',
+      sourceName: 'Uni2study, quoting the State Bank of Pakistan (not an official page)',
+      source: 'https://www.uni2study.com/articles/pakistans-state-bank-rules-for-remitting-education-funds-to-the-united-states',
+    },
+  },
   { code: 'AED', country: 'United Arab Emirates', name: 'UAE dirham' },
   { code: 'KES', country: 'Kenya', name: 'Kenyan shilling' },
-  { code: 'VND', country: 'Vietnam', name: 'Vietnamese dong' },
+  {
+    code: 'VND', country: 'Vietnam', name: 'Vietnamese dong',
+    rule: {
+      short: "Your bank will ask for the school's fee notice.",
+      text: "For study abroad, Vietnamese banks base the amount you can send on the school's notice of tuition and other costs. Have that notice ready.",
+      sourceName: 'LuatVietnam',
+      source: 'https://english.luatvietnam.vn/legal-updates/levels-of-foreign-currencies-bought-transferred-and-carried-abroad-892-92780-article.html',
+    },
+  },
+  { code: 'PHP', country: 'Philippines', name: 'Philippine peso' },
+  {
+    code: 'NPR', country: 'Nepal', name: 'Nepalese rupee',
+    rule: {
+      short: 'Needs a No Objection Certificate (NOC).',
+      text: "Banks in Nepal ask for the education ministry's original No Objection Certificate (NOC), your enrolment documents and the school's invoice before they send tuition.",
+      sourceName: 'Rastriya Banijya Bank',
+      source: 'https://rbb.com.np/content/swift',
+    },
+  },
+  {
+    code: 'BDT', country: 'Bangladesh', name: 'Bangladeshi taka',
+    rule: {
+      short: 'Needs a bank "student file".',
+      text: 'From Bangladesh, education money goes through a "student file" you open at a bank with your offer letter. The bank can pay the school or your own account abroad, and normally sends one semester at a time.',
+      sourceName: 'Prothom Alo',
+      source: 'https://en.prothomalo.com/amp/story/youth/education/yjd8x5vr1c',
+    },
+  },
 ];
+
+// School payment partners say they can't take payments from these places.
+export const RESTRICTED = ['Cuba', 'Iran', 'North Korea', 'Russia', 'Syria'];
+export const RESTRICTED_SOURCES = [
+  { name: 'Convera policy, published by LSE', url: 'https://info.lse.ac.uk/staff/divisions/Finance-Division/Fees-Income-and-Credit-Control/Payments-from-sanctioned-countries' },
+  { name: 'Flywire policy, published by the University of Greenwich', url: 'https://studentcentre.gre.ac.uk/knowledgebase/article/KA-10290/en-us' },
+];
+
+export function isRestricted(value) {
+  return RESTRICTED.includes(value);
+}
 
 export function findCorridor(code) {
   return CORRIDORS.find((corridor) => corridor.code === code);

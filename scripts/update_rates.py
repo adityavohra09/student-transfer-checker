@@ -5,7 +5,7 @@
 
 Main source: currency-api (https://github.com/fawazahmed0/exchange-api).
 Cross-check and backup: ExchangeRate-API (https://www.exchangerate-api.com).
-Both are free, need no key and cover all seven currencies. Every day in the file
+Both are free, need no key and cover all ten currencies. Every day in the file
 records which source it came from.
 """
 import argparse
@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-CURRENCIES = ["INR", "CNY", "NGN", "PKR", "AED", "KES", "VND"]
+CURRENCIES = ["INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT"]
 RATES_FILE = Path(__file__).parent.parent / "data" / "rates.json"
 KEEP_DAYS = 800
 PRIMARY_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{day}/v1/currencies/cad.json"
@@ -41,8 +41,12 @@ def add_day(days, day, rates, source, keep=KEEP_DAYS):
     return {key: merged[key] for key in sorted(merged)[-keep:]}
 
 
-def get_json(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "rates-updater"})
+def is_complete(days, day):
+    return all(code in days.get(day, {}) for code in CURRENCIES)
+
+
+def get_json(url, headers=None):
+    request = urllib.request.Request(url, headers={"User-Agent": "rates-updater", **(headers or {})})
     with urllib.request.urlopen(request, timeout=20) as response:
         return json.load(response)
 
@@ -96,7 +100,7 @@ def main():
     days = json.loads(RATES_FILE.read_text())["days"] if RATES_FILE.exists() else {}
 
     latest = pick_rates(attempt(fetch_primary), attempt(fetch_backup))
-    if latest[0] not in days:
+    if not is_complete(days, latest[0]):
         days = add_day(days, *latest)
 
     missing = []
@@ -109,7 +113,7 @@ def main():
 
     wanted = [str(date.today() - timedelta(days=n)) for n in range(1, past + 1)]
     with ThreadPoolExecutor(8) as pool:
-        for result in pool.map(fetch_past, [day for day in wanted if day not in days]):
+        for result in pool.map(fetch_past, [day for day in wanted if not is_complete(days, day)]):
             if result:
                 days = add_day(days, *result, "currency-api")
     save(days)
