@@ -7,16 +7,16 @@ The student **enters their own school's quote** (from PayMyTuition, Convera, Fly
 
 Information only, not financial advice. The site never moves money, never logs into anyone's accounts, and never asks for bank details, passwords, student IDs or names.
 
-## Who I am (read this first)
-I'm a first-year business + computer science student and a **beginner programmer**. I need to understand every line well enough to explain it in an interview.
+## How to work with me (read this first)
+I'm a first-year business + computer science student. I want this built, not taught.
 
-- Build **one feature at a time**, the smallest working version first.
-- Before writing code, tell me in 2 to 3 sentences what you're about to do and why.
-- After each change, explain what changed in plain English, file by file.
-- Prefer simple, readable code over clever code. No frameworks unless I ask.
-- When you introduce a new concept (e.g. `fetch`, JSON, a test, GitHub Actions), explain it in one short paragraph.
+- Just build. Don't ask for permission between steps; work through the build order on your own.
+- Build one feature at a time, test it, commit it with a clear message, then move to the next.
+- After each feature, give me a 2 to 3 line summary: what it does and how I can see it working. No code walkthroughs unless I ask.
+- Only stop to ask me when you genuinely need a decision (a design choice, an account I have to create, or data only I can get).
+- Prefer simple, readable code over clever code. No frameworks unless there's a strong reason.
 - If I ask for something that's a bad idea, say so once and suggest a better way. Then do what I decide.
-- Commit after every working feature with a clear message. Never commit secrets or API keys.
+- Never commit secrets or API keys.
 
 ## Tech stack (keep it simple)
 - Plain HTML, CSS and JavaScript: `index.html`, `style.css`, `app.js`, plus small modules (`math.js`, etc.).
@@ -38,7 +38,7 @@ I'm a first-year business + computer science student and a **beginner programmer
 - Every displayed price shows its **date and source**. Never show a stale number as if it were live.
 
 ## Features, in build order
-Build in this order. Don't start the next one until the current one works, has tests where there's math, and has been explained to me. Everything below ships before launch.
+Build in this order. Don't start the next one until the current one works and has tests where there's math. Everything below ships before launch.
 
 1. **Project skeleton**: page layout, mobile-first CSS, empty sections, disclaimer in the footer.
 2. **Math module** (`math.js`) + its tests.
