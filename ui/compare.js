@@ -1,6 +1,7 @@
 // "Compare your options": the quote form and the list of prices.
 import { byId, escapeHtml } from '../html.js';
-import { cad, home, day } from '../format.js';
+import { buildOption } from '../options.js';
+import { cad, home, day, percent } from '../format.js';
 import { findSchool } from '../schools.js';
 import { state, setState, onChange } from '../state.js';
 import { todayIso } from '../dates.js';
@@ -8,7 +9,7 @@ import { field, providerField, fillProviders, showErrors, clearErrorsOnInput, re
 
 let nextId = 1;
 
-export function setupCompare({ schools }) {
+export function setupCompare({ schools }, rates) {
   const form = byId('quote-form');
   byId('quote-fields').innerHTML = [
     providerField('quote', 'Who gave you this price?'),
@@ -39,15 +40,21 @@ export function setupCompare({ schools }) {
     document.querySelectorAll('#compare [data-currency]').forEach((span) => { span.textContent = state.corridor; });
     byId('quote-amount').textContent = state.cad ? cad(state.cad) : 'the amount above';
     fillProviders(form, findSchool(schools, state.schoolId));
-    showQuotes();
+    showQuotes(rates);
   };
   onChange(show);
   show();
 }
 
-function showQuotes() {
-  byId('options').innerHTML = state.quotes
-    .filter((q) => q.currency === state.corridor)
-    .map((q) => `<p>${escapeHtml(q.provider)}: ${home(q.total, q.currency)} for ${cad(q.cad)}, your quote from ${day(q.date)}</p>`)
-    .join('') || '<p class="empty">Add your school\'s quote above to see what it really costs.</p>';
+function showQuotes(rates) {
+  const quotes = state.quotes.filter((q) => q.currency === state.corridor);
+  if (!state.cad || !quotes.length) {
+    byId('options').innerHTML = '<p class="empty">Add your school\'s quote above to see what it really costs.</p>';
+    return;
+  }
+  byId('options').innerHTML = quotes
+    .map((quote) => buildOption(quote, { cad: state.cad, rates }))
+    .map((o) => `<p><strong>${escapeHtml(o.provider)}</strong>, ${day(o.date)}: ${home(o.total, o.currency)} to deliver ${cad(o.cadDelivered)}.
+      ${o.cost ? `True cost ${cad(o.cost.extraCad)} (${percent(o.cost.markup)}).` : 'No mid-market rate for that date.'}</p>`)
+    .join('');
 }

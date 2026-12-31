@@ -14,7 +14,7 @@ try {
     loadJson('data/rates.json'),
   ]);
   setupPayment(schoolData, rates);
-  setupCompare(schoolData);
+  setupCompare(schoolData, rates);
 } catch (error) {
   console.error(error);
   document.getElementById('load-error').hidden = false;

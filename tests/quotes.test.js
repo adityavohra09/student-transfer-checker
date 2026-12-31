@@ -20,8 +20,9 @@ test('a future date is refused', () => equal(Object.keys(checkQuote({ ...good, d
 test('a fee must be smaller than the total it is part of', () => {
   equal(Object.keys(checkQuote({ ...good, fee: '1345000' }, today).errors), ['fee']);
 });
-test('delivery days must be a sensible whole number', () => {
-  equal(['2.5', '0', '90', 'x'].map((days) => Object.keys(checkQuote({ ...good, days }, today).errors)[0]), ['days', 'days', 'days', 'days'].map((x, i) => (i === 1 ? undefined : x)));
+test('delivery days must be a whole number up to 60', () => {
+  const daysError = (days) => 'days' in checkQuote({ ...good, days }, today).errors;
+  equal(['0', '14', '2.5', '90', 'x'].map(daysError), [false, false, true, true, true]);
 });
 test('school services and alternatives are told apart', () => {
   equal(['Flywire', 'Wise', 'Bank wire'].map(channelKind), ['school', 'alternative', 'alternative']);
