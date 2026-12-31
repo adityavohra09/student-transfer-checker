@@ -89,7 +89,14 @@
 
     <section id="methods" aria-labelledby="methods-title">
       <h2 id="methods-title">Bank transfer or credit card?</h2>
-      <!-- slot:methods -->
+      <p>Schools that take credit cards often add a percentage fee, and a card from outside Canada can add another on top. Paying a bill from a Canadian bank account avoids both.</p>
+      <div class="field">
+        <label for="foreign-fee">Your card's foreign-transaction fee, in % (optional)</label>
+        <input id="foreign-fee" type="text" inputmode="decimal" autocomplete="off" aria-describedby="foreign-hint foreign-error">
+        <p id="foreign-hint" class="hint">Leave this empty for a Canadian card. Your bank lists the fee in the card's terms.</p>
+        <p id="foreign-error" class="error"></p>
+      </div>
+      <div id="methods-result" class="result" aria-live="polite"></div>
     </section>
 
     <section id="receipt" aria-labelledby="receipt-title">
