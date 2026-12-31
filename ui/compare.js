@@ -74,6 +74,7 @@ export function setupCompare({ schools }, rates, referenceQuotes) {
   };
   onChange(show);
   show();
+  return currentOptions;
 }
 
 function verdict(options) {
@@ -90,6 +91,6 @@ function verdict(options) {
   const headline = extraCad > 0
     ? `Your ${school.provider} quote costs ${cad(extraCad)} more than the mid-market rate.`
     : `Your ${school.provider} quote is at or below the mid-market rate. That is unusually good, so double-check the numbers.`;
-  const next = options.length > 1 ? 'None of the other options here beat it.' : 'Now add a price from Wise, Remitly or your bank to see if you can do better.';
+  const next = options.length > 1 ? 'We found no cheaper option we can recommend. Check the notes on each one below.' : 'Now add a price from Wise, Remitly or your bank to see if you can do better.';
   return `<p class="big">${headline}</p><p>${next}</p>`;
 }
