@@ -68,13 +68,20 @@
       </form>
       <div class="result">
         <div id="verdict" aria-live="polite"></div>
-        <div id="sort-field" class="field sort" hidden>
+        <div id="result-controls" class="grid" hidden>
+        <div class="field">
+          <label for="due-date">Tuition due date (optional)</label>
+          <input id="due-date" type="date" aria-describedby="due-hint">
+          <p id="due-hint" class="hint">Shows which options would arrive in time if you sent the money today. Weekends are skipped; public holidays can add more days.</p>
+        </div>
+        <div id="sort-field" class="field">
           <label for="sort">Sort by</label>
           <select id="sort">
             <option value="cost">Lowest true cost</option>
             <option value="speed">Fastest delivery</option>
             <option value="method">Method</option>
           </select>
+        </div>
         </div>
         <div id="options"></div>
       </div>

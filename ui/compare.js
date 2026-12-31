@@ -40,6 +40,7 @@ export function setupCompare({ schools }, rates, referenceQuotes) {
 
   const sort = byId('sort');
   sort.addEventListener('change', () => showOptions(currentOptions()));
+  byId('due-date').addEventListener('change', ({ target }) => setState({ dueDate: target.value }));
   byId('options').addEventListener('click', ({ target }) => {
     const id = Number(target.dataset.remove);
     if (id) setState({ quotes: state.quotes.filter((q) => q.id !== id) });
@@ -56,9 +57,13 @@ export function setupCompare({ schools }, rates, referenceQuotes) {
   }) : []);
 
   const showOptions = (options) => {
-    byId('sort-field').hidden = options.length < 2;
+    byId('result-controls').hidden = !options.length;
     byId('verdict').innerHTML = verdict(options);
-    byId('options').innerHTML = options.length ? optionsTable(sortOptions(options, sort.value), findSchool(schools, state.schoolId)) : '';
+    byId('options').innerHTML = options.length ? optionsTable(sortOptions(options, sort.value), {
+      school: findSchool(schools, state.schoolId),
+      today: todayIso(),
+      dueDate: state.dueDate,
+    }) : '';
   };
 
   const show = () => {

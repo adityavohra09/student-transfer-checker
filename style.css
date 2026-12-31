@@ -109,7 +109,7 @@ dl.facts dd { margin: 0; }
 
 /* Comparison table: cards on phones, a real table on wide screens */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.sort { max-width: 16rem; margin: 1rem 0; }
+#result-controls { margin: 1rem 0; }
 .options, .options tbody, .options tr, .options th, .options td { display: block; }
 .options thead { display: none; }
 .options { width: 100%; font-variant-numeric: tabular-nums; }

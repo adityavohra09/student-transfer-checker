@@ -1,31 +1,32 @@
 // The comparison table. On phones, CSS turns each row into a card.
 import { escapeHtml, link } from '../html.js';
+import { arrivalWindow, deadlineStatus } from '../deadline.js';
 import { cad, home, percent, rate, day } from '../format.js';
 
-const COLUMNS = ['Option', 'True cost', 'Visible fee', 'Exchange markup', 'You pay', 'Arrives in Canada', 'Mid-market rate', 'Price from'];
+const COLUMNS = ['Option', 'True cost', 'Visible fee', 'Exchange markup', 'You pay', 'Delivered', 'Mid-market rate', 'Price from'];
 
-export function optionsTable(options, school) {
+export function optionsTable(options, context) {
   const head = COLUMNS.map((name) => `<th scope="col">${name}</th>`).join('');
   return `<table class="options">
     <caption class="visually-hidden">Ways to pay, with the true cost of each</caption>
     <thead><tr>${head}</tr></thead>
-    <tbody>${options.map((option) => row(option, school)).join('')}</tbody>
+    <tbody>${options.map((option) => row(option, context)).join('')}</tbody>
   </table>`;
 }
 
-function row(option, school) {
+function row(option, context) {
   const { cost, reference, currency } = option;
   const cells = [
-    cost ? `<strong>${cad(cost.extraCad)}</strong> <span class="sub">${percent(cost.markup)} above mid-market</span>` : 'Unknown',
+    cost ? `<strong>${cad(cost.extraCad)}</strong> <span class="sub">${percent(Math.abs(cost.markup))} ${cost.markup < 0 ? 'below' : 'above'} mid-market</span>` : 'Unknown',
     cost && cost.feeCad !== null ? cad(cost.feeCad) : 'Not shown separately',
     cost && cost.exchangeCad !== null ? cad(cost.exchangeCad) : 'Included in true cost',
     `${option.estimated ? 'About ' : ''}${home(option.total, currency)}`,
-    cad(option.cadDelivered),
+    `${cad(option.cadDelivered)} ${arrival(option, context)}`,
     reference ? `${rate(reference.mid)} <span class="sub">${currency} per CAD, ${day(reference.date)}, ${link(reference.source.url, reference.source.name)}</span>` : 'No rate for that date',
     priceSource(option),
   ];
   return `<tr class="${option.cheapest ? 'cheapest' : ''}">
-    <th scope="row">${name(option, school)}</th>
+    <th scope="row">${name(option, context.school)}</th>
     ${cells.map((cell, i) => `<td data-label="${COLUMNS[i + 1]}"><span>${cell}</span></td>`).join('')}
   </tr>`;
 }
@@ -38,6 +39,20 @@ function name(option, school) {
     ? `<button type="button" class="quiet small" data-remove="${option.id}" aria-label="Remove ${escapeHtml(option.provider)}">Remove</button>`
     : '';
   return `${escapeHtml(option.provider)} ${tags(option, school)}<span class="sub">${route}</span>${remove}`;
+}
+
+const STATUS_TAGS = {
+  'in time': ['good', 'Arrives in time'],
+  risky: ['warn', 'Might be late'],
+  late: ['bad', 'Too late'],
+  unknown: ['warn', 'Ask how long it takes'],
+};
+
+function arrival(option, { school, today, dueDate }) {
+  const window = arrivalWindow(option, today, school?.allowDays);
+  const when = window ? `by about ${day(window.latest)}` : 'delivery time not given';
+  const [kind, text] = STATUS_TAGS[deadlineStatus(window, dueDate)];
+  return `<span class="sub">${when}</span>${dueDate ? `<span class="tag ${kind}">${text}</span>` : ''}`;
 }
 
 // Every price says when it was given and by whom, and whether we had to scale it.

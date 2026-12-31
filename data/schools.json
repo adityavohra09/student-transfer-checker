@@ -40,7 +40,8 @@
       "wireAccepted": null,
       "canadianCreditCard": "Not accepted",
       "source": "https://uwaterloo.ca/finance/student-financial-services/how-become-fees-arranged/payment-options/making-payment-bank-outside-canada",
-      "notes": "Allow 14 days for international payments; bill payment takes 1 to 3 business days."
+      "notes": "Allow 14 days for international payments; bill payment takes 1 to 3 business days.",
+      "allowDays": 14
     },
     {
       "id": "mcmaster",
@@ -94,7 +95,8 @@
       "wireAccepted": false,
       "canadianCreditCard": "Through PayMyTuition, Canadian cards only, convenience fee",
       "source": "https://www.uottawa.ca/study/fees-financial-support/student-accounts/payment-fees",
-      "notes": "Convera required from outside Canada; about 14 days to process."
+      "notes": "Convera required from outside Canada; about 14 days to process.",
+      "allowDays": 14
     },
     {
       "id": "york",
