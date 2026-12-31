@@ -3,6 +3,8 @@ import { CORRIDORS, findCorridor } from '../corridors.js';
 import { byId, escapeHtml, link } from '../html.js';
 import { findSchool } from '../schools.js';
 import { schoolCard } from './school-card.js';
+import { PRESETS, presetHint } from '../presets.js';
+import { parseAmount } from '../math.js';
 import { state, setState, onChange } from '../state.js';
 
 export function setupPayment(schoolData) {
@@ -20,12 +22,56 @@ export function setupPayment(schoolData) {
     .join('');
   school.addEventListener('change', () => setState({ schoolId: school.value }));
 
+  setupAmount();
+
   const show = () => {
     showCountryRule();
     showSchool(schoolData);
   };
   onChange(show);
   show();
+}
+
+function setupAmount() {
+  const presets = byId('presets');
+  const amount = byId('amount');
+
+  presets.innerHTML = PRESETS
+    .map((p) => `<label><input type="radio" name="preset" value="${p.id}">${p.label}</label>`)
+    .join('');
+
+  const choose = (id) => {
+    presets.querySelector(`[value=${id}]`).checked = true;
+    byId('amount-hint').textContent = presetHint(id);
+  };
+
+  const readAmount = () => {
+    const cad = parseAmount(amount.value);
+    const valid = cad > 0;
+    amount.setAttribute('aria-invalid', String(!valid));
+    byId('amount-error').textContent = valid ? '' : 'Enter an amount in numbers, for example 20,000.';
+    setState({ cad: valid ? cad : null });
+  };
+
+  presets.addEventListener('change', (event) => {
+    const preset = PRESETS.find((p) => p.id === event.target.value);
+    choose(preset.id);
+    if (preset.cad) {
+      amount.value = preset.cad.toLocaleString('en-CA');
+      readAmount();
+    } else {
+      amount.focus();
+      amount.select();
+    }
+  });
+  amount.addEventListener('input', () => {
+    choose('custom');
+    readAmount();
+  });
+
+  choose('tuition');
+  amount.value = '20,000';
+  readAmount();
 }
 
 function showSchool({ schools, lastChecked }) {

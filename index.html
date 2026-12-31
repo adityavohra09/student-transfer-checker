@@ -44,7 +44,16 @@
           <select id="school"><option value="">Choose your school</option></select>
         </div>
       </div>
-      <!-- slot:amount -->
+      <fieldset>
+        <legend>What are you paying for?</legend>
+        <div id="presets" class="chips"></div>
+      </fieldset>
+      <div class="field">
+        <label for="amount">Amount that must arrive, in Canadian dollars</label>
+        <input id="amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amount-hint amount-error">
+        <p id="amount-hint" class="hint"></p>
+        <p id="amount-error" class="error"></p>
+      </div>
       <div id="country-rule" class="note" hidden></div>
       <div id="school-info" class="panel" hidden></div>
     </section>
