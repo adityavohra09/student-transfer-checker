@@ -74,4 +74,9 @@ test('prices older than two weeks are marked old and not recommended', () => {
 });
 test('a price is not old at exactly two weeks', () => equal(buildOption(quote, { ...context, today: '2027-01-13' }).old, false));
 
+test('a likely typo does not sort to the top as the lowest cost', () => {
+  const options = compare([quote, wise, { ...slow, total: 1300 }]);
+  equal(sortOptions(options, 'cost').map((o) => o.provider), ['Wise', 'Convera', 'Bank wire']);
+});
+
 finish('options');

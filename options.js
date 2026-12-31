@@ -65,7 +65,7 @@ function cheapestOf(options) {
 }
 
 export function sortOptions(options, by) {
-  const cost = (option) => option.cost?.extraCad ?? Infinity;
+  const cost = (option) => (option.cost && !option.suspicious ? option.cost.extraCad : Infinity);
   const speed = (option) => option.days?.max ?? Infinity;
   const compare = (a, b) => (a === b ? 0 : a - b);
   const orders = {
