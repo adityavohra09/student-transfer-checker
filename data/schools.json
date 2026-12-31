@@ -1,0 +1,302 @@
+{
+  "lastChecked": "2026-12-31",
+  "note": "wireAccepted: true = yes, false = no, null = not stated by the school",
+  "schools": [
+    {
+      "id": "laurier",
+      "name": "Wilfrid Laurier University",
+      "province": "ON",
+      "officialChannels": [
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "Not accepted",
+      "source": "https://students.wlu.ca/paymentoptions",
+      "notes": "CIBC International Student Pay ended Dec 16, 2026. Rejects Flywire, Western Union, Plastiq, MPOWER and wires outside PayMyTuition."
+    },
+    {
+      "id": "uoft",
+      "name": "University of Toronto",
+      "province": "ON",
+      "officialChannels": [
+        "Convera",
+        "Flywire"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "2.5% fee",
+      "source": "https://registrar.utoronto.ca/fees-payments/payment-options",
+      "notes": "No wire transfers or Interac e-Transfer."
+    },
+    {
+      "id": "waterloo",
+      "name": "University of Waterloo",
+      "province": "ON",
+      "officialChannels": [
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Not accepted",
+      "source": "https://uwaterloo.ca/finance/student-financial-services/how-become-fees-arranged/payment-options/making-payment-bank-outside-canada",
+      "notes": "Allow 14 days for international payments; bill payment takes 1 to 3 business days."
+    },
+    {
+      "id": "mcmaster",
+      "name": "McMaster University",
+      "province": "ON",
+      "officialChannels": [
+        "Convera",
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "2.25% fee",
+      "source": "https://registrar.mcmaster.ca/payment-methods",
+      "notes": ""
+    },
+    {
+      "id": "western",
+      "name": "Western University",
+      "province": "ON",
+      "officialChannels": [
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Not stated",
+      "source": "https://registrar.uwo.ca/student_finances/fees_refunds/fee_payment_methods/international_payments.html",
+      "notes": "Discourages third-party services other than Convera."
+    },
+    {
+      "id": "queens",
+      "name": "Queen's University",
+      "province": "ON",
+      "officialChannels": [
+        "PayMyTuition",
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Through PayMyTuition",
+      "source": "https://www.queensu.ca/registrar/tuition-fees/how-to-pay",
+      "notes": ""
+    },
+    {
+      "id": "uottawa",
+      "name": "University of Ottawa",
+      "province": "ON",
+      "officialChannels": [
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "Through PayMyTuition, Canadian cards only, convenience fee",
+      "source": "https://www.uottawa.ca/study/fees-financial-support/student-accounts/payment-fees",
+      "notes": "Convera required from outside Canada; about 14 days to process."
+    },
+    {
+      "id": "york",
+      "name": "York University",
+      "province": "ON",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Through Flywire",
+      "source": "https://students.yorku.ca/sfs/paying-my-account",
+      "notes": ""
+    },
+    {
+      "id": "tmu",
+      "name": "Toronto Metropolitan University",
+      "province": "ON",
+      "officialChannels": [
+        "Convera",
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "Not accepted",
+      "source": "https://www.torontomu.ca/current-students/tuition-fees/pay-tuition-fees/",
+      "notes": ""
+    },
+    {
+      "id": "guelph",
+      "name": "University of Guelph",
+      "province": "ON",
+      "officialChannels": [
+        "PayMyTuition",
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Not stated",
+      "source": "https://uoguelph.ca/studentexperience/international/new-students/banking",
+      "notes": ""
+    },
+    {
+      "id": "carleton",
+      "name": "Carleton University",
+      "province": "ON",
+      "officialChannels": [
+        "Convera",
+        "Flywire"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "Not stated",
+      "source": "https://carleton.ca/studentaccounts/fee-payment/payment-methods/payment-from-outside-canada/",
+      "notes": "Warns about tuition 'discount' scams."
+    },
+    {
+      "id": "mcgill",
+      "name": "McGill University",
+      "province": "QC",
+      "officialChannels": [
+        "Convera",
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Not stated",
+      "source": "https://www.mcgill.ca/student-accounts/your-account/payment/make-payment-outside-canada",
+      "notes": "Direct wire only by request."
+    },
+    {
+      "id": "concordia",
+      "name": "Concordia University",
+      "province": "QC",
+      "officialChannels": [
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "2.65% fee",
+      "source": "https://www.concordia.ca/students/financial/tuition-fees/paying.html",
+      "notes": ""
+    },
+    {
+      "id": "umontreal",
+      "name": "Université de Montréal",
+      "province": "QC",
+      "officialChannels": [
+        "Convera",
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Not stated",
+      "source": "https://registraire.umontreal.ca/droits-de-scolarite/payer-une-facture",
+      "notes": ""
+    },
+    {
+      "id": "ubc",
+      "name": "University of British Columbia",
+      "province": "BC",
+      "officialChannels": [
+        "TransferMate"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "1.75% fee on certain payments",
+      "source": "https://students.ubc.ca/enrolment/finances/paying-tuition",
+      "notes": "TransferMate inside TouchNet."
+    },
+    {
+      "id": "sfu",
+      "name": "Simon Fraser University",
+      "province": "BC",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "2.25% credit, 1.5% debit (Flywire)",
+      "source": "https://www.sfu.ca/students/enrolment-services/fees/how-to-pay/payments-with-flywire.html",
+      "notes": ""
+    },
+    {
+      "id": "uvic",
+      "name": "University of Victoria",
+      "province": "BC",
+      "officialChannels": [
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": true,
+      "canadianCreditCard": "Not stated",
+      "source": "https://uvic.ca/graduate/admissions/how-to-apply/pay-your-acceptance-deposit",
+      "notes": "Wires accepted if Convera isn't possible; routing banks often deduct about $25."
+    },
+    {
+      "id": "ualberta",
+      "name": "University of Alberta",
+      "province": "AB",
+      "officialChannels": [
+        "Convera",
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Through PayMyTuition or Convera",
+      "source": "https://www.ualberta.ca/en/admissions-programs/tuition/international-tuition-payment-options.html",
+      "notes": "CIBC Student Pay ended Dec 20, 2026."
+    },
+    {
+      "id": "ucalgary",
+      "name": "University of Calgary",
+      "province": "AB",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "Through Flywire",
+      "source": "https://ucalgary.ca/registrar/finances/pay-your-fees",
+      "notes": ""
+    },
+    {
+      "id": "usask",
+      "name": "University of Saskatchewan",
+      "province": "SK",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "2.5% fee",
+      "source": "https://teamdynamix.usask.ca/TDClient/33/Portal/KB/Article/4696/Tuition-and-Fees-Payment",
+      "notes": ""
+    },
+    {
+      "id": "umanitoba",
+      "name": "University of Manitoba",
+      "province": "MB",
+      "officialChannels": [
+        "PayMyTuition"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": null,
+      "canadianCreditCard": "2.5% fee",
+      "source": "https://umanitoba.ca/registrar/tuition-fees/pay-your-tuition",
+      "notes": ""
+    },
+    {
+      "id": "dal",
+      "name": "Dalhousie University",
+      "province": "NS",
+      "officialChannels": [
+        "Convera"
+      ],
+      "acceptsCanadianBillPayment": true,
+      "wireAccepted": false,
+      "canadianCreditCard": "Convenience fee",
+      "source": "https://www.dal.ca/admissions/money_matters/tuition_payments/Payment_Options/International_Payments.html",
+      "notes": "No cash or wire transfers."
+    }
+  ]
+}
