@@ -4,6 +4,7 @@ import { setupCompare } from './ui/compare.js';
 import { setupReceipt } from './ui/receipt.js';
 import { setupMethods } from './ui/methods.js';
 import { setupYear } from './ui/year.js';
+import { setupSchoolPages } from './ui/school-pages.js';
 
 async function loadJson(path) {
   const response = await fetch(path);
@@ -22,6 +23,7 @@ try {
   setupReceipt(rates);
   setupMethods(schoolData);
   setupYear(getOptions);
+  setupSchoolPages(schoolData);
 } catch (error) {
   console.error(error);
   document.getElementById('load-error').hidden = false;
