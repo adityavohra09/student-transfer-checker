@@ -30,6 +30,8 @@
       <!-- slot:share -->
     </div>
 
+    <p id="load-error" class="note" role="alert" hidden>Some of the data didn't load. Check your connection and reload the page.</p>
+
     <section id="setup" aria-labelledby="setup-title">
       <h2 id="setup-title">Your payment</h2>
       <div class="grid">
@@ -37,11 +39,14 @@
           <label for="corridor">Sending from</label>
           <select id="corridor"></select>
         </div>
-        <!-- slot:school -->
+        <div class="field">
+          <label for="school">Your school</label>
+          <select id="school"><option value="">Choose your school</option></select>
+        </div>
       </div>
       <!-- slot:amount -->
       <div id="country-rule" class="note" hidden></div>
-      <!-- slot:school-info -->
+      <div id="school-info" class="panel" hidden></div>
     </section>
 
     <section id="compare" aria-labelledby="compare-title">

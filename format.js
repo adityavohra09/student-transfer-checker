@@ -1,0 +1,24 @@
+// Turns numbers and dates into text.
+export function cad(amount) {
+  const size = Math.abs(amount);
+  const digits = size < 100 && !Number.isInteger(size) ? 2 : 0;
+  const text = size.toLocaleString('en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${amount < 0 && Number(size.toFixed(digits)) > 0 ? '-' : ''}CA$${text}`;
+}
+
+export function home(amount, currency) {
+  const digits = amount < 100 ? 2 : 0;
+  return `${currency} ${amount.toLocaleString('en-CA', { maximumFractionDigits: digits })}`;
+}
+
+export function percent(share) {
+  return `${(share * 100).toFixed(2)}%`;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// '2026-12-31' becomes 'Dec 31, 2026'
+export function day(isoDate) {
+  const [year, month, date] = isoDate.split('-').map(Number);
+  return `${MONTHS[month - 1]} ${date}, ${year}`;
+}

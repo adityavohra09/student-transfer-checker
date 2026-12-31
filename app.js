@@ -1,4 +1,16 @@
 // Starts the page. Each feature is set up from its own file in ui/.
 import { setupPayment } from './ui/setup.js';
 
-setupPayment();
+async function loadJson(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response.json();
+}
+
+try {
+  const schoolData = await loadJson('data/schools.json');
+  setupPayment(schoolData);
+} catch (error) {
+  console.error(error);
+  document.getElementById('load-error').hidden = false;
+}
