@@ -22,3 +22,8 @@ export function day(isoDate) {
   const [year, month, date] = isoDate.split('-').map(Number);
   return `${MONTHS[month - 1]} ${date}, ${year}`;
 }
+
+// Exchange rates need more digits when they are small (AED) than when they are large (VND).
+export function rate(value) {
+  return value.toLocaleString('en-CA', { minimumSignificantDigits: 5, maximumSignificantDigits: 5 });
+}
