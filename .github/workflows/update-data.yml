@@ -47,7 +47,12 @@ jobs:
           git commit -m "Update prices and rates" -- data
           git push
           # A push made by this job doesn't start other workflows, so start the publish job directly.
-          gh workflow run site.yml --ref "$GITHUB_REF_NAME"
+          # GitHub sometimes answers with a server error, so try up to three times.
+          for wait in 15 30 0; do
+            gh workflow run site.yml --ref "$GITHUB_REF_NAME" && exit 0
+            sleep "$wait"
+          done
+          exit 1
 
       - name: Keep one open issue listing old prices
         run: |
