@@ -3,22 +3,27 @@
   python3 scripts/update_rates.py                  add the latest day
   python3 scripts/update_rates.py --backfill 365   add past days too
 
-Source: currency-api (https://github.com/fawazahmed0/exchange-api), free, no key,
-covers all seven currencies and keeps daily history.
+Main source: currency-api (https://github.com/fawazahmed0/exchange-api).
+Cross-check and backup: ExchangeRate-API (https://www.exchangerate-api.com).
+Both are free, need no key and cover all seven currencies. Every day in the file
+records which source it came from.
 """
 import argparse
 import json
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 CURRENCIES = ["INR", "CNY", "NGN", "PKR", "AED", "KES", "VND"]
 RATES_FILE = Path(__file__).parent.parent / "data" / "rates.json"
 KEEP_DAYS = 800
 PRIMARY_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{day}/v1/currencies/cad.json"
+BACKUP_URL = "https://open.er-api.com/v6/latest/CAD"
+MAX_DISAGREEMENT = 0.05
 SOURCES = {
     "currency-api": {"name": "currency-api", "url": "https://github.com/fawazahmed0/exchange-api"},
+    "exchangerate-api": {"name": "ExchangeRate-API", "url": "https://www.exchangerate-api.com"},
 }
 
 
@@ -47,6 +52,34 @@ def fetch_primary(day="latest"):
     return data["date"], extract(data["cad"])
 
 
+def fetch_backup():
+    data = get_json(BACKUP_URL)
+    day = datetime.fromtimestamp(data["time_last_update_unix"], timezone.utc).date()
+    return str(day), extract(data["rates"])
+
+
+def pick_rates(primary, backup):
+    """Choose what to publish. Each argument is (day, rates), or None if that source failed."""
+    if not primary and not backup:
+        raise ValueError("no source is working")
+    if not primary:
+        return (*backup, "exchangerate-api")
+    if backup:
+        for code in CURRENCIES:
+            gap = abs(backup[1][code] / primary[1][code] - 1)
+            if gap > MAX_DISAGREEMENT:
+                raise ValueError(f"sources disagree on {code} by {gap:.0%}, so nothing was saved")
+    return (*primary, "currency-api")
+
+
+def attempt(fetch):
+    try:
+        return fetch()
+    except Exception as error:
+        print(f"{fetch.__name__} failed: {error}")
+        return None
+
+
 def save(days):
     """One line per day, so changes are easy to read in Git."""
     lines = ",\n".join(f'    "{day}": {json.dumps(rates)}' for day, rates in days.items())
@@ -62,19 +95,21 @@ def main():
     past = parser.parse_args().backfill
     days = json.loads(RATES_FILE.read_text())["days"] if RATES_FILE.exists() else {}
 
-    wanted = ["latest"] + [str(date.today() - timedelta(days=n)) for n in range(1, past + 1)]
+    latest = pick_rates(attempt(fetch_primary), attempt(fetch_backup))
+    if latest[0] not in days:
+        days = add_day(days, *latest)
+
     missing = []
 
-    def fetch(day):
+    def fetch_past(day):
         try:
             return fetch_primary(day)
         except Exception as error:
-            if day == "latest":
-                raise
             missing.append(f"{day} ({error})")
 
+    wanted = [str(date.today() - timedelta(days=n)) for n in range(1, past + 1)]
     with ThreadPoolExecutor(8) as pool:
-        for result in pool.map(fetch, [day for day in wanted if day not in days]):
+        for result in pool.map(fetch_past, [day for day in wanted if day not in days]):
             if result:
                 days = add_day(days, *result, "currency-api")
     save(days)

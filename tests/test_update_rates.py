@@ -34,5 +34,28 @@ class AddDay(unittest.TestCase):
         self.assertEqual(list(ur.add_day(days, "2026-01-05", GOOD, "a", keep=2)), ["2026-01-04", "2026-01-05"])
 
 
+class PickRates(unittest.TestCase):
+    primary = ("2026-12-30", GOOD)
+    backup = ("2026-12-31", {code: value * 1.01 for code, value in GOOD.items()})
+
+    def test_uses_the_primary_source_when_both_agree(self):
+        self.assertEqual(ur.pick_rates(self.primary, self.backup), (*self.primary, "currency-api"))
+
+    def test_refuses_to_publish_when_the_sources_disagree(self):
+        bad = ("2026-12-31", GOOD | {"NGN": GOOD["NGN"] * 1.2})
+        with self.assertRaisesRegex(ValueError, "NGN"):
+            ur.pick_rates(self.primary, bad)
+
+    def test_falls_back_and_says_which_source_was_used(self):
+        self.assertEqual(ur.pick_rates(None, self.backup), (*self.backup, "exchangerate-api"))
+
+    def test_primary_alone_is_enough(self):
+        self.assertEqual(ur.pick_rates(self.primary, None), (*self.primary, "currency-api"))
+
+    def test_fails_loudly_with_no_source_at_all(self):
+        with self.assertRaisesRegex(ValueError, "no source"):
+            ur.pick_rates(None, None)
+
+
 if __name__ == "__main__":
     unittest.main()

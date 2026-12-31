@@ -1,7 +1,7 @@
 {
   "base": "CAD",
   "note": "Home currency per 1 CAD, mid-market, one entry per day",
-  "sources": {"currency-api": {"name": "currency-api", "url": "https://github.com/fawazahmed0/exchange-api"}},
+  "sources": {"currency-api": {"name": "currency-api", "url": "https://github.com/fawazahmed0/exchange-api"}, "exchangerate-api": {"name": "ExchangeRate-API", "url": "https://www.exchangerate-api.com"}},
   "days": {
     "2025-12-31": {"source": "currency-api", "INR": 65.5582, "CNY": 5.10347, "NGN": 1058.66, "PKR": 204.866, "AED": 2.68123, "KES": 94.361, "VND": 19199.8},
     "2026-01-01": {"source": "currency-api", "INR": 65.4983, "CNY": 5.09697, "NGN": 1053.61, "PKR": 204.2, "AED": 2.67629, "KES": 94.0185, "VND": 19252.4},

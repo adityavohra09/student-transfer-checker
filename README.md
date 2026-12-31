@@ -49,3 +49,20 @@ Add an entry to `quotes` in `data/quotes.json`:
 - `python3 tests/test_data.py` checks that the file is filled in correctly.
 
 Never collect quotes by scraping PayMyTuition, Convera, Flywire or TransferMate.
+
+## Exchange rates
+
+A GitHub Action (`update-rates.yml`) runs `scripts/update_rates.py` every day and republishes the site.
+
+| Source | Used for |
+| --- | --- |
+| [currency-api](https://github.com/fawazahmed0/exchange-api) | All 7 currencies: INR, CNY, NGN, PKR, AED, KES, VND |
+| [ExchangeRate-API](https://www.exchangerate-api.com) | Daily cross-check of all 7, and the backup if currency-api is down |
+
+Each day in `data/rates.json` records the source it came from. If the two sources differ by more than 5% on any currency, the job fails and nothing is saved.
+
+## Turn on analytics and the savings counter
+
+1. Create a free site at [goatcounter.com](https://www.goatcounter.com).
+2. In its settings, turn on "Allow adding visitor counts on your website".
+3. Put your site code in `config.js` and push.
