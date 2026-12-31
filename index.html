@@ -60,8 +60,12 @@
 
     <section id="compare" aria-labelledby="compare-title">
       <h2 id="compare-title">Compare your options</h2>
-      <!-- slot:quote-form -->
-      <!-- slot:table -->
+      <p>Ask your school's payment service (PayMyTuition, Convera, Flywire or TransferMate) for a price to deliver <strong id="quote-amount"></strong>, then type it in here. Add prices you find on Wise, Remitly or at your bank the same way.</p>
+      <form id="quote-form" novalidate>
+        <div id="quote-fields" class="grid"></div>
+        <div class="actions"><button type="submit">Add to comparison</button></div>
+      </form>
+      <div id="options" class="result" aria-live="polite"></div>
     </section>
 
     <section id="methods" aria-labelledby="methods-title">
