@@ -1,10 +1,15 @@
 // Starts the page. Each feature is set up from its own file in ui/.
+import { loadAnalytics } from './analytics.js';
+import { setupShare } from './ui/share.js';
 import { setupPayment } from './ui/setup.js';
 import { setupCompare } from './ui/compare.js';
 import { setupReceipt } from './ui/receipt.js';
 import { setupMethods } from './ui/methods.js';
 import { setupYear } from './ui/year.js';
 import { setupSchoolPages } from './ui/school-pages.js';
+
+loadAnalytics();
+setupShare();
 
 async function loadJson(path) {
   const response = await fetch(path);

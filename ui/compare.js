@@ -1,4 +1,5 @@
 // "Compare your options": the quote form and the list of prices.
+import { track } from '../analytics.js';
 import { byId } from '../html.js';
 import { compareOptions, sortOptions, possibleSaving } from '../options.js';
 import { findCorridor } from '../corridors.js';
@@ -35,6 +36,7 @@ export function setupCompare({ schools }, rates, referenceQuotes) {
     const entry = { ...quote, id: nextId++, currency: state.corridor, cad: state.cad };
     const others = state.quotes.filter((q) => q.provider !== entry.provider || q.currency !== entry.currency);
     setState({ quotes: [...others, entry] });
+    track('comparison');
     for (const name of ['provider', 'total', 'fee', 'time', 'days']) form.elements[name].value = '';
   });
 

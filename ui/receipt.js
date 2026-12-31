@@ -1,4 +1,5 @@
 // "Already paid? Check your receipt"
+import { track } from '../analytics.js';
 import { CORRIDORS } from '../corridors.js';
 import { byId, link } from '../html.js';
 import { cad, home, percent, rate, day } from '../format.js';
@@ -51,6 +52,7 @@ export function setupReceipt(rates) {
     const reference = rateOn(rates, currency.value, quote.date);
     const cost = reference && trueCost({ total: quote.total, cad: amount, mid: reference.mid });
     const box = byId('receipt-result');
+    track('receipt');
     box.hidden = false;
     box.innerHTML = answer({ quote, amount, currency: currency.value, reference, cost, rates });
   });
