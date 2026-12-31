@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Transfer Cost Checker</title>
+  <meta name="description" content="See the true cost of paying Canadian university tuition from abroad: the fee you can see and the exchange-rate markup you can't.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23123c69'/><text x='16' y='23' font-size='19' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>$</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- slot:skip -->
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">Student Transfer Cost Checker</a>
+      <nav aria-label="Page sections">
+        <a href="#compare">Compare</a>
+        <a href="#receipt">Check a receipt</a>
+        <a href="#year">Full year</a>
+        <a href="#schools">Schools</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="intro">
+      <h1 id="page-title">What does paying Canadian tuition from abroad really cost?</h1>
+      <p>There is the fee you can see, and then there is the exchange-rate markup you usually can't. Enter your school's quote to see both, next to the other ways to pay.</p>
+      <!-- slot:share -->
+    </div>
+
+    <section id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Your payment</h2>
+      <div class="grid">
+        <!-- slot:corridor -->
+        <!-- slot:school -->
+      </div>
+      <!-- slot:amount -->
+      <!-- slot:setup-info -->
+    </section>
+
+    <section id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Compare your options</h2>
+      <!-- slot:quote-form -->
+      <!-- slot:table -->
+    </section>
+
+    <section id="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Bank transfer or credit card?</h2>
+      <!-- slot:methods -->
+    </section>
+
+    <section id="receipt" aria-labelledby="receipt-title">
+      <h2 id="receipt-title">Already paid? Check your receipt</h2>
+      <!-- slot:receipt -->
+    </section>
+
+    <section id="year" aria-labelledby="year-title">
+      <h2 id="year-title">Your full-year money map</h2>
+      <!-- slot:year -->
+    </section>
+
+    <section id="schools" aria-labelledby="schools-title">
+      <h2 id="schools-title">Payment rules by school</h2>
+      <!-- slot:schools -->
+    </section>
+
+    <section id="about" aria-labelledby="about-title">
+      <h2 id="about-title">How this works</h2>
+      <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We take the total you were quoted, fees included, and compare it with what the same Canadian dollars would cost at the mid-market rate for that date. Anything above that is the true cost of the transfer.</p>
+      <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every school listed here accepts bill payment from a Canadian bank.</p>
+      <!-- slot:savings -->
+      <h3>Watch out for "tuition discounts"</h3>
+      <p>If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools flag these offers as scams: the payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</p>
+      <!-- slot:privacy -->
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Information only, not financial advice.</strong> Prices and rules change. Check with the provider, your bank and your school before you send money.</p>
+      <p>This site never moves money and never asks for bank details, passwords, student IDs or names. It isn't affiliated with any school or payment company.</p>
+    </div>
+  </footer>
+</body>
+</html>
