@@ -32,6 +32,8 @@ h2 { font-size: 1.3rem; margin: 0 0 1rem; }
 h3 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
 p { margin: 0 0 .75rem; max-width: 68ch; }
 
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 1; background: #fff; padding: .7rem 1rem; border-radius: 0 0 6px 6px; }
+.skip:focus { top: 0; }
 .site-header { background: var(--brand); padding: .75rem 0 .25rem; }
 .site-header a { color: #fff; text-decoration: none; }
 .brand { font-weight: 700; }
@@ -85,7 +87,7 @@ button.quiet { background: #fff; color: var(--link); border-color: var(--control
 button.quiet:hover { background: #eef3f9; }
 button.small { padding: .3rem .7rem; font-size: .9rem; }
 .actions { margin-top: 1rem; }
-:focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #b45f00; outline-offset: 2px; }
 .site-header :focus-visible { outline-color: #ffd37a; }
 
 /* Notices and results */
@@ -108,7 +110,7 @@ dl.facts dd { margin: 0; }
 .tag.bad { background: var(--bad-bg); color: var(--bad); }
 .sub { display: block; font-size: .85rem; color: var(--muted); font-weight: 400; }
 
-h1:focus { outline: none; }
+h1:focus, main:focus, #verdict:focus { outline: none; }
 .school-list { list-style: none; margin: 0; padding: 0; display: grid; column-gap: 2rem; }
 .school-list li { border-top: 1px solid var(--line); padding: .35rem 0 .6rem; }
 .school-list a { display: inline-block; padding: .35rem 0; font-weight: 600; }
@@ -148,4 +150,8 @@ h1:focus { outline: none; }
   .grid.three { grid-template-columns: repeat(3, 1fr); }
   dl.facts { grid-template-columns: 13rem 1fr; gap: .5rem 1rem; }
   dl.facts dt { margin: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }

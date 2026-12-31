@@ -1,4 +1,5 @@
-// The comparison table. On phones, CSS turns each row into a card.
+// The comparison table. On phones, CSS turns each row into a card, which makes some screen
+// readers forget it is a table, so the roles are written out.
 import { escapeHtml, link } from '../html.js';
 import { arrivalWindow, deadlineStatus } from '../deadline.js';
 import { cad, home, percent, rate, day } from '../format.js';
@@ -6,11 +7,11 @@ import { cad, home, percent, rate, day } from '../format.js';
 const COLUMNS = ['Option', 'True cost', 'Visible fee', 'Exchange markup', 'You pay', 'Delivered', 'Mid-market rate', 'Price from'];
 
 export function optionsTable(options, context) {
-  const head = COLUMNS.map((name) => `<th scope="col">${name}</th>`).join('');
-  return `<table class="options">
+  const head = COLUMNS.map((name) => `<th scope="col" role="columnheader">${name}</th>`).join('');
+  return `<table class="options" role="table">
     <caption class="visually-hidden">Ways to pay, with the true cost of each</caption>
-    <thead><tr>${head}</tr></thead>
-    <tbody>${options.map((option) => row(option, context)).join('')}</tbody>
+    <thead role="rowgroup"><tr role="row">${head}</tr></thead>
+    <tbody role="rowgroup">${options.map((option) => row(option, context)).join('')}</tbody>
   </table>`;
 }
 
@@ -25,9 +26,9 @@ function row(option, context) {
     reference ? `${rate(reference.mid)} <span class="sub">${currency} per CAD, ${day(reference.date)}, ${link(reference.source.url, reference.source.name)}</span>` : 'No rate for that date',
     priceSource(option),
   ];
-  return `<tr class="${option.cheapest ? 'cheapest' : ''}">
-    <th scope="row">${name(option, context.school)}</th>
-    ${cells.map((cell, i) => `<td data-label="${COLUMNS[i + 1]}"><span>${cell}</span></td>`).join('')}
+  return `<tr role="row" class="${option.cheapest ? 'cheapest' : ''}">
+    <th scope="row" role="rowheader">${name(option, context.school)}</th>
+    ${cells.map((cell, i) => `<td role="cell" data-label="${COLUMNS[i + 1]}"><span>${cell}</span></td>`).join('')}
   </tr>`;
 }
 

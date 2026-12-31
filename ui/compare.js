@@ -45,7 +45,9 @@ export function setupCompare({ schools }, rates, referenceQuotes) {
   byId('due-date').addEventListener('change', ({ target }) => setState({ dueDate: target.value }));
   byId('options').addEventListener('click', ({ target }) => {
     const id = Number(target.dataset.remove);
-    if (id) setState({ quotes: state.quotes.filter((q) => q.id !== id) });
+    if (!id) return;
+    setState({ quotes: state.quotes.filter((q) => q.id !== id) });
+    byId('verdict').focus(); // the button is gone, so keep keyboard users in place
   });
 
   const currentOptions = () => (state.cad ? compareOptions({

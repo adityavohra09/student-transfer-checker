@@ -10,7 +10,7 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <!-- slot:skip -->
+  <a class="skip" href="#main">Skip to the main content</a>
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="./">Student Transfer Cost Checker</a>
@@ -23,7 +23,7 @@
     </div>
   </header>
 
-  <main id="main" class="wrap">
+  <main id="main" class="wrap" tabindex="-1">
     <div class="intro">
       <h1 id="page-title" tabindex="-1">What does paying Canadian tuition from abroad really cost?</h1>
       <p>There is the fee you can see, and then there is the exchange-rate markup you usually can't. Enter your school's quote to see both, next to the other ways to pay.</p>
@@ -68,7 +68,7 @@
         <div class="actions"><button type="submit">Add to comparison</button></div>
       </form>
       <div class="result">
-        <div id="verdict" aria-live="polite"></div>
+        <div id="verdict" aria-live="polite" tabindex="-1"></div>
         <div id="result-controls" class="grid" hidden>
         <div class="field">
           <label for="due-date">Tuition due date (optional)</label>
