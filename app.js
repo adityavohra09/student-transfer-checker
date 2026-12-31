@@ -9,12 +9,13 @@ async function loadJson(path) {
 }
 
 try {
-  const [schoolData, rates] = await Promise.all([
+  const [schoolData, rates, quoteData] = await Promise.all([
     loadJson('data/schools.json'),
     loadJson('data/rates.json'),
+    loadJson('data/quotes.json'),
   ]);
   setupPayment(schoolData, rates);
-  setupCompare(schoolData, rates);
+  setupCompare(schoolData, rates, quoteData.quotes);
 } catch (error) {
   console.error(error);
   document.getElementById('load-error').hidden = false;

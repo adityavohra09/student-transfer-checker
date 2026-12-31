@@ -1,7 +1,9 @@
 // "Compare your options": the quote form and the list of prices.
-import { byId, escapeHtml } from '../html.js';
-import { buildOption } from '../options.js';
-import { cad, home, day, percent } from '../format.js';
+import { byId } from '../html.js';
+import { compareOptions, sortOptions, possibleSaving } from '../options.js';
+import { findCorridor } from '../corridors.js';
+import { optionsTable } from './options-table.js';
+import { cad } from '../format.js';
 import { findSchool } from '../schools.js';
 import { state, setState, onChange } from '../state.js';
 import { todayIso } from '../dates.js';
@@ -9,7 +11,7 @@ import { field, providerField, fillProviders, showErrors, clearErrorsOnInput, re
 
 let nextId = 1;
 
-export function setupCompare({ schools }, rates) {
+export function setupCompare({ schools }, rates, referenceQuotes) {
   const form = byId('quote-form');
   byId('quote-fields').innerHTML = [
     providerField('quote', 'Who gave you this price?'),
@@ -36,25 +38,53 @@ export function setupCompare({ schools }, rates) {
     for (const name of ['provider', 'total', 'fee', 'time', 'days']) form.elements[name].value = '';
   });
 
+  const sort = byId('sort');
+  sort.addEventListener('change', () => showOptions(currentOptions()));
+  byId('options').addEventListener('click', ({ target }) => {
+    const id = Number(target.dataset.remove);
+    if (id) setState({ quotes: state.quotes.filter((q) => q.id !== id) });
+  });
+
+  const currentOptions = () => (state.cad ? compareOptions({
+    corridor: state.corridor,
+    cad: state.cad,
+    userQuotes: state.quotes,
+    referenceQuotes,
+    rates,
+    today: todayIso(),
+    appRouteUncertain: findCorridor(state.corridor).appRouteUncertain,
+  }) : []);
+
+  const showOptions = (options) => {
+    byId('sort-field').hidden = options.length < 2;
+    byId('verdict').innerHTML = verdict(options);
+    byId('options').innerHTML = options.length ? optionsTable(sortOptions(options, sort.value), findSchool(schools, state.schoolId)) : '';
+  };
+
   const show = () => {
     document.querySelectorAll('#compare [data-currency]').forEach((span) => { span.textContent = state.corridor; });
     byId('quote-amount').textContent = state.cad ? cad(state.cad) : 'the amount above';
     fillProviders(form, findSchool(schools, state.schoolId));
-    showQuotes(rates);
+    showOptions(currentOptions());
   };
   onChange(show);
   show();
 }
 
-function showQuotes(rates) {
-  const quotes = state.quotes.filter((q) => q.currency === state.corridor);
-  if (!state.cad || !quotes.length) {
-    byId('options').innerHTML = '<p class="empty">Add your school\'s quote above to see what it really costs.</p>';
-    return;
+function verdict(options) {
+  const school = options.find((o) => o.kind === 'school' && o.cost && !o.suspicious);
+  if (!options.length) return '<p class="empty">Add your school\'s quote to see what it really costs.</p>';
+  if (options.every((o) => o.kind === 'alternative')) return '<p class="empty">Add your school\'s quote to compare it with these.</p>';
+  if (!school) return '';
+  const saving = possibleSaving(options);
+  if (saving) {
+    const best = options.find((o) => o.cheapest);
+    return `<p class="big">${best.provider} works out ${cad(saving)} cheaper than your school's quote.</p>`;
   }
-  byId('options').innerHTML = quotes
-    .map((quote) => buildOption(quote, { cad: state.cad, rates }))
-    .map((o) => `<p><strong>${escapeHtml(o.provider)}</strong>, ${day(o.date)}: ${home(o.total, o.currency)} to deliver ${cad(o.cadDelivered)}.
-      ${o.cost ? `True cost ${cad(o.cost.extraCad)} (${percent(o.cost.markup)}).` : 'No mid-market rate for that date.'}</p>`)
-    .join('');
+  const { extraCad } = school.cost;
+  const headline = extraCad > 0
+    ? `Your ${school.provider} quote costs ${cad(extraCad)} more than the mid-market rate.`
+    : `Your ${school.provider} quote is at or below the mid-market rate. That is unusually good, so double-check the numbers.`;
+  const next = options.length > 1 ? 'None of the other options here beat it.' : 'Now add a price from Wise, Remitly or your bank to see if you can do better.';
+  return `<p class="big">${headline}</p><p>${next}</p>`;
 }
