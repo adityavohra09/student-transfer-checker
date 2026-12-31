@@ -108,6 +108,7 @@ export function routeCard(route, currency) {
       <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : 'You pay, before its own fee'}</span> ${home(route.total, currency)}</p>
       ${saving(route)}
     </div>
+    ${route.why ? `<p class="why"><strong>Why it's cheaper:</strong> ${escapeHtml(route.why)}</p>` : ''}
     ${breakdown(route, currency)}` : unknownPrice()}
     <dl class="card-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
     ${warnings.length ? `<ul class="warnings">${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>` : ''}

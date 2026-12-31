@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import update_rates as ur
 
-GOOD = {"INR": 64.9, "CNY": 4.6, "NGN": 965.1, "PKR": 192.5, "AED": 2.55, "KES": 90.2, "VND": 18069.1, "PHP": 44.4, "NPR": 103.9, "BDT": 87.0}
+GOOD = {"INR": 64.9, "CNY": 4.6, "NGN": 965.1, "PKR": 192.5, "AED": 2.55, "KES": 90.2, "VND": 18069.1, "PHP": 44.4, "NPR": 103.9, "BDT": 87.0, "USD": 0.7, "EUR": 0.65, "HKD": 5.44, "KRW": 925.3, "GHS": 8.2}
 
 
 class Extract(unittest.TestCase):

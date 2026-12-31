@@ -1,5 +1,5 @@
 import { test, equal, near, finish } from './check.js';
-import { schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline } from '../routes.js';
+import { schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline, listedCorridors } from '../routes.js';
 
 const today = '2026-12-31';
 const rates = { sources: { x: { name: 'X', url: 'https://x' } }, days: { '2026-12-31': { source: 'x', INR: 65, NGN: 965, USD: 0.5 } } };
@@ -138,6 +138,18 @@ test('tax collected upfront is shown apart from the total, and depends on how yo
 });
 test('each route explains itself in 2 or 3 steps', () => {
   for (const route of routes()) equal(route.steps.length >= 2 && route.steps.length <= 3, true);
+});
+
+test('a country is listed only with two full prices besides the school', () => {
+  const codes = (changes) => listedCorridors({ ...providers, ...changes }, live, today).map((c) => c.code);
+  equal(codes({}), ['INR']); // Wise and ICICI. SBI has no fee, and Nigeria has one price.
+  equal(codes({ liveProviders: [] }), []);
+  equal(listedCorridors(providers, live, '2027-03-01').length, 0); // the daily price is too old
+});
+test('the cheapest card says why it is cheaper', () => {
+  equal(named(routes(), 'Wise').why, "It costs 0.77% above the mid-market rate, against 3.00% for your school's option.");
+  equal(named(routes({ quote: null }), 'Wise').why, 'Smaller markup on the exchange rate than ICICI.');
+  equal(named(routes(), 'ICICI').why, null);
 });
 
 finish('routes');

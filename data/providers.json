@@ -154,6 +154,39 @@
         "source": "https://wise.com/help/articles/2932333/guide-to-php-transfers",
         "checked": "2026-12-31"
       }
+    },
+    {
+      "currency": "HKD",
+      "name": "Wise",
+      "availableToResidents": {
+        "value": true,
+        "note": "From a Hong Kong bank account, after an identity check in Hong Kong.",
+        "sourceName": "Wise guide to HKD transfers",
+        "source": "https://wise.com/help/articles/2932155/guide-to-hkd-transfers",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "USD",
+      "name": "Wise",
+      "availableToResidents": {
+        "value": true,
+        "note": "From a US bank account.",
+        "sourceName": "Wise US, sending to Canada",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "EUR",
+      "name": "Wise",
+      "availableToResidents": {
+        "value": true,
+        "note": "From a bank account in France.",
+        "sourceName": "Wise France, sending to Canada",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31"
+      }
     }
   ],
   "providers": [
@@ -218,6 +251,76 @@
         "checked": "2026-12-31",
         "note": "Online transfer; ₹1,500 at a branch."
       }
+    },
+    {
+      "currency": "INR",
+      "name": "Bank of Baroda",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Bank of Baroda forex card rates",
+        "source": "https://bankofbaroda.bank.in/business-banking/treasury/forex-card-rates",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0123,
+        "bankRate": 65.57,
+        "midRate": 64.776069,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Bank of Baroda forex card rates",
+        "source": "https://bankofbaroda.bank.in/business-banking/treasury/forex-card-rates",
+        "checked": "2026-12-31"
+      },
+      "fee": null
+    },
+    {
+      "currency": "INR",
+      "name": "IndusInd Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "IndusInd Bank forex rates",
+        "source": "https://www.indusind.bank.in/in/en/personal/rates.html",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0231,
+        "bankRate": 66.27,
+        "midRate": 64.776069,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "IndusInd Bank forex rates",
+        "source": "https://www.indusind.bank.in/in/en/personal/rates.html",
+        "checked": "2026-12-31"
+      },
+      "fee": null
+    },
+    {
+      "currency": "INR",
+      "name": "BookMyForex",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "An Indian forex marketplace for people sending from India, education included.",
+        "sourceName": "BookMyForex CAD rate page",
+        "source": "https://www.bookmyforex.com/canadian-dollar/rates/",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0109,
+        "bankRate": 65.48,
+        "midRate": 64.776069,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "BookMyForex CAD rate page",
+        "source": "https://www.bookmyforex.com/canadian-dollar/rates/",
+        "checked": "2026-12-31",
+        "note": "The rate BookMyForex shows for money transfers. It changes through the day."
+      },
+      "fee": null
     },
     {
       "currency": "CNY",
@@ -316,6 +419,38 @@
       }
     },
     {
+      "currency": "CNY",
+      "name": "Agricultural Bank of China",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Agricultural Bank of China exchange rates",
+        "source": "https://ewealth.abchina.com/app/data/api/DataService/ExchangeRateV2",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0038,
+        "bankRate": 4.6373,
+        "midRate": 4.619578,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Agricultural Bank of China exchange rates",
+        "source": "https://ewealth.abchina.com/app/data/api/DataService/ExchangeRateV2",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 80,
+        "percent": 0.001,
+        "sourceName": "Dabaiketang, a Chinese guide quoting each bank's price list",
+        "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+        "checked": "2026-12-31",
+        "min": 20,
+        "max": 200,
+        "note": "0.1% (¥20 to ¥200) plus ¥80 for the telex."
+      }
+    },
+    {
       "currency": "VND",
       "name": "Vietcombank",
       "type": "bank",
@@ -344,6 +479,69 @@
         "source": "https://vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/KHCN/Bieu-mau-Bieu-phi-KHCN/Update-30062026/BP-dich-vu-chuyen-tien-nuoc-ngoai.pdf",
         "checked": "2026-12-31",
         "note": "Online price: 0.2%, from VND 200,000 to VND 3,900,000. A branch adds US$5 for SWIFT."
+      }
+    },
+    {
+      "currency": "VND",
+      "name": "VietinBank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "VietinBank exchange rates",
+        "source": "https://www.vietinbank.vn/en/ty-gia-khcn",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0148,
+        "bankRate": 18336,
+        "midRate": 18069.1,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "VietinBank exchange rates",
+        "source": "https://www.vietinbank.vn/en/ty-gia-khcn",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 5,
+        "percent": 0.002,
+        "min": 5,
+        "max": 200,
+        "currency": "USD",
+        "sourceName": "VietinBank transfer fees",
+        "source": "https://www.vietinbank.vn/ca-nhan/cong-cu-tien-ich/bieu-phi-va-bieu-mau/dich-vu-thanh-toan-chuyen-tien-40-html",
+        "checked": "2026-12-31",
+        "note": "Study-abroad transfers: 0.2% (US$5 to US$200) plus US$5 for SWIFT."
+      }
+    },
+    {
+      "currency": "PHP",
+      "name": "BPI",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "BPI forex rates",
+        "source": "https://www.bpi.com.ph/personal/bank/forex/rates",
+        "checked": "2026-12-29"
+      },
+      "markup": {
+        "value": 0.014,
+        "bankRate": 45.4067,
+        "midRate": 44.7805,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "BPI forex rates",
+        "source": "https://www.bpi.com.ph/personal/bank/forex/rates",
+        "checked": "2026-12-29"
+      },
+      "fee": {
+        "fixed": 600,
+        "percent": 0,
+        "sourceName": "Wise's guide to BPI's published fees",
+        "source": "https://wise.com/ph/blog/bpi-outward-remittance",
+        "checked": "2026-12-31",
+        "note": "₱600 from a peso account. Online transfers are limited to US$10,000 or ₱500,000 each, so a large payment needs a branch or several transfers."
       }
     },
     {
@@ -377,35 +575,936 @@
       }
     },
     {
-      "currency": "KES",
-      "name": "Kenyan banks (average)",
+      "currency": "NPR",
+      "name": "Laxmi Sunrise Bank",
       "type": "bank",
       "availableToResidents": {
         "value": true,
-        "note": "A bank in the country, quoting its own customers.",
-        "sourceName": "NCBA Bank forex rates",
-        "source": "https://ncbagroup.com/ke/forex-rates/",
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Laxmi Sunrise Bank forex rates",
+        "source": "https://www.laxmisunrise.com/forex/",
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.0625,
-        "bankRate": 95.82,
+        "value": 0.0021,
+        "bankRate": 104.18,
+        "midRate": 103.966,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Laxmi Sunrise Bank forex rates",
+        "source": "https://www.laxmisunrise.com/forex/",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 1000,
+        "percent": 0.002,
+        "min": 1000,
+        "sourceName": "Laxmi Sunrise Bank service charges, June 2026",
+        "source": "https://www.laxmisunrise.com/wp-content/uploads/2026/06/SSC-15-Jun-2026-_Website-version.pdf",
+        "checked": "2026-12-31",
+        "note": "0.2% (at least NPR 1,000) plus NPR 1,000 for SWIFT."
+      }
+    },
+    {
+      "currency": "NPR",
+      "name": "Everest Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Everest Bank forex rates",
+        "source": "https://everestbankltd.com/forex/",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0041,
+        "bankRate": 104.39,
+        "midRate": 103.966,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Everest Bank forex rates",
+        "source": "https://everestbankltd.com/forex/",
+        "checked": "2026-12-31",
+        "note": "Its fee is 0.25% (at least NPR 350) plus a SWIFT charge it doesn't state, so we leave the fee out."
+      },
+      "fee": null
+    },
+    {
+      "currency": "KES",
+      "name": "I&M Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "I&M Bank exchange rates",
+        "source": "https://www.imbankgroup.com/ke/foreign-exchange/",
+        "checked": "2026-12-30"
+      },
+      "markup": {
+        "value": 0.0357,
+        "bankRate": 93.4,
         "midRate": 90.1803,
         "midDate": "2026-12-30",
-        "sourceName": "NCBA Bank forex rates",
-        "source": "https://ncbagroup.com/ke/forex-rates/",
+        "midSource": "currency-api",
+        "sourceName": "I&M Bank exchange rates",
+        "source": "https://www.imbankgroup.com/ke/foreign-exchange/",
+        "checked": "2026-12-30",
+        "note": "The bank's site blocks automated visits, so we read this rate in a search engine's copy of its page."
+      },
+      "fee": {
+        "fixed": 1085,
+        "percent": 0,
+        "sourceName": "I&M Bank tariff update, May 2025",
+        "source": "https://www.imbankgroup.com/ke/wp-content/uploads/sites/2/2025/04/TARIFF-UPDATE-MAY-2025.pdf",
         "checked": "2026-12-31",
-        "note": "NCBA says this is the average rate of the main banks, and is only indicative."
+        "note": "KES 1,085 per SWIFT transfer. I&M published a newer tariff in June 2026 that we couldn't open, so check the fee."
+      }
+    },
+    {
+      "currency": "KES",
+      "name": "Stanbic Bank Kenya",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Stanbic Bank Kenya counter rates",
+        "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/Daily%20rates.pdf",
+        "checked": "2026-12-30"
+      },
+      "markup": {
+        "value": 0.0648,
+        "bankRate": 96.02,
+        "midRate": 90.1803,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Stanbic Bank Kenya counter rates",
+        "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/Daily%20rates.pdf",
+        "checked": "2026-12-30"
+      },
+      "fee": {
+        "fixed": 0,
+        "percent": 0.0025,
+        "min": 1050,
+        "max": 5250,
+        "sourceName": "Stanbic Bank Kenya pricing guide",
+        "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/stanbicpricingguide.pdf",
+        "checked": "2026-12-31",
+        "note": "0.25%, from KES 1,050 to KES 5,250."
+      }
+    },
+    {
+      "currency": "HKD",
+      "name": "HSBC Hong Kong",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "HSBC Hong Kong exchange rates",
+        "source": "https://www.hsbc.com.hk/investments/products/foreign-exchange/currency-rate/",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0076,
+        "bankRate": 5.4769,
+        "midRate": 5.435344,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "HSBC Hong Kong exchange rates",
+        "source": "https://www.hsbc.com.hk/investments/products/foreign-exchange/currency-rate/",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 70,
+        "percent": 0,
+        "sourceName": "HSBC Hong Kong bank tariff",
+        "source": "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/ways-to-bank/bank-tariff/20251101-guide.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price; HK$260 at a branch."
+      }
+    },
+    {
+      "currency": "HKD",
+      "name": "Bank of China (Hong Kong)",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "BOCHK exchange rates",
+        "source": "https://www.bochk.com/whk/rates/exchangeRatesHKD/exchangeRatesHKD-input.action?lang=en",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0077,
+        "bankRate": 5.47742,
+        "midRate": 5.435344,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "BOCHK exchange rates",
+        "source": "https://www.bochk.com/whk/rates/exchangeRatesHKD/exchangeRatesHKD-input.action?lang=en",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 65,
+        "percent": 0,
+        "sourceName": "BOCHK service charges",
+        "source": "https://www.bochk.com/dam/document/TnC/DEP/servicecharge_en.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price; HK$260 at a branch."
+      }
+    },
+    {
+      "currency": "HKD",
+      "name": "Hang Seng Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Wise's comparison page, for HK$1,000",
+        "source": "https://wise.com/hk/compare/hkd-to-cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0075,
+        "bankRate": 5.47609,
+        "midRate": 5.435344,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Wise's comparison page, for HK$1,000",
+        "source": "https://wise.com/hk/compare/hkd-to-cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 65,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for HK$1,000",
+        "source": "https://wise.com/hk/compare/hkd-to-cad",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "HKD",
+      "name": "Bank of East Asia",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Wise's comparison page, for HK$1,000",
+        "source": "https://wise.com/hk/compare/hkd-to-cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0025,
+        "bankRate": 5.44882,
+        "midRate": 5.435344,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Wise's comparison page, for HK$1,000",
+        "source": "https://wise.com/hk/compare/hkd-to-cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 230,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for HK$1,000",
+        "source": "https://wise.com/hk/compare/hkd-to-cad",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "KRW",
+      "name": "Hana Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Hana Bank exchange rates",
+        "source": "https://www.kebhana.com/cms/rate/index.do?contentUrl=/cms/rate/wpfxd651_01i.do",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.01,
+        "bankRate": 930.69,
+        "midRate": 921.48,
+        "midDate": "2026-12-31",
+        "midSource": "Hana Bank exchange rates",
+        "sourceName": "Hana Bank exchange rates",
+        "source": "https://www.kebhana.com/cms/rate/index.do?contentUrl=/cms/rate/wpfxd651_01i.do",
+        "checked": "2026-12-31",
+        "note": "Measured against Hana's own base rate for the day."
+      },
+      "fee": {
+        "fixed": 10000,
+        "percent": 0,
+        "sourceName": "Hana Bank transfer fees",
+        "source": "https://kebhana.com/cont/mall/mall09/mall0906/mall090603/mall09060301/index.jsp",
+        "checked": "2026-12-31",
+        "note": "Online price above US$5,000: ₩5,000 plus ₩5,000 for the telex. It is ₩2,000 less below that."
+      }
+    },
+    {
+      "currency": "KRW",
+      "name": "Woori Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Woori Bank exchange rates",
+        "source": "https://spib.wooribank.com/pib/jcc?withyou=CMCOM0184",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.01,
+        "bankRate": 931.73,
+        "midRate": 922.51,
+        "midDate": "2026-12-31",
+        "midSource": "Woori Bank exchange rates",
+        "sourceName": "Woori Bank exchange rates",
+        "source": "https://spib.wooribank.com/pib/jcc?withyou=CMCOM0184",
+        "checked": "2026-12-31",
+        "note": "Measured against Woori's own base rate for the day."
+      },
+      "fee": {
+        "fixed": 10000,
+        "percent": 0,
+        "sourceName": "Woori Bank foreign exchange fees",
+        "source": "https://spot.wooribank.com/pot/Dream?withyou=CQPNC0023",
+        "checked": "2026-12-31",
+        "note": "Online price above US$5,000, with the telex fee waived for now. Smaller transfers cost ₩2,500 to ₩7,500."
+      }
+    },
+    {
+      "currency": "USD",
+      "name": "Remitly",
+      "type": "app",
+      "availableToResidents": {
+        "value": true,
+        "note": "Offered to people sending from this country.",
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31"
+      },
+      "localPayout": true,
+      "markup": {
+        "value": 0.0047,
+        "bankRate": 0.696282,
+        "midRate": 0.693025,
+        "midDate": "2026-12-31",
+        "midSource": "Wise's comparison page, for US$1,000",
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 0,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "USD",
+      "name": "Western Union",
+      "type": "app",
+      "availableToResidents": {
+        "value": true,
+        "note": "Offered to people sending from this country.",
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31"
+      },
+      "localPayout": true,
+      "markup": {
+        "value": 0.0157,
+        "bankRate": 0.703873,
+        "midRate": 0.693025,
+        "midDate": "2026-12-31",
+        "midSource": "Wise's comparison page, for US$1,000",
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 1.99,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "USD",
+      "name": "Wells Fargo",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0325,
+        "bankRate": 0.715564,
+        "midRate": 0.693025,
+        "midDate": "2026-12-31",
+        "midSource": "Wise's comparison page, for US$1,000",
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 0,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for US$1,000",
+        "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "EUR",
+      "name": "BNP Paribas",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0131,
+        "bankRate": 0.663174,
+        "midRate": 0.654587,
+        "midDate": "2026-12-31",
+        "midSource": "Wise's comparison page, for €1,000",
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 0,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "EUR",
+      "name": "Western Union",
+      "type": "app",
+      "availableToResidents": {
+        "value": true,
+        "note": "Offered to people sending from this country.",
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31"
+      },
+      "localPayout": true,
+      "markup": {
+        "value": 0.0349,
+        "bankRate": 0.67741,
+        "midRate": 0.654587,
+        "midDate": "2026-12-31",
+        "midSource": "Wise's comparison page, for €1,000",
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 2.99,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "EUR",
+      "name": "La Banque Postale",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0707,
+        "bankRate": 0.700874,
+        "midRate": 0.654587,
+        "midDate": "2026-12-31",
+        "midSource": "Wise's comparison page, for €1,000",
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
+      },
+      "fee": {
+        "fixed": 37.9,
+        "percent": 0,
+        "sourceName": "Wise's comparison page, for €1,000",
+        "source": "https://wise.com/fr/compare/eur-to-cad",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "GHS",
+      "name": "Stanbic Bank Ghana",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Stanbic Bank Ghana daily rates",
+        "source": "https://www.stanbicbank.com.gh/static_file/ghana/Downloadable%20Files/Rates/Daily_Forex_Rates.pdf",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0309,
+        "bankRate": 8.4669,
+        "midRate": 8.21336,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Stanbic Bank Ghana daily rates",
+        "source": "https://www.stanbicbank.com.gh/static_file/ghana/Downloadable%20Files/Rates/Daily_Forex_Rates.pdf",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 20,
+        "percent": 0.0075,
+        "min": 50,
+        "currency": "USD",
+        "sourceName": "Stanbic Bank Ghana foreign services pricing, August 2026",
+        "source": "https://www.stanbicbank.com.gh/static_file/ghana/Downloadable%20Files/Pricing%20Guides/Foreign%20Products%20and%20Services%20Pricing.pdf",
+        "checked": "2026-12-31",
+        "note": "Up to 0.75% (at least US$50) plus US$20 for SWIFT. Online can be cheaper."
+      }
+    },
+    {
+      "currency": "GHS",
+      "name": "FirstBank Ghana",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "FirstBank Ghana exchange rates",
+        "source": "https://firstbankgroup.com/gh/wp-content/uploads/2026/12/FirstBank-FX-Rates-24.12.2026.pdf",
+        "checked": "2026-12-24"
+      },
+      "markup": {
+        "value": 0.0257,
+        "bankRate": 8.5791,
+        "midRate": 8.36439,
+        "midDate": "2026-12-24",
+        "midSource": "currency-api",
+        "sourceName": "FirstBank Ghana exchange rates",
+        "source": "https://firstbankgroup.com/gh/wp-content/uploads/2026/12/FirstBank-FX-Rates-24.12.2026.pdf",
+        "checked": "2026-12-24"
+      },
+      "fee": {
+        "fixed": 30,
+        "percent": 0.0075,
+        "min": 40,
+        "currency": "USD",
+        "sourceName": "FirstBank Ghana tariff guide 2026",
+        "source": "https://www.fbnbankghana.com/wp-content/uploads/2026/03/2026-FirstBank-Ghana-Tariff-Guide.pdf",
+        "checked": "2026-12-31",
+        "note": "0.75% (at least US$40) plus US$30 for SWIFT."
+      }
+    },
+    {
+      "currency": "AED",
+      "name": "Emirates NBD",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0243,
+        "bankRate": 2.60756,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": {
+        "fixed": 26.25,
+        "percent": 0,
+        "sourceName": "Emirates NBD schedule of charges",
+        "source": "https://cdn.emiratesnbd.com/enbd/files/pdf/personal_banking_soc_poster_en.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price with VAT; AED 73.50 at a branch."
+      }
+    },
+    {
+      "currency": "AED",
+      "name": "Emirates Islamic",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0219,
+        "bankRate": 2.60146,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "Abu Dhabi Islamic Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.031,
+        "bankRate": 2.62467,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "Index Exchange",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "A licensed money changer serving people in this country.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0072,
+        "bankRate": 2.5641,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "Orient Exchange",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "A licensed money changer serving people in this country.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0132,
+        "bankRate": 2.57931,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "Al Ansari Exchange",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "A licensed money changer serving people in this country.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0193,
+        "bankRate": 2.59471,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "Al Fardan Exchange",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "A licensed money changer serving people in this country.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0254,
+        "bankRate": 2.61028,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "Sharaf Exchange",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "A licensed money changer serving people in this country.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.031,
+        "bankRate": 2.62467,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "Lari Exchange",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "A licensed money changer serving people in this country.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0338,
+        "bankRate": 2.63158,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
+      },
+      "fee": null
+    },
+    {
+      "currency": "AED",
+      "name": "LuLu Exchange",
+      "type": "exchange",
+      "availableToResidents": {
+        "value": true,
+        "note": "A licensed money changer serving people in this country.",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0762,
+        "bankRate": 2.73973,
+        "midRate": 2.545656,
+        "midDate": "2026-12-31",
+        "midSource": "Wise quote",
+        "sourceName": "Masarif, a UAE rate comparison site",
+        "source": "https://masarif.ae/currency-exchange-rates/cad",
+        "checked": "2026-12-31",
+        "reported": true,
+        "note": "Rate reported by Masarif, not by the company itself."
       },
       "fee": null
     }
   ],
   "noPrice": [
     {
+      "currency": "CNY",
+      "name": "Wise",
+      "why": "Not open to mainland Chinese citizens. It only takes yuan from foreigners with a work permit and tax records.",
+      "source": "https://wise.com/help/articles/2955298/guide-to-cny-transfers",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "INR",
+      "name": "HDFC Bank, Axis Bank and Kotak",
+      "why": "HDFC and Axis block their rate pages for us, and other sites quote them differently. Kotak's page has no Canadian dollar rate.",
+      "source": "https://www.axis.bank.in/forex/send-money-abroad/send-money-to-canada",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "INR",
+      "name": "Punjab National, IDFC First, Yes, Canara, Union and Federal Bank",
+      "why": "We couldn't open a page with their Canadian dollar transfer rate.",
+      "source": "https://pnb.bank.in/Forex-Card-Rates.html",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "INR",
+      "name": "Thomas Cook and Niyo",
+      "why": "Thomas Cook's remittance rate is blank on its page. Niyo publishes none.",
+      "source": "https://www.thomascook.in/foreign-exchange/canadian-dollar/rate-today",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "CNY",
+      "name": "China Construction Bank and Bank of Communications",
+      "why": "Both publish fees, but we couldn't read their Canadian dollar rate.",
+      "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "AED",
+      "name": "ADCB, First Abu Dhabi Bank and Commercial Bank of Dubai",
+      "why": "No current rate we could confirm.",
+      "source": "https://masarif.ae/currency-exchange-rates/cad",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "AED",
+      "name": "UAE Exchange",
+      "why": "We found no current rate under this name.",
+      "source": "https://masarif.ae/currency-exchange-rates/cad",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "AED",
+      "name": "Remitly and OFX",
+      "why": "Both send from the UAE to Canada, but their pages show no fixed price.",
+      "source": "https://www.remitly.com/ae/en/canada",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "PHP",
+      "name": "BDO, Metrobank, PNB, Landbank and Security Bank",
+      "why": "No published peso selling rate for Canadian dollars that we could open.",
+      "source": "https://www.securitybank.com/personal/accounts/fees-charges/",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "VND",
+      "name": "Techcombank, ACB, BIDV and Sacombank",
+      "why": "Their pages load rates in a way we couldn't read, or wouldn't open.",
+      "source": "https://techcombank.com/en/tools-utilities/exchange-rates",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "NPR",
+      "name": "Rastriya Banijya Bank",
+      "why": "It publishes a student fee, but no Canadian dollar rate we could read.",
+      "source": "https://www.rbb.com.np/content/swift",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "KES",
+      "name": "Co-operative Bank, Equity, KCB and Absa",
+      "why": "They publish fees, but no Canadian dollar rate we could open.",
+      "source": "https://ncbagroup.com/ke/forex-rates/",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "KRW",
+      "name": "KB Kookmin, Shinhan, NongHyup and IBK",
+      "why": "Their pages load rates in a way we couldn't read. Wise doesn't send from South Korea.",
+      "source": "https://omoney.kbstar.com/quics?page=C042298",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "USD",
+      "name": "Chase and Bank of America",
+      "why": "They publish their fees, but not their markup on Canadian dollars.",
+      "source": "https://wise.com/us/compare/best-cad-exchange-rates",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "EUR",
+      "name": "Société Générale, Crédit Agricole and BoursoBank",
+      "why": "No official markup for Canadian dollars, only estimates on blogs.",
+      "source": "https://virement.org/comparatif-banques-virement/",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "GHS",
+      "name": "Absa, Ecobank and GCB",
+      "why": "No current Canadian dollar rate we could open. Wise doesn't send from Ghana.",
+      "source": "https://www.bog.gov.gh/wp-content/uploads/2025/11/Survey-of-Bank-Charges-As-at-end-September-2025.pdf",
+      "checked": "2026-12-31"
+    },
+    {
       "currency": "NGN",
-      "name": "Any Nigerian bank",
-      "why": "No bank page we could open shows a naira rate for Canadian dollars. The Central Bank allows a 0.1% commission plus the cost of foreign banks.",
-      "source": "https://www.cbn.gov.ng/Out/2026/CCD/Signed%20Guide%20to%20Charges%20April%202026.pdf",
+      "name": "Nigeria: Form A at an authorised bank",
+      "why": "The main legal route: up to US$25,000 a semester, at most two semesters a year, paid straight to the school. It needs an e-Form A, the admission letter, the school's invoice and bank details, and a first-degree certificate for postgraduates. The Central Bank publishes no Canadian dollar rate and no bank publishes its own.",
+      "source": "https://nairametrics.com/2026/06/04/cbn-raises-tuition-fee-remittance-limit-to-25000-for-nigerians-studying-abroad/",
       "checked": "2026-12-31"
     },
     {
@@ -417,44 +1516,58 @@
     },
     {
       "currency": "BDT",
-      "name": "Any Bangladeshi bank",
-      "why": "Bangladesh Bank publishes a reference rate, but no bank page we could open shows its selling rate for Canadian dollars.",
-      "source": "https://www.bb.org.bd/en/index.php/econdata/exchangerate",
+      "name": "Eastern Bank (EBL)",
+      "why": "The only bank with a current rate: 87.8204 for student files on December 30, 2026. We found no fee schedule for it and no second bank.",
+      "source": "https://www.ebl.com.bd/assets/other/exchange/Exchange_Rate_30_December_2026.pdf",
       "checked": "2026-12-31"
     },
     {
-      "currency": "PHP",
-      "name": "BDO, BPI and Metrobank",
-      "why": "No published peso selling rate or fee for transfers to Canada.",
-      "source": "https://www.bpi.com.ph/personal/bank/remit-and-transfer/send-money",
+      "currency": "BRL",
+      "name": "Brazil: Wise and Remessa Online",
+      "why": "Wise quotes about 4.1%, tax (IOF) included. Remessa Online's published markup dates from February 2025, so there is only one current price.",
+      "source": "https://www.remessaonline.com.br/blog/novas-regras-sobre-o-spread-em-transferencias-para-o-canada/",
       "checked": "2026-12-31"
     },
     {
-      "currency": "AED",
-      "name": "Remitly and OFX",
-      "why": "Both send from the UAE to Canada, but their pages show no fixed price.",
-      "source": "https://www.remitly.com/ae/en/canada",
+      "currency": "MXN",
+      "name": "Mexico: Wise and Banco Azteca",
+      "why": "Wise stops at 100,000 pesos a transfer. Banks publish cash rates, not transfer rates.",
+      "source": "https://dolar.info/dolar-canadiense/peso/hoy/mexico/",
       "checked": "2026-12-31"
     },
     {
-      "currency": "AED",
-      "name": "Emirates NBD and Al Ansari",
-      "why": "No published dirham rate for Canadian dollars that we could read.",
-      "source": "https://www.emiratesnbd.com/en/personal-banking/schedule-of-charges",
+      "currency": "COP",
+      "name": "Colombia: Global66",
+      "why": "One undated example price, and no bank rates.",
+      "source": "https://www.global66.com/enviar-dinero/COP/CAD/",
       "checked": "2026-12-31"
     },
     {
-      "currency": "INR",
-      "name": "BookMyForex, Niyo, DBS and Axis Bank",
-      "why": "They send to Canada, but we could not confirm a full price with fees.",
-      "source": "https://www.axis.bank.in/forex/send-money-abroad/send-money-to-canada",
+      "currency": "MAD",
+      "name": "Morocco: Banque Populaire and Attijariwafa",
+      "why": "We found rates (7.342 and about 7.41 dirhams) but no transfer fees.",
+      "source": "https://bpnet.gbp.ma/Public/FinaServices/ExchangeRate",
       "checked": "2026-12-31"
     },
     {
-      "currency": "CNY",
-      "name": "Wise",
-      "why": "Not open to mainland Chinese citizens. It only takes yuan from foreigners with a work permit and tax records.",
-      "source": "https://wise.com/help/articles/2955298/guide-to-cny-transfers",
+      "currency": "DZD",
+      "name": "Algeria: Bank of Algeria",
+      "why": "Only the official reference rate is published. Transfers need approval, and no bank lists a price.",
+      "source": "https://www.bank-of-algeria.dz/taux-de-change-journalier/",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "UAH",
+      "name": "Ukraine: Monobank",
+      "why": "Only a card rate, and no wire fee.",
+      "source": "https://api.monobank.ua/bank/currency",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "XAF",
+      "name": "Cameroon",
+      "why": "No bank price found.",
+      "source": "https://www.beac.int/",
       "checked": "2026-12-31"
     }
   ]

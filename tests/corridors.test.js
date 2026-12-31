@@ -1,8 +1,8 @@
 import { test, equal, finish } from './check.js';
-import { CORRIDORS, findCorridor, RESTRICTED, isRestricted } from '../corridors.js';
+import { CORRIDORS } from '../corridors.js';
 
-test('covers the ten currencies', () => {
-  equal(CORRIDORS.map((c) => c.code), ['INR', 'CNY', 'NGN', 'PKR', 'AED', 'KES', 'VND', 'PHP', 'NPR', 'BDT']);
+test('covers every country we have researched', () => {
+  equal(CORRIDORS.map((c) => c.code), ['INR', 'CNY', 'NGN', 'PHP', 'EUR', 'NPR', 'VND', 'BDT', 'USD', 'KRW', 'GHS', 'HKD', 'PKR', 'AED', 'KES']);
 });
 test('every country rule has a short label, a full text and an https source', () => {
   for (const { rule } of CORRIDORS) {
@@ -12,10 +12,8 @@ test('every country rule has a short label, a full text and an https source', ()
 test('Nigeria and Pakistan warn about tuition going through your own account', () => {
   equal(CORRIDORS.filter((c) => c.ownAccountWarning).map((c) => c.code), ['NGN', 'PKR']);
 });
-test('countries that payment services refuse are never treated as a corridor', () => {
-  equal(RESTRICTED.includes('Iran'), true);
-  equal([isRestricted('Iran'), isRestricted('INR')], [true, false]);
-  equal(findCorridor('Iran'), undefined);
+test('sanctioned countries are never listed', () => {
+  for (const name of ['Iran', 'Cuba', 'North Korea', 'Russia', 'Syria']) equal(CORRIDORS.some((c) => c.country === name), false);
 });
 
 finish('corridors');

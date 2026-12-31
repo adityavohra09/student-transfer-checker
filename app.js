@@ -27,9 +27,10 @@ try {
     loadJson('data/providers.json'),
     loadJson('data/live-quotes.json'),
   ]);
-  setupSearch(schoolData, { rates, providers, live: live.quotes });
+  const data = { rates, providers, live: live.quotes };
+  setupSearch(schoolData, data);
   setupResults(schoolData, providers);
-  setupReceipt(rates);
+  setupReceipt(data);
   setupMethods(schoolData);
   setupYear();
   setupSavings();

@@ -1,4 +1,7 @@
-// Home currencies we support, with the home-country rules worth knowing about.
+// Home currencies we have researched, with the home-country rules worth knowing about.
+// Ordered by how many study permit holders each country has (IRCC, December 31, 2024), then our extras.
+// A country only appears on the site once listedCorridors() in routes.js finds two full prices for it.
+// Never add Iran, Cuba, North Korea, Russia or Syria: school payment partners can't take their payments.
 // short: shown on every card. ownAccountWarning: shown on routes that use your own Canadian account.
 export const CORRIDORS = [
   {
@@ -24,11 +27,44 @@ export const CORRIDORS = [
     ownAccountWarning: 'This route may not be allowed for tuition from Nigeria. Ask your bank first.',
     rule: {
       short: 'Tuition needs Form A and is capped at US$25,000 per semester.',
-      text: 'Tuition from Nigeria goes through a bank using Form A, with a limit of US$25,000 per semester. Sending tuition through a transfer app to your own Canadian account may not be allowed, so ask your bank before you rely on that route.',
+      text: "Tuition from Nigeria goes through a bank using Form A, with a limit of US$25,000 per semester and two semesters a year. You need the admission letter, the school's invoice and the school's bank details, and the bank pays the school directly. Sending tuition through a transfer app to your own Canadian account may not be allowed, so ask your bank before you rely on that route.",
       sourceName: 'Nairametrics, quoting the Central Bank of Nigeria manual',
       source: 'https://nairametrics.com/2026/06/04/cbn-raises-tuition-fee-remittance-limit-to-25000-for-nigerians-studying-abroad/',
     },
   },
+  { code: 'PHP', country: 'Philippines', name: 'Philippine peso' },
+  { code: 'EUR', country: 'France', name: 'euro' },
+  {
+    code: 'NPR', country: 'Nepal', name: 'Nepalese rupee',
+    rule: {
+      short: 'Needs a No Objection Certificate (NOC).',
+      text: "Banks in Nepal ask for the education ministry's original No Objection Certificate (NOC), your enrolment documents and the school's invoice before they send tuition.",
+      sourceName: 'Rastriya Banijya Bank',
+      source: 'https://rbb.com.np/content/swift',
+    },
+  },
+  {
+    code: 'VND', country: 'Vietnam', name: 'Vietnamese dong',
+    rule: {
+      short: "Your bank will ask for the school's fee notice.",
+      text: "For study abroad, Vietnamese banks base the amount you can send on the school's notice of tuition and other costs. Have that notice ready.",
+      sourceName: 'LuatVietnam',
+      source: 'https://english.luatvietnam.vn/legal-updates/levels-of-foreign-currencies-bought-transferred-and-carried-abroad-892-92780-article.html',
+    },
+  },
+  {
+    code: 'BDT', country: 'Bangladesh', name: 'Bangladeshi taka',
+    rule: {
+      short: 'Needs a bank "student file".',
+      text: 'From Bangladesh, education money goes through a "student file" you open at a bank with your offer letter. The bank can pay the school or your own account abroad, and normally sends one semester at a time.',
+      sourceName: 'Prothom Alo',
+      source: 'https://en.prothomalo.com/amp/story/youth/education/yjd8x5vr1c',
+    },
+  },
+  { code: 'USD', country: 'United States', name: 'US dollar' },
+  { code: 'KRW', country: 'South Korea', name: 'South Korean won' },
+  { code: 'GHS', country: 'Ghana', name: 'Ghanaian cedi' },
+  { code: 'HKD', country: 'Hong Kong', name: 'Hong Kong dollar' },
   {
     code: 'PKR', country: 'Pakistan', name: 'Pakistani rupee',
     ownAccountWarning: 'Banks in Pakistan may only send tuition straight to the school. Ask your bank first.',
@@ -41,46 +77,7 @@ export const CORRIDORS = [
   },
   { code: 'AED', country: 'United Arab Emirates', name: 'UAE dirham' },
   { code: 'KES', country: 'Kenya', name: 'Kenyan shilling' },
-  {
-    code: 'VND', country: 'Vietnam', name: 'Vietnamese dong',
-    rule: {
-      short: "Your bank will ask for the school's fee notice.",
-      text: "For study abroad, Vietnamese banks base the amount you can send on the school's notice of tuition and other costs. Have that notice ready.",
-      sourceName: 'LuatVietnam',
-      source: 'https://english.luatvietnam.vn/legal-updates/levels-of-foreign-currencies-bought-transferred-and-carried-abroad-892-92780-article.html',
-    },
-  },
-  { code: 'PHP', country: 'Philippines', name: 'Philippine peso' },
-  {
-    code: 'NPR', country: 'Nepal', name: 'Nepalese rupee',
-    rule: {
-      short: 'Needs a No Objection Certificate (NOC).',
-      text: "Banks in Nepal ask for the education ministry's original No Objection Certificate (NOC), your enrolment documents and the school's invoice before they send tuition.",
-      sourceName: 'Rastriya Banijya Bank',
-      source: 'https://rbb.com.np/content/swift',
-    },
-  },
-  {
-    code: 'BDT', country: 'Bangladesh', name: 'Bangladeshi taka',
-    rule: {
-      short: 'Needs a bank "student file".',
-      text: 'From Bangladesh, education money goes through a "student file" you open at a bank with your offer letter. The bank can pay the school or your own account abroad, and normally sends one semester at a time.',
-      sourceName: 'Prothom Alo',
-      source: 'https://en.prothomalo.com/amp/story/youth/education/yjd8x5vr1c',
-    },
-  },
 ];
-
-// School payment partners say they can't take payments from these places.
-export const RESTRICTED = ['Cuba', 'Iran', 'North Korea', 'Russia', 'Syria'];
-export const RESTRICTED_SOURCES = [
-  { name: 'Convera policy, published by LSE', url: 'https://info.lse.ac.uk/staff/divisions/Finance-Division/Fees-Income-and-Credit-Control/Payments-from-sanctioned-countries' },
-  { name: 'Flywire policy, published by the University of Greenwich', url: 'https://studentcentre.gre.ac.uk/knowledgebase/article/KA-10290/en-us' },
-];
-
-export function isRestricted(value) {
-  return RESTRICTED.includes(value);
-}
 
 export function findCorridor(code) {
   return CORRIDORS.find((corridor) => corridor.code === code);

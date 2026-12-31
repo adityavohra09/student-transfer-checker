@@ -1,6 +1,6 @@
 // The search form: amount, country, school, the school's quote and the due date.
 import { track } from '../analytics.js';
-import { CORRIDORS, RESTRICTED, findCorridor, isRestricted } from '../corridors.js';
+import { findCorridor } from '../corridors.js';
 import { byId, escapeHtml, link } from '../html.js';
 import { findSchool } from '../schools.js';
 import { PRESETS, presetHint } from '../presets.js';
@@ -8,16 +8,16 @@ import { parseAmount } from '../math.js';
 import { rateOn } from '../rates.js';
 import { todayIso } from '../dates.js';
 import { cad, home, day, rate } from '../format.js';
-import { findRoutes, schoolTotal } from '../routes.js';
+import { findRoutes, listedCorridors, schoolTotal } from '../routes.js';
 import { state, setState } from '../state.js';
 
 export function setupSearch({ schools }, data) {
   const form = byId('search-form');
   const fields = form.elements;
 
-  fields.corridor.innerHTML = `
-    ${CORRIDORS.map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('')}
-    <optgroup label="Under sanctions">${RESTRICTED.map((name) => `<option>${name}</option>`).join('')}</optgroup>`;
+  fields.corridor.innerHTML = listedCorridors(data.providers, data.live, todayIso())
+    .map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`)
+    .join('');
   fields.school.innerHTML += [...schools]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
@@ -28,13 +28,11 @@ export function setupSearch({ schools }, data) {
 
   const showHints = () => {
     const code = fields.corridor.value;
-    const restricted = isRestricted(code);
-    byId('quote-box').hidden = restricted;
     byId('funding-box').hidden = !data.providers.taxes.some((tax) => tax.currency === code && tax.kind === 'upfront');
     byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
     byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
     form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code; });
-    byId('reference').innerHTML = restricted ? '' : referenceText(data.rates, code, parseAmount(fields.amount.value));
+    byId('reference').innerHTML = referenceText(data.rates, code, parseAmount(fields.amount.value));
   };
   form.addEventListener('input', ({ target }) => {
     const message = byId(`${target.id}-error`);
@@ -57,10 +55,8 @@ export function setupSearch({ schools }, data) {
   });
 
   const run = (search) => {
-    const { corridor, schoolId } = search;
-    const routes = isRestricted(corridor)
-      ? []
-      : findRoutes({ ...search, ...data, school: findSchool(schools, schoolId), today: todayIso() });
+    const { schoolId } = search;
+    const routes = findRoutes({ ...search, ...data, school: findSchool(schools, schoolId), today: todayIso() });
     setState({ ...search, routes });
   };
 
@@ -97,13 +93,12 @@ function readSearch(form, rates) {
   if (due.value && due.value < todayIso()) errors.due = 'This date has passed. Choose today or later.';
 
   let quote = null;
-  const restricted = isRestricted(corridor.value);
-  if (!restricted && quoteType.value === 'total' && total.value.trim()) {
+  if (quoteType.value === 'total' && total.value.trim()) {
     const value = parseAmount(total.value);
     if (value > 0) quote = { total: value, fee: null };
     else errors.total = 'Enter the total in numbers, for example 669,000.';
   }
-  if (!restricted && quoteType.value === 'rate' && (rateField.value.trim() || fee.value.trim())) {
+  if (quoteType.value === 'rate' && (rateField.value.trim() || fee.value.trim())) {
     const quotedRate = parseAmount(rateField.value);
     const quotedFee = fee.value.trim() ? parseAmount(fee.value) : 0;
     const reference = rateOn(rates, corridor.value, todayIso());

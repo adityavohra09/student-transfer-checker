@@ -1,11 +1,11 @@
 // Builds the search results: every way to get the money to the school, with its price and timing.
 import { rateOn } from './rates.js';
-import { cad as cadText } from './format.js';
+import { cad as cadText, percent } from './format.js';
 import { looksWrong, markup } from './math.js';
 import { priceTransfer, upfrontTax } from './costs.js';
 import { daysBetween } from './dates.js';
 import { arrivalWindow, businessDaysBetween, deadlineStatus } from './deadline.js';
-import { findCorridor } from './corridors.js';
+import { CORRIDORS, findCorridor } from './corridors.js';
 
 const MAX_PRICE_AGE = 30;
 
@@ -53,6 +53,18 @@ function schoolRoute({ school, quote, providers }, reference) {
 
 // Only show a provider once we've confirmed that people living in the country can send with it.
 const usable = (provider) => provider?.availableToResidents?.value === true;
+
+// The countries we can compare fairly: at least two full prices besides the school's own service.
+// Runs on the current data, so a country comes back by itself when we add its second price.
+export function listedCorridors(providers, live, today) {
+  return CORRIDORS.filter(({ code }) => {
+    const names = [
+      ...livePrices({ corridor: code, cad: 10000, live, providers, today }),
+      ...providers.providers.filter((p) => p.currency === code && p.fee && usable(p)),
+    ].map((price) => price.name);
+    return new Set(names).size >= 2;
+  });
+}
 
 function livePrices({ corridor, cad, live, providers, today }) {
   return Object.entries(live[corridor] ?? {}).flatMap(([name, entry]) => {
@@ -161,10 +173,29 @@ function addBadges(routes) {
     if (route.status === 'in time') badges.push('Arrives in time');
     return {
       ...route, badges,
+      why: badges.includes('Cheapest') ? whyCheaper(route, routes) : null,
       savingCad: comparable ? (own.total - route.total) / own.mid : null,
       roughSaving: ['published', 'estimate'].includes(route.priceType),
     };
   });
+}
+
+// The biggest reason the cheapest route beats the school's quote, or the next full price if there is no quote.
+function whyCheaper(best, routes) {
+  const own = routes.find((r) => r.kind === 'school');
+  const rivals = routes.filter((r) => canWin(r) && r !== best).sort((a, b) => a.total - b.total);
+  const rival = own !== best && canWin(own) ? own : rivals[0];
+  const name = rival === own ? "your school's option" : rival.name;
+  if (!rival.costs.fees || !best.costs.fees) {
+    return `It costs ${percent(best.markup)} above the mid-market rate, against ${percent(rival.markup)} for ${name}.`;
+  }
+  const sum = (lines) => lines.reduce((all, line) => all + line.amount, 0);
+  const gaps = [
+    ['Smaller markup on the exchange rate', rival.costs.markup - best.costs.markup],
+    ['Lower fees', sum(rival.costs.fees) - sum(best.costs.fees)],
+    ['Less tax added on top', sum(rival.costs.taxes) - sum(best.costs.taxes)],
+  ].sort((a, b) => b[1] - a[1]);
+  return `${gaps[0][0]} than ${name}.`;
 }
 
 export function sortRoutes(routes, by) {

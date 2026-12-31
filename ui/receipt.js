@@ -1,6 +1,7 @@
 // "Already paid? Check your receipt"
 import { track } from '../analytics.js';
-import { CORRIDORS, findCorridor } from '../corridors.js';
+import { findCorridor } from '../corridors.js';
+import { listedCorridors } from '../routes.js';
 import { byId, link } from '../html.js';
 import { cad, home, percent, rate, day } from '../format.js';
 import { parseAmount, trueCost } from '../math.js';
@@ -10,11 +11,11 @@ import { state, onChange } from '../state.js';
 import { todayIso } from '../dates.js';
 import { field, providerField, fillProviders, showErrors, clearErrorsOnInput, readQuote } from './quote-fields.js';
 
-export function setupReceipt(rates) {
+export function setupReceipt({ rates, providers, live }) {
   const form = byId('receipt-form');
   byId('receipt-fields').innerHTML = [
     `<div class="field"><label for="receipt-currency">Paid from</label>
-      <select id="receipt-currency" name="currency">${CORRIDORS.map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('')}</select></div>`,
+      <select id="receipt-currency" name="currency">${listedCorridors(providers, live, todayIso()).map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('')}</select></div>`,
     providerField('receipt', 'Who did you pay through?'),
     field({ prefix: 'receipt', name: 'total', label: 'Total you paid, fees included (<span id="receipt-code"></span>)', attributes: 'inputmode="decimal"' }),
     field({ prefix: 'receipt', name: 'cad', label: 'Amount that arrived, in Canadian dollars', attributes: 'inputmode="decimal"' }),

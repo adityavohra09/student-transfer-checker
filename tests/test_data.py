@@ -49,6 +49,14 @@ class Data(unittest.TestCase):
                 self.assertTrue(number["source"].startswith("https://"))
                 self.assertTrue(number.get("sourceName") or number.get("why"))
 
+    def test_every_country_with_two_full_prices_can_be_chosen(self):
+        data, quotes = load("providers.json"), load("live-quotes.json")["quotes"]
+        names = {(p["currency"], p["name"]) for p in data["providers"] if p["fee"] and p["availableToResidents"]["value"]}
+        names |= {(p["currency"], p["name"]) for p in data["liveProviders"] if p["availableToResidents"]["value"] and p["name"] in quotes[p["currency"]]}
+        corridors = (DATA.parent / "corridors.js").read_text()
+        for code in {currency for currency, _ in names if len([n for n in names if n[0] == currency]) >= 2}:
+            self.assertIn(f"code: '{code}'", corridors)
+
     def test_daily_quotes_are_complete(self):
         quotes = load("live-quotes.json")["quotes"]
         self.assertEqual(set(quotes), CURRENCIES)

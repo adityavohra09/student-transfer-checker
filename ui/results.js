@@ -1,7 +1,7 @@
 // The results: a headline, the sort and filter bar, and one card per route.
 import { byId, escapeHtml, link } from '../html.js';
 import { cad, day } from '../format.js';
-import { findCorridor, isRestricted, RESTRICTED_SOURCES } from '../corridors.js';
+import { findCorridor } from '../corridors.js';
 import { filterRoutes, headline, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
 import { state, onChange } from '../state.js';
@@ -33,19 +33,8 @@ export function setupResults({ schools, lastChecked }, providers) {
     byId('results').hidden = !state.routes;
     if (!state.routes) return;
 
-    const restricted = isRestricted(state.corridor);
-    byId('restricted').hidden = !restricted;
     bar.hidden = !state.routes.length;
     byId('cards').hidden = !state.routes.length;
-    if (restricted) {
-      byId('cards').innerHTML = '';
-      byId('results-title').textContent = `Payments from ${state.corridor} need the school's help`;
-      byId('results-summary').textContent = '';
-      byId('restricted').innerHTML = restrictedMessage(school);
-      byId('country-note').hidden = true;
-      byId('gaps').hidden = true;
-      return;
-    }
     if (!state.routes.length) {
       byId('results-title').textContent = "We can't compare this one today";
       byId('results-summary').textContent = `We don't have a recent mid-market rate for ${state.corridor}. Try again tomorrow.`;
@@ -62,13 +51,6 @@ export function setupResults({ schools, lastChecked }, providers) {
   };
   onChange(show);
   show();
-}
-
-function restrictedMessage(school) {
-  const sources = RESTRICTED_SOURCES.map((s) => link(s.url, s.name)).join(' and ');
-  return `<p>The payment companies Canadian schools use say they can't accept payments from ${escapeHtml(state.corridor)}, or only after a special review. We don't show options here, because a payment could be blocked or sent back.</p>
-    <p><strong>Contact the student accounts office at ${escapeHtml(school.name)}</strong> and ask which ways to pay are open to you. Don't use an agent who offers to pay for you.</p>
-    <p class="hint">Sources: ${sources}. ${link(school.source, "Your school's payment page")}.</p>`;
 }
 
 function showCountryNote() {

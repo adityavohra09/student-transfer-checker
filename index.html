@@ -48,7 +48,8 @@
               </div>
               <div class="field">
                 <label for="corridor">Money coming from</label>
-                <select id="corridor" name="corridor"></select>
+                <select id="corridor" name="corridor" aria-describedby="corridor-note"></select>
+                <p id="corridor-note" class="hint">Some countries aren't listed yet. For some, banks don't publish the exchange rates and fees we need, so we can't compare them fairly. For others, sanctions mean school payment partners can't accept payments. If your country isn't listed, contact your school's student accounts office.</p>
               </div>
               <div class="field wide">
                 <label for="school">My school</label>
@@ -105,7 +106,6 @@
         <section id="results" aria-labelledby="results-title" hidden>
           <h2 id="results-title" tabindex="-1"></h2>
           <p id="results-summary"></p>
-          <div id="restricted" class="note" hidden></div>
           <form id="result-bar" class="bar" aria-label="Sort and filter">
             <label>Sort <select name="sort">
               <option value="price">Cheapest</option>
