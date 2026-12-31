@@ -1,8 +1,11 @@
 // Turns quotes into comparable options for one currency and amount.
 import { trueCost, looksWrong } from './math.js';
 import { rateOn } from './rates.js';
+import { daysBetween } from './dates.js';
 
-export function buildOption(quote, { cad, rates }) {
+const OLD_AFTER_DAYS = 14;
+
+export function buildOption(quote, { cad, rates, today }) {
   const scale = cad / quote.cad;
   const total = quote.total * scale;
   const fee = quote.fee === null ? null : quote.fee * scale;
@@ -17,6 +20,7 @@ export function buildOption(quote, { cad, rates }) {
     estimated: scale !== 1,
     reference,
     cost,
+    old: daysBetween(quote.date, today) > OLD_AFTER_DAYS,
     suspicious: Boolean(cost) && looksWrong(cost.markup),
   };
 }
@@ -51,9 +55,9 @@ export function compareOptions({ corridor, cad, userQuotes, referenceQuotes, rat
   return options.map((option) => ({ ...option, cheapest: comparable && option === best }));
 }
 
-// Only prices we can stand behind: no likely typos, and no routes that may not be allowed.
+// Only prices we can stand behind: no likely typos, old prices, or routes that may not be allowed.
 function trusted(option) {
-  return Boolean(option.cost) && !option.suspicious && !option.uncertain;
+  return Boolean(option.cost) && !option.suspicious && !option.old && !option.uncertain;
 }
 
 function cheapestOf(options) {

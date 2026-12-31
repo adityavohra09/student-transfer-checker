@@ -67,4 +67,11 @@ test('possible saving is the school quote minus the best trusted alternative', (
   equal(possibleSaving(compare([quote, slow])), null);
 });
 
+test('prices older than two weeks are marked old and not recommended', () => {
+  const aged = compare([quote, slow, wise], { today: '2027-01-14' });
+  equal(aged.map((o) => o.old), [true, true, true]);
+  equal(aged.some((o) => o.cheapest), false);
+});
+test('a price is not old at exactly two weeks', () => equal(buildOption(quote, { ...context, today: '2027-01-13' }).old, false));
+
 finish('options');

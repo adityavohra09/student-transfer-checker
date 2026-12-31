@@ -1,8 +1,8 @@
 // The comparison table. On phones, CSS turns each row into a card.
-import { escapeHtml } from '../html.js';
+import { escapeHtml, link } from '../html.js';
 import { cad, home, percent, rate, day } from '../format.js';
 
-const COLUMNS = ['Option', 'True cost', 'Visible fee', 'Exchange markup', 'You pay', 'Arrives in Canada', 'Mid-market rate'];
+const COLUMNS = ['Option', 'True cost', 'Visible fee', 'Exchange markup', 'You pay', 'Arrives in Canada', 'Mid-market rate', 'Price from'];
 
 export function optionsTable(options, school) {
   const head = COLUMNS.map((name) => `<th scope="col">${name}</th>`).join('');
@@ -21,7 +21,8 @@ function row(option, school) {
     cost && cost.exchangeCad !== null ? cad(cost.exchangeCad) : 'Included in true cost',
     `${option.estimated ? 'About ' : ''}${home(option.total, currency)}`,
     cad(option.cadDelivered),
-    reference ? `${rate(reference.mid)} <span class="sub">${currency} per CAD, ${day(reference.date)}</span>` : 'No rate for that date',
+    reference ? `${rate(reference.mid)} <span class="sub">${currency} per CAD, ${day(reference.date)}, ${link(reference.source.url, reference.source.name)}</span>` : 'No rate for that date',
+    priceSource(option),
   ];
   return `<tr class="${option.cheapest ? 'cheapest' : ''}">
     <th scope="row">${name(option, school)}</th>
@@ -39,10 +40,19 @@ function name(option, school) {
   return `${escapeHtml(option.provider)} ${tags(option, school)}<span class="sub">${route}</span>${remove}`;
 }
 
+// Every price says when it was given and by whom, and whether we had to scale it.
+function priceSource(option) {
+  const when = `${day(option.date)}${option.time ? `, ${escapeHtml(option.time)}` : ''}`;
+  const who = option.isUserQuote ? 'You entered this' : link(option.source, option.sourceName);
+  const scaled = option.estimated ? `. Estimated from a price for ${cad(option.quotedCad)}` : '';
+  return `${when} <span class="sub">${who}${scaled}</span>`;
+}
+
 function tags(option, school) {
   const list = [];
   if (option.cheapest) list.push(['good', 'Cheapest']);
   if (option.suspicious) list.push(['bad', 'Check the numbers: this is far from the market rate']);
+  if (option.old) list.push(['warn', 'Old price: get a new one']);
   if (option.uncertain) list.push(['warn', 'May not be allowed for tuition: ask your bank']);
   if (option.kind === 'school' && school && !school.officialChannels.includes(option.provider)) {
     list.push(['bad', 'Not an official channel for this school']);
