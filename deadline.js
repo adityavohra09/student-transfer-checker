@@ -16,16 +16,23 @@ export function addBusinessDays(isoDate, count) {
   return date;
 }
 
+// How many business days after `from` a date falls.
+export function businessDaysBetween(from, to) {
+  let days = 0;
+  while (addBusinessDays(from, days) < to) days += 1;
+  return days;
+}
+
 // schoolAllowDays is the school's own "allow this many days" advice, in calendar days.
-export function arrivalWindow(option, today, schoolAllowDays = null) {
-  const isSchool = option.kind === 'school';
-  if (!option.days) {
-    return isSchool && schoolAllowDays ? { earliest: null, latest: addDays(today, schoolAllowDays) } : null;
-  }
-  const extra = isSchool ? { min: 0, max: 0 } : BILL_PAYMENT_DAYS;
+// Money sent to your own account needs a bill payment on top. School services and wires don't.
+export function arrivalWindow({ kind, days }, today, schoolAllowDays = null) {
+  const advice = kind === 'school' && schoolAllowDays ? addDays(today, schoolAllowDays) : null;
+  if (!days) return advice ? { earliest: null, latest: advice } : null;
+  const extra = ['school', 'wire'].includes(kind) ? { min: 0, max: 0 } : BILL_PAYMENT_DAYS;
+  const latest = addBusinessDays(today, days.max + extra.max);
   return {
-    earliest: addBusinessDays(today, option.days.min + extra.min),
-    latest: addBusinessDays(today, option.days.max + extra.max),
+    earliest: addBusinessDays(today, days.min + extra.min),
+    latest: advice && advice > latest ? advice : latest,
   };
 }
 

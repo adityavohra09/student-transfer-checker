@@ -3,15 +3,16 @@ import { GOATCOUNTER_CODE } from '../config.js';
 import { analyticsOn, track } from '../analytics.js';
 import { byId } from '../html.js';
 import { cad } from '../format.js';
-import { possibleSaving } from '../options.js';
+import { bestSaving } from '../routes.js';
 import { BUCKETS, savingEvent, readCount, estimateSavings } from '../savings.js';
-import { onChange } from '../state.js';
+import { state, onChange } from '../state.js';
 
-export function setupSavings(getOptions) {
+export function setupSavings() {
   if (!analyticsOn) return;
   let counted = false; // at most one saving per visit
   onChange(() => {
-    const event = savingEvent(possibleSaving(getOptions()));
+    // Only real quotes count. A saving against our own estimate would not mean much.
+    const event = state.quote && savingEvent(bestSaving(state.routes ?? []));
     if (counted || !event) return;
     counted = true;
     track(event);

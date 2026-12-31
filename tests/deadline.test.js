@@ -19,6 +19,12 @@ test('school services pay the school directly', () => {
 test("falls back to the school's own advice, in calendar days", () => {
   equal(arrivalWindow({ kind: 'school', days: null }, thursday, 14), { earliest: null, latest: '2027-01-14' });
 });
+test("the school's advice wins when it is longer than the service's own estimate", () => {
+  equal(arrivalWindow(school, thursday, 14), { earliest: '2027-01-05', latest: '2027-01-14' });
+});
+test('a wire goes straight to the school', () => {
+  equal(arrivalWindow({ kind: 'wire', days: { min: 1, max: 1 } }, thursday), { earliest: '2027-01-01', latest: '2027-01-01' });
+});
 test("the school's advice is not applied to other routes", () => equal(arrivalWindow({ kind: 'alternative', days: null }, thursday, 14), null));
 test('status compares the slowest and fastest arrival with the due date', () => {
   const window = { earliest: '2027-01-04', latest: '2027-01-07' };

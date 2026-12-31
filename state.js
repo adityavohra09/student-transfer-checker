@@ -1,10 +1,12 @@
-// The choices shared by every section of the page.
+// The last search, shared by every part of the page.
 export const state = {
   corridor: 'INR',
   schoolId: '',
-  cad: null,
+  cad: 10000,
   dueDate: '',
-  quotes: [], // prices the user typed in, kept only in this tab
+  quote: null, // what the school quoted: { total, fee } in home currency
+  extras: [], // other prices the person typed in, kept only in this tab
+  routes: null, // the results, or null before the first search
 };
 
 const listeners = [];

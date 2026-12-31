@@ -23,8 +23,7 @@ export function setupMethods({ schools, lastChecked }) {
 }
 
 function compareMethods(school, foreignFee, lastChecked) {
-  if (!school) return '<p class="empty">Choose your school at the top to see its card fee.</p>';
-  if (!state.cad) return '<p class="empty">Enter an amount at the top to compare.</p>';
+  if (!school) return '<p class="empty"><a href="#">Compare your options</a> first, so we know your school and amount.</p>';
   const name = escapeHtml(school.name);
   const source = `<p class="hint">School rule: "${escapeHtml(school.canadianCreditCard)}". Checked ${day(lastChecked)} on ${link(school.source, "the school's payment page")}.</p>`;
   const rule = cardRule(school.canadianCreditCard);
@@ -35,6 +34,6 @@ function compareMethods(school, foreignFee, lastChecked) {
   return `<p class="big">A credit card adds ${cad(cardCost(state.cad, rule.share, foreignFee))} to a ${cad(state.cad)} payment.</p>
     <dl class="facts">
       <dt>Credit card</dt><dd>${cad(cardCost(state.cad, rule.share, foreignFee))} extra (${parts.join(' + ')})</dd>
-      <dt>Bill payment from a Canadian bank</dt><dd>No card fee. Getting the money to Canada has its own cost, shown in the comparison above.</dd>
+      <dt>Bill payment from a Canadian bank</dt><dd>No card fee. Getting the money to Canada has its own cost, shown in your comparison.</dd>
     </dl>${source}`;
 }

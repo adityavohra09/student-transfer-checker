@@ -22,44 +22,28 @@ for f in tests/*.test.js; do node "$f"; done
 for f in tests/test_*.py; do python3 "$f"; done
 ```
 
-## Add a weekly reference quote
+## Where the data comes from
 
-Add an entry to `quotes` in `data/quotes.json`:
+| File | What it holds | Updated by |
+| --- | --- | --- |
+| `data/rates.json` | Mid-market rates for 10 currencies, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
+| `data/live-quotes.json` | Wise's real prices for India, China, UAE and Philippines | Daily |
+| `data/providers.json` | Bank markups, fees and delivery times, each with a source and date | Vietcombank daily, the rest by hand |
+| `data/schools.json` | What each school accepts | By hand |
 
-```json
-{
-  "provider": "Wise",
-  "kind": "alternative",
-  "currency": "INR",
-  "cad": 20000,
-  "total": 0,
-  "fee": 0,
-  "date": "YYYY-MM-DD",
-  "time": null,
-  "days": { "min": 1, "max": 2 },
-  "sourceName": "Wise calculator",
-  "source": "https://wise.com/"
-}
-```
+The daily job is `.github/workflows/update-data.yml`. It also keeps one GitHub issue, "Prices to check by hand", listing anything older than 30 days.
 
-- `cad` is what arrives in Canada. `total` is everything the sender pays in home currency, fee included.
-- `fee` can be `null` if the calculator doesn't show one. `days` is business days, or `null` if unknown.
-- Keep old entries. The site uses the newest date for each provider, then the closest amount.
-- Prices older than 14 days are marked old on the site and never recommended.
-- `python3 tests/test_data.py` checks that the file is filled in correctly.
+### Check a price by hand
 
-Never collect quotes by scraping PayMyTuition, Convera, Flywire or TransferMate.
+1. Open the `source` link in `data/providers.json` and find the rate at which the bank **sells** Canadian dollars by transfer (often "TT selling").
+2. Set `bankRate`, the same day's `midRate` and `midDate` from `data/rates.json`, `value` (bankRate / midRate - 1) and `checked`.
+3. Run `python3 tests/test_data.py`, then commit and push.
 
-## Exchange rates
+### Add a Wise API token
 
-A GitHub Action (`update-rates.yml`) runs `scripts/update_rates.py` every day and republishes the site.
+In the GitHub repo, open Settings, then Secrets and variables, then Actions, and add a secret named `WISE_API_TOKEN`. The next daily run also saves the other providers Wise compares. Never put the token in a file.
 
-| Source | Used for |
-| --- | --- |
-| [currency-api](https://github.com/fawazahmed0/exchange-api) | All 7 currencies: INR, CNY, NGN, PKR, AED, KES, VND |
-| [ExchangeRate-API](https://www.exchangerate-api.com) | Daily cross-check of all 7, and the backup if currency-api is down |
-
-Each day in `data/rates.json` records the source it came from. If the two sources differ by more than 5% on any currency, the job fails and nothing is saved.
+Never collect prices by scraping PayMyTuition, Convera, Flywire, TransferMate or any provider's calculator.
 
 ## Turn on analytics and the savings counter
 

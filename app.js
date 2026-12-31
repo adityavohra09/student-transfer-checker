@@ -1,16 +1,18 @@
 // Starts the page. Each feature is set up from its own file in ui/.
 import { loadAnalytics } from './analytics.js';
 import { setupShare } from './ui/share.js';
-import { setupPayment } from './ui/setup.js';
-import { setupCompare } from './ui/compare.js';
+import { setupSearch } from './ui/search.js';
+import { setupResults } from './ui/results.js';
 import { setupReceipt } from './ui/receipt.js';
 import { setupMethods } from './ui/methods.js';
 import { setupYear } from './ui/year.js';
 import { setupSavings } from './ui/savings.js';
 import { setupSchoolPages } from './ui/school-pages.js';
+import { setupViews } from './ui/views.js';
 
 loadAnalytics();
 setupShare();
+setupViews();
 
 async function loadJson(path) {
   const response = await fetch(path);
@@ -19,17 +21,18 @@ async function loadJson(path) {
 }
 
 try {
-  const [schoolData, rates, quoteData] = await Promise.all([
+  const [schoolData, rates, providers, live] = await Promise.all([
     loadJson('data/schools.json'),
     loadJson('data/rates.json'),
-    loadJson('data/quotes.json'),
+    loadJson('data/providers.json'),
+    loadJson('data/live-quotes.json'),
   ]);
-  setupPayment(schoolData, rates);
-  const getOptions = setupCompare(schoolData, rates, quoteData.quotes);
+  setupSearch(schoolData, { rates, providers, live: live.quotes });
+  setupResults(schoolData, providers);
   setupReceipt(rates);
   setupMethods(schoolData);
-  setupYear(getOptions);
-  setupSavings(getOptions);
+  setupYear();
+  setupSavings();
   setupSchoolPages(schoolData);
 } catch (error) {
   console.error(error);

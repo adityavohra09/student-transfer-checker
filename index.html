@@ -5,91 +5,143 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Transfer Cost Checker</title>
   <meta name="description" content="See the true cost of paying Canadian university tuition from abroad: the fee you can see and the exchange-rate markup you can't.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23123c69'/><text x='16' y='23' font-size='19' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>$</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b2a4a'/><text x='16' y='23' font-size='19' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>$</text></svg>">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js" onerror="document.getElementById('load-error').hidden = false"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the main content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="./">Student Transfer Cost Checker</a>
-      <nav aria-label="Page sections">
-        <a href="#compare">Compare</a>
-        <a href="#receipt">Check a receipt</a>
-        <a href="#year">Full year</a>
-        <a href="#schools">Schools</a>
+      <a class="brand" href="#">Student Transfer Cost Checker</a>
+      <nav class="tabs" aria-label="Tools">
+        <a href="#" data-view="search">Compare</a>
+        <a href="#receipt" data-view="receipt">Check a receipt</a>
+        <a href="#methods" data-view="methods">Card or bank</a>
+        <a href="#year" data-view="year">Full year</a>
+        <a href="#schools" data-view="schools">Schools</a>
+        <a href="#about" data-view="about">How it works</a>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="wrap" tabindex="-1">
-    <div class="intro">
-      <h1 id="page-title" tabindex="-1">What does paying Canadian tuition from abroad really cost?</h1>
-      <p>There is the fee you can see, and then there is the exchange-rate markup you usually can't. Enter your school's quote to see both, next to the other ways to pay.</p>
-      <button id="share" type="button" class="quiet">Share this page</button>
-      <span id="share-status" class="hint" role="status"></span>
+  <main id="main" tabindex="-1">
+    <p id="load-error" class="note wrap" role="alert" hidden>Some of the data didn't load. Check your connection and reload the page.</p>
+
+    <div id="search">
+      <div class="hero">
+        <div class="wrap">
+          <h1 id="page-title" tabindex="-1">Find the cheapest way to pay Canadian tuition from abroad</h1>
+          <p>See the full cost of every route your school accepts, including the exchange-rate markup.</p>
+
+          <form id="search-form" class="search" novalidate>
+            <fieldset class="presets">
+              <legend class="visually-hidden">Common amounts</legend>
+              <div id="presets" class="chips"></div>
+              <p id="amount-hint" class="hint"></p>
+            </fieldset>
+            <div class="search-row">
+              <div class="field">
+                <label for="amount">Amount the school needs</label>
+                <div class="prefix"><span aria-hidden="true">CA$</span><input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amount-hint amount-error"></div>
+                <p id="amount-error" class="error"></p>
+              </div>
+              <div class="field">
+                <label for="corridor">Money coming from</label>
+                <select id="corridor" name="corridor"></select>
+              </div>
+              <div class="field wide">
+                <label for="school">My school</label>
+                <select id="school" name="school" aria-describedby="school-error"><option value="">Choose your school</option></select>
+                <p id="school-error" class="error"></p>
+              </div>
+              <div class="field">
+                <label for="due">Tuition due date</label>
+                <input id="due" name="due" type="date" aria-describedby="due-error">
+                <p id="due-error" class="error"></p>
+              </div>
+            </div>
+
+            <fieldset id="quote-box" class="quote">
+              <legend>What your school's payment service quoted you <span class="optional">(optional)</span></legend>
+              <div class="segments">
+                <label><input type="radio" name="quoteType" value="total" checked><span>Total price</span></label>
+                <label><input type="radio" name="quoteType" value="rate"><span>Rate and fee</span></label>
+              </div>
+              <div id="quote-total-box" class="field">
+                <label for="total">Total, fees included (<span data-currency></span>)</label>
+                <input id="total" name="total" type="text" inputmode="decimal" autocomplete="off" aria-describedby="total-hint total-error">
+                <p id="total-hint" class="hint">Use a quote from today. Leave it empty and we'll estimate it.</p>
+                <p id="total-error" class="error"></p>
+              </div>
+              <div id="quote-rate-box" class="pair" hidden>
+                <div class="field">
+                  <label for="rate">Exchange rate (<span data-currency></span> for 1 CAD)</label>
+                  <input id="rate" name="rate" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rate-error">
+                  <p id="rate-error" class="error"></p>
+                </div>
+                <div class="field">
+                  <label for="fee">Fee (<span data-currency></span>)</label>
+                  <input id="fee" name="fee" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fee-error">
+                  <p id="fee-error" class="error"></p>
+                </div>
+              </div>
+            </fieldset>
+            <button type="submit" class="go" disabled>Compare</button>
+          </form>
+          <p id="reference" class="reference"></p>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <section id="results" aria-labelledby="results-title" hidden>
+          <h2 id="results-title" tabindex="-1"></h2>
+          <p id="results-summary"></p>
+          <div id="restricted" class="note" hidden></div>
+          <form id="result-bar" class="bar" aria-label="Sort and filter">
+            <label>Sort <select name="sort">
+              <option value="price">Cheapest</option>
+              <option value="speed">Fastest</option>
+              <option value="method">Method</option>
+            </select></label>
+            <label>Show <select name="method">
+              <option value="all">All methods</option>
+              <option value="school">School's option</option>
+              <option value="app">Transfer apps</option>
+              <option value="bank">Banks</option>
+            </select></label>
+            <label class="check"><input type="checkbox" name="inTime"> Arrives in time</label>
+            <span id="result-count" role="status"></span>
+          </form>
+          <ul id="cards" class="cards"></ul>
+          <div id="country-note" class="aside" hidden></div>
+          <div id="gaps" class="aside" hidden></div>
+          <div id="found" class="aside">
+            <h3>Found another price?</h3>
+            <p>Add a price you got from an app or bank today, for the same amount and to your own Canadian account.</p>
+            <form id="found-form" class="grid three" novalidate>
+              <div class="field">
+                <label for="found-name">App or bank</label>
+                <input id="found-name" name="name" type="text" autocomplete="off" aria-describedby="found-name-error">
+                <p id="found-name-error" class="error"></p>
+              </div>
+              <div class="field">
+                <label for="found-total">Total, fees included (<span data-currency></span>)</label>
+                <input id="found-total" name="total" type="text" inputmode="decimal" autocomplete="off" aria-describedby="found-total-error">
+                <p id="found-total-error" class="error"></p>
+              </div>
+              <button type="submit" class="quiet">Add this price</button>
+            </form>
+          </div>
+        </section>
+        <div id="school-info" class="aside" hidden></div>
+        <p class="share"><button id="share" type="button" class="quiet">Share this page</button> <span id="share-status" class="hint" role="status"></span></p>
+      </div>
     </div>
 
-    <p id="load-error" class="note" role="alert" hidden>Some of the data didn't load. Check your connection and reload the page.</p>
-
-    <section id="setup" aria-labelledby="setup-title">
-      <h2 id="setup-title">Your payment</h2>
-      <div class="grid">
-        <div class="field">
-          <label for="corridor">Sending from</label>
-          <select id="corridor"></select>
-        </div>
-        <div class="field">
-          <label for="school">Your school</label>
-          <select id="school"><option value="">Choose your school</option></select>
-        </div>
-      </div>
-      <fieldset>
-        <legend>What are you paying for?</legend>
-        <div id="presets" class="chips"></div>
-      </fieldset>
-      <div class="field">
-        <label for="amount">Amount that must arrive, in Canadian dollars</label>
-        <input id="amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="amount-hint amount-error">
-        <p id="amount-hint" class="hint"></p>
-        <p id="amount-error" class="error"></p>
-      </div>
-      <p id="reference" class="hint" aria-live="polite"></p>
-      <div id="country-rule" class="note" hidden></div>
-      <div id="school-info" class="panel" hidden></div>
-    </section>
-
-    <section id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">Compare your options</h2>
-      <p>Ask your school's payment service (PayMyTuition, Convera, Flywire or TransferMate) for a price to deliver <strong id="quote-amount"></strong>, then type it in here. Add prices you find on Wise, Remitly or at your bank the same way.</p>
-      <form id="quote-form" novalidate>
-        <div id="quote-fields" class="grid"></div>
-        <div class="actions"><button type="submit">Add to comparison</button></div>
-      </form>
-      <div class="result">
-        <div id="verdict" aria-live="polite" tabindex="-1"></div>
-        <div id="result-controls" class="grid" hidden>
-        <div class="field">
-          <label for="due-date">Tuition due date (optional)</label>
-          <input id="due-date" type="date" aria-describedby="due-hint">
-          <p id="due-hint" class="hint">Shows which options would arrive in time if you sent the money today. Weekends are skipped; public holidays can add more days.</p>
-        </div>
-        <div id="sort-field" class="field">
-          <label for="sort">Sort by</label>
-          <select id="sort">
-            <option value="cost">Lowest true cost</option>
-            <option value="speed">Fastest delivery</option>
-            <option value="method">Method</option>
-          </select>
-        </div>
-        </div>
-        <div id="options"></div>
-      </div>
-    </section>
-
-    <section id="methods" aria-labelledby="methods-title">
-      <h2 id="methods-title">Bank transfer or credit card?</h2>
+    <div class="wrap">
+    <section id="methods" class="panel-page" aria-labelledby="methods-title" hidden>
+      <h2 id="methods-title" tabindex="-1">Bank transfer or credit card?</h2>
       <p>Schools that take credit cards often add a percentage fee, and a card from outside Canada can add another on top. Paying a bill from a Canadian bank account avoids both.</p>
       <div class="field">
         <label for="foreign-fee">Your card's foreign-transaction fee, in % (optional)</label>
@@ -99,9 +151,8 @@
       </div>
       <div id="methods-result" class="result" aria-live="polite"></div>
     </section>
-
-    <section id="receipt" aria-labelledby="receipt-title">
-      <h2 id="receipt-title">Already paid? Check your receipt</h2>
+    <section id="receipt" class="panel-page" aria-labelledby="receipt-title" hidden>
+      <h2 id="receipt-title" tabindex="-1">Already paid? Check your receipt</h2>
       <p>Enter what you paid and what arrived. We compare it with the mid-market rate on the day you paid.</p>
       <form id="receipt-form" novalidate>
         <div id="receipt-fields" class="grid"></div>
@@ -109,25 +160,28 @@
       </form>
       <div id="receipt-result" class="result" aria-live="polite" hidden></div>
     </section>
-
-    <section id="year" aria-labelledby="year-title">
-      <h2 id="year-title">Your full-year money map</h2>
+    <section id="year" class="panel-page" aria-labelledby="year-title" hidden>
+      <h2 id="year-title" tabindex="-1">Your full-year money map</h2>
       <p>Tuition is only part of what you send. Add up the year to see how much a small percentage takes in total.</p>
       <form id="year-form" novalidate>
         <div id="year-fields" class="grid three"></div>
       </form>
       <div id="year-result" class="result" aria-live="polite"></div>
     </section>
-
-    <section id="schools" aria-labelledby="schools-title">
-      <h2 id="schools-title">Payment rules by school</h2>
+    <section id="schools" class="panel-page" aria-labelledby="schools-title" hidden>
+      <h2 id="schools-title" tabindex="-1">Payment rules by school</h2>
       <p>Pick a school to see its official payment channels and check a quote. Each school has its own link you can share.</p>
       <ul id="school-list" class="school-list"></ul>
     </section>
-
-    <section id="about" aria-labelledby="about-title">
-      <h2 id="about-title">How this works</h2>
-      <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We take the total you were quoted, fees included, and compare it with what the same Canadian dollars would cost at the mid-market rate for that date. Anything above that is the true cost of the transfer.</p>
+    <section id="about" class="panel-page" aria-labelledby="about-title" hidden>
+      <h2 id="about-title" tabindex="-1">How this works</h2>
+      <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
+      <h3>Where the prices come from</h3>
+      <ul>
+        <li><strong>Live price:</strong> a real price from Wise, fetched once a day. After a day it shows the date it was fetched instead.</li>
+        <li><strong>Estimate:</strong> today's mid-market rate, plus the markup in a bank's published exchange rate, plus its published fee. Each one names its source and the date we checked.</li>
+        <li><strong>Your school's option:</strong> your own quote if you type it in. If you don't, we assume 3% above mid-market. That figure is our assumption, because payment companies don't publish theirs, so ask for a real quote before you decide.</li>
+      </ul>
       <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every school listed here accepts bill payment from a Canadian bank.</p>
       <p id="savings" class="note good" hidden></p>
       <h3>Watch out for "tuition discounts"</h3>
@@ -135,6 +189,7 @@
       <h3>Your privacy</h3>
       <p>The numbers you type stay in this browser tab and disappear when you close it. <span id="privacy-analytics">This site has no analytics or cookies.</span></p>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">

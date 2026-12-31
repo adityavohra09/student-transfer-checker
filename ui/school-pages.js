@@ -15,22 +15,21 @@ export function setupSchoolPages({ schools }) {
     const school = findSchool(schools, state.schoolId);
     byId('page-title').textContent = school ? `Paying ${school.name} from abroad` : plain.heading;
     document.title = school ? `${school.name}: true cost of paying from abroad` : plain.title;
-    // Keep the address in step with the picker, without adding to the back button.
-    const linked = findSchool(schools, location.hash.slice(1));
-    if (school && linked !== school) history.replaceState(null, '', `#${school.id}`);
-    if (!school && linked) history.replaceState(null, '', location.pathname);
+    byId('school').value = state.schoolId;
+    // Keep the address in step with the search, without adding to the back button.
+    const onSearch = !byId('search').hidden;
+    if (school && onSearch && location.hash !== `#${school.id}`) history.replaceState(null, '', `#${school.id}`);
   };
 
   const openLinkedSchool = () => {
     const school = findSchool(schools, location.hash.slice(1));
-    if (!school) return; // a normal section link such as #receipt
-    setState({ schoolId: school.id });
-    window.scrollTo(0, 0);
+    if (!school) return; // a tab such as #receipt
+    setState({ schoolId: school.id, routes: null });
     byId('page-title').focus({ preventScroll: true });
   };
 
   window.addEventListener('hashchange', openLinkedSchool);
-  if (findSchool(schools, location.hash.slice(1))) setState({ schoolId: location.hash.slice(1) });
   onChange(show);
+  openLinkedSchool();
   show();
 }

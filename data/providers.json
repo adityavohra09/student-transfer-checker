@@ -3,7 +3,7 @@
   "school": {
     "value": 0.03,
     "isAssumption": true,
-    "sourceName": "our assumption, because payment services don't publish their markup",
+    "sourceName": "our assumption of 3% above mid-market, because payment services don't publish their markup",
     "source": "https://convera.com/en-au/solutions/international-payments-educational-institutions/",
     "checked": "2026-12-31"
   },
