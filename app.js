@@ -1,6 +1,7 @@
 // Starts the page. Each feature is set up from its own file in ui/.
 import { setupPayment } from './ui/setup.js';
 import { setupCompare } from './ui/compare.js';
+import { setupReceipt } from './ui/receipt.js';
 
 async function loadJson(path) {
   const response = await fetch(path);
@@ -16,6 +17,7 @@ try {
   ]);
   setupPayment(schoolData, rates);
   setupCompare(schoolData, rates, quoteData.quotes);
+  setupReceipt(rates);
 } catch (error) {
   console.error(error);
   document.getElementById('load-error').hidden = false;

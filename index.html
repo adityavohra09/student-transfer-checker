@@ -94,7 +94,12 @@
 
     <section id="receipt" aria-labelledby="receipt-title">
       <h2 id="receipt-title">Already paid? Check your receipt</h2>
-      <!-- slot:receipt -->
+      <p>Enter what you paid and what arrived. We compare it with the mid-market rate on the day you paid.</p>
+      <form id="receipt-form" novalidate>
+        <div id="receipt-fields" class="grid"></div>
+        <div class="actions"><button type="submit">Check my receipt</button></div>
+      </form>
+      <div id="receipt-result" class="result" aria-live="polite" hidden></div>
     </section>
 
     <section id="year" aria-labelledby="year-title">
