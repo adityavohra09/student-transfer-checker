@@ -2,14 +2,11 @@
 import { byId, escapeHtml, link } from '../html.js';
 import { cad, day } from '../format.js';
 import { findCorridor, isRestricted, RESTRICTED_SOURCES } from '../corridors.js';
-import { parseAmount } from '../math.js';
 import { filterRoutes, headline, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
-import { state, setState, onChange } from '../state.js';
+import { state, onChange } from '../state.js';
 import { routeCard } from './route-card.js';
 import { schoolCard } from './school-card.js';
-
-let nextId = 1;
 
 export function setupResults({ schools, lastChecked }, providers) {
   const bar = byId('result-bar');
@@ -23,8 +20,6 @@ export function setupResults({ schools, lastChecked }, providers) {
   bar.addEventListener('change', showCards);
   bar.addEventListener('submit', (event) => event.preventDefault());
 
-  setupFoundPrice();
-
   const show = () => {
     const school = findSchool(schools, state.schoolId);
     byId('school-info').hidden = !school;
@@ -34,7 +29,6 @@ export function setupResults({ schools, lastChecked }, providers) {
 
     const restricted = isRestricted(state.corridor);
     byId('restricted').hidden = !restricted;
-    byId('found').hidden = !state.routes.length;
     bar.hidden = !state.routes.length;
     byId('cards').hidden = !state.routes.length;
     if (restricted) {
@@ -59,7 +53,6 @@ export function setupResults({ schools, lastChecked }, providers) {
     showCards();
     showCountryNote();
     showGaps(providers);
-    document.querySelectorAll('#found [data-currency]').forEach((span) => { span.textContent = state.corridor; });
   };
   onChange(show);
   show();
@@ -87,34 +80,5 @@ function showGaps({ noPrice }) {
   const box = byId('gaps');
   box.hidden = !missing.length;
   box.innerHTML = `<h3>Prices we couldn't find</h3>
-    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)} ${link(m.source, 'Where we looked')}, ${day(m.checked)}.</li>`).join('')}</ul>
-    <p>If you get a price from one of them, add it below to compare it.</p>`;
-}
-
-// "Found another price?" adds a card for a price the person got themselves.
-function setupFoundPrice() {
-  const form = byId('found-form');
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const name = form.elements.name.value.trim();
-    const total = parseAmount(form.elements.total.value);
-    byId('found-name-error').textContent = name ? '' : 'Enter the name of the app or bank.';
-    byId('found-total-error').textContent = total > 0 ? '' : 'Enter the total in numbers, for example 660,000.';
-    if (!name) form.elements.name.focus();
-    else if (!(total > 0)) form.elements.total.focus();
-    if (!name || !(total > 0)) return;
-    const others = state.extras.filter((e) => !(e.name === name && e.currency === state.corridor && e.cad === state.cad));
-    changeExtras([...others, { id: nextId++, name, total, currency: state.corridor, cad: state.cad }]);
-    form.reset();
-  });
-  byId('cards').addEventListener('click', ({ target }) => {
-    const id = Number(target.dataset.remove);
-    if (id) changeExtras(state.extras.filter((e) => e.id !== id));
-  });
-}
-
-function changeExtras(extras) {
-  setState({ extras });
-  document.dispatchEvent(new Event('extras-changed'));
-  byId('results-title').focus();
+    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)} ${link(m.source, 'Where we looked')}, ${day(m.checked)}.</li>`).join('')}</ul>`;
 }

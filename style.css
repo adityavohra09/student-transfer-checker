@@ -72,8 +72,6 @@ p { margin: 0 0 .75rem; max-width: 68ch; }
 .aside h3 { margin-top: 0; }
 .aside ul, .panel-page ul:not(.school-list) { padding-left: 1.2rem; max-width: 68ch; }
 .aside li { margin-bottom: .5rem; }
-.aside form { align-items: start; }
-.aside form button { margin-top: 1.8rem; }
 .share { margin: 1.25rem 0; }
 
 /* Results */
@@ -112,7 +110,6 @@ p { margin: 0 0 .75rem; max-width: 68ch; }
 summary { cursor: pointer; font-weight: 600; color: var(--link); padding: .35rem 0; }
 details ol { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
 .source { font-size: .85rem; color: var(--muted); }
-button.text { min-height: 0; padding: .2rem .3rem; background: none; border: 0; color: var(--link); font-size: inherit; text-decoration: underline; }
 .site-footer { padding: 1.5rem 0 2.5rem; font-size: .9rem; color: var(--muted); }
 
 /* Forms */

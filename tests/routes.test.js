@@ -9,6 +9,7 @@ const providers = {
   typicalDays: { PayMyTuition: { min: 2, max: 10, ...checked }, bank: { min: 1, max: 10, ...checked } },
   providers: [
     { currency: 'INR', name: 'ICICI', type: 'bank', markup: { value: 0.02, ...checked }, fee: { fixed: 750, percent: 0, ...checked } },
+    { currency: 'NGN', name: 'Naira Bank', type: 'bank', markup: { value: 0.005, ...checked }, fee: { fixed: 0, percent: 0, ...checked } },
     { currency: 'INR', name: 'SBI', type: 'bank', markup: { value: 0.001, ...checked }, fee: null },
   ],
   noPrice: [],
@@ -73,19 +74,12 @@ test('a direct bank wire only shows if the school accepts wires', () => {
   equal(routes().some((r) => r.kind === 'wire'), false);
 });
 test('country rules reach every card, and the own-account warning only its routes', () => {
-  const list = routes({ corridor: 'NGN', quote: null, extras: [{ currency: 'NGN', cad: 10000, name: 'My bank', total: 9700000 }] });
+  const list = routes({ corridor: 'NGN', quote: null });
   equal(list.map((r) => [r.kind, r.warnings.length]).sort(), [['own-account', 2], ['school', 1]]);
 });
 test('a route that may not be allowed never wins a badge', () => {
-  const list = routes({ corridor: 'NGN', quote: null, extras: [{ currency: 'NGN', cad: 10000, name: 'My bank', total: 9700000 }] });
+  const list = routes({ corridor: 'NGN', quote: null });
   equal(list.flatMap((r) => r.badges).includes('Cheapest'), false);
-});
-test('a price the user found replaces ours for the same provider', () => {
-  const wise = routes({ extras: [{ currency: 'INR', cad: 10000, name: 'Wise', total: 650000 }] }).filter((r) => r.name === 'Wise');
-  equal(wise.map((r) => [r.total, r.priceType]), [[650000, 'yours']]);
-});
-test("a found price for another amount isn't reused", () => {
-  equal(named(routes({ extras: [{ currency: 'INR', cad: 5000, name: 'Other', total: 1 }] }), 'Other'), undefined);
 });
 test('a mistyped quote is flagged and gives no savings', () => {
   const list = routes({ quote: { total: 66950, fee: null } });
@@ -107,7 +101,7 @@ test('savings against our own school estimate are marked as rough', () => {
 test('the headline names the best route, or says why there is none', () => {
   equal(headline(routes()), 'Save CA$223 with Wise');
   equal(headline(routes({ quote: null })), 'Save about CA$223 with Wise');
-  equal(headline(routes({ live: {} , providers: { ...providers, providers: providers.providers.slice(1) } })), 'SBI may be cheaper, depending on its fee');
+  equal(headline(routes({ live: {} , providers: { ...providers, providers: providers.providers.slice(2) } })), 'SBI may be cheaper, depending on its fee');
   equal(headline(routes({ live: {}, providers: { ...providers, providers: [] } })), "We only have a price for your school's option");
   equal(headline(routes({ quote: { total: 650100, fee: null } })), "We found nothing cheaper than your school's quote");
   equal(headline(routes({ quote: { total: 66950, fee: null } })), "Check the numbers in your school's quote");

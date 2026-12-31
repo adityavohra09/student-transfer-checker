@@ -78,6 +78,6 @@ export function routeCard(route, currency) {
       ${daySource ? `<p class="hint">Delivery time from ${daySource}.</p>` : ''}
       <p class="hint">Mid-market rate used: 1 CAD = ${rate(route.mid)} ${currency}${route.mid === mid ? `, ${day(date)}, ${link(rateSource.url, rateSource.name)}` : `, ${day(route.checked)}, from the same quote`}.</p>
     </details>
-    <p class="source">${source(route)}${route.id ? ` <button type="button" class="text" data-remove="${route.id}">Remove</button>` : ''}</p>
+    <p class="source">${source(route)}</p>
   </article>`;
 }

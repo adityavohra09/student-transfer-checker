@@ -5,7 +5,6 @@ export const state = {
   cad: 10000,
   dueDate: '',
   quote: null, // what the school quoted: { total, fee } in home currency
-  extras: [], // other prices the person typed in, kept only in this tab
   routes: null, // the results, or null before the first search
 };
 

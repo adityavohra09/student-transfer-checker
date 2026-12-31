@@ -64,9 +64,6 @@ export function setupSearch({ schools }, data) {
   };
 
   form.querySelector('.go').disabled = false; // off until the data has loaded
-
-  // Adding or removing a price on the results repeats the last search with it.
-  document.addEventListener('extras-changed', () => run({ ...state }));
 }
 
 function setupPresets(form) {
@@ -118,7 +115,7 @@ function readSearch(form, rates) {
   if (Object.keys(errors).length) return { errors, search: null };
   return {
     errors,
-    search: { cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote, extras: state.extras },
+    search: { cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote },
   };
 }
 

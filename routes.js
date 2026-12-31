@@ -85,13 +85,6 @@ function estimatedPrices({ corridor, cad, providers }, reference) {
   });
 }
 
-function foundPrices({ corridor, cad, extras = [], today }, reference) {
-  return extras.filter((e) => e.currency === corridor && e.cad === cad).map((e) => ({
-    id: e.id, name: e.name, method: 'app', total: e.total, fee: null, feeKnown: true, mid: reference.mid,
-    priceType: 'yours', sourceName: 'the price you typed in', checked: today, days: null, daysSources: [],
-  }));
-}
-
 function steps(route, school) {
   if (route.kind === 'school') {
     return [`Start the payment from ${school.name}'s payment page.`, `Pay ${route.name} in your own currency.`, 'They convert it and pay the school for you.'];
@@ -102,14 +95,14 @@ function steps(route, school) {
   return [`Send the money with ${route.name} to your own Canadian bank account.`, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
 }
 
-// search: { school, corridor, cad, quote: { total, fee } or null, extras, rates, providers, live, today, dueDate }
+// search: { school, corridor, cad, quote: { total, fee } or null, rates, providers, live, today, dueDate }
 export function findRoutes(search) {
   const { school, corridor, cad, rates, today, dueDate } = search;
   const reference = rateOn(rates, corridor, today);
   if (!reference) return [];
 
-  const newest = new Map(); // a price the person found beats a daily price, which beats an estimate
-  for (const price of [...estimatedPrices(search, reference), ...livePrices(search), ...foundPrices(search, reference)]) {
+  const newest = new Map(); // a daily price beats an estimate
+  for (const price of [...estimatedPrices(search, reference), ...livePrices(search)]) {
     newest.set(price.name, price);
   }
   const others = [...newest.values()];
