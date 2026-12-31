@@ -23,8 +23,6 @@ def old_numbers(providers, live, today):
             if provider.get(what):
                 number = provider[what]
                 check(provider["currency"], provider["name"], what, number["checked"], number["source"])
-    if "school" in providers:
-        check("All", "School payment service", "assumed markup", providers["school"]["checked"], providers["school"]["source"])
     for name, days in providers.get("typicalDays", {}).items():
         check("All", name, "delivery time", days["checked"], days["source"])
     for item in providers["noPrice"]:

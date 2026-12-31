@@ -27,7 +27,7 @@ export function setupYear() {
   const typed = new Set();
   const fillFromComparison = () => {
     const best = (isSchool) => (state.routes ?? [])
-      .filter((r) => (r.kind === 'school') === isSchool && !r.suspicious && !r.uncertain && r.feeKnown)
+      .filter((r) => (r.kind === 'school') === isSchool && !r.suspicious && !r.uncertain && r.feeKnown && r.total !== null)
       .map((r) => r.markup)
       .sort((a, b) => a - b)[0];
     for (const [name, isSchool] of [['markup', true], ['alternative', false]]) {

@@ -38,7 +38,7 @@ function feeFor(fee, amount) {
   return fee.fixed + share;
 }
 
-function schoolRoute({ school, cad, quote, providers }, reference) {
+function schoolRoute({ school, quote, providers }, reference) {
   const channels = school.officialChannels;
   const known = channels.map((name) => providers.typicalDays[name]).filter(Boolean);
   const days = known.length === channels.length
@@ -49,14 +49,18 @@ function schoolRoute({ school, cad, quote, providers }, reference) {
     feeKnown: true, mid: reference.mid,
   };
   if (!quote) {
-    const { value, sourceName, source, checked } = providers.school;
-    return { ...route, total: cad * reference.mid * (1 + value), fee: null, priceType: 'estimate', sourceName, source, checked };
+    // Payment services don't publish a price or a range, so we don't guess one.
+    return { ...route, total: null, fee: null, priceType: 'unknown' };
   }
   return { ...route, total: quote.total, fee: quote.fee, priceType: 'yours', sourceName: 'the quote you typed in' };
 }
 
-function livePrices({ corridor, cad, live, today }) {
+// Only show a provider once we've confirmed that people living in the country can send with it.
+const usable = (provider) => provider?.availableToResidents?.value === true;
+
+function livePrices({ corridor, cad, live, providers, today }) {
   return Object.entries(live[corridor] ?? {}).flatMap(([name, entry]) => {
+    if (!usable(providers.liveProviders.find((p) => p.currency === corridor && p.name === name))) return [];
     const points = entry.points.filter((p) => daysBetween(p.date, today) <= MAX_PRICE_AGE);
     if (!points.length) return [];
     const { total, fee, exact } = priceAt(points, cad);
@@ -72,13 +76,13 @@ function livePrices({ corridor, cad, live, today }) {
 }
 
 function estimatedPrices({ corridor, cad, providers }, reference) {
-  return providers.providers.filter((p) => p.currency === corridor).map((p) => {
+  return providers.providers.filter((p) => p.currency === corridor && usable(p)).map((p) => {
     const exchanged = cad * reference.mid * (1 + p.markup.value);
     const fee = p.fee ? feeFor(p.fee, exchanged) : null;
     const days = p.type === 'bank' ? providers.typicalDays.bank : null;
     return {
       name: p.name, method: p.type, total: exchanged + (fee ?? 0), fee, feeKnown: Boolean(p.fee), mid: reference.mid,
-      priceType: 'estimate', sourceName: p.markup.sourceName, source: p.markup.source, checked: p.markup.checked,
+      priceType: p.markup.reported ? 'estimate' : 'published', sourceName: p.markup.sourceName, source: p.markup.source, checked: p.markup.checked,
       note: [p.markup.note, p.fee?.note].filter(Boolean).join(' '),
       days: days && { min: days.min, max: days.max }, daysSources: days ? [days] : [],
     };
@@ -112,7 +116,7 @@ export function findRoutes(search) {
 
   const { rule, ownAccountWarning } = findCorridor(corridor);
   const complete = routes.map((route) => {
-    const share = markup(route.total, cad, route.mid);
+    const share = route.total === null ? null : markup(route.total, cad, route.mid);
     const arrival = arrivalWindow(route, today, school.allowDays);
     const uncertain = route.kind === 'own-account' && Boolean(ownAccountWarning);
     return {
@@ -120,7 +124,7 @@ export function findRoutes(search) {
       key: `${route.kind}-${route.name}`,
       cad, reference, arrival, uncertain,
       markup: share,
-      suspicious: looksWrong(share),
+      suspicious: share !== null && looksWrong(share),
       status: dueDate ? deadlineStatus(arrival, dueDate) : null,
       warnings: [...(uncertain ? [ownAccountWarning] : []), ...(rule ? [rule.short] : [])],
       steps: steps(route, school),
@@ -129,7 +133,7 @@ export function findRoutes(search) {
   return sortRoutes(addBadges(complete), 'price');
 }
 
-const canWin = (route) => route.feeKnown && !route.suspicious && !route.uncertain;
+const canWin = (route) => route.total !== null && route.feeKnown && !route.suspicious && !route.uncertain;
 
 function addBadges(routes) {
   const own = routes.find((r) => r.kind === 'school');
@@ -138,7 +142,7 @@ function addBadges(routes) {
   const timed = routes.filter((r) => r.arrival && !r.uncertain);
   const soonest = timed.length > 1 ? timed.map((r) => r.arrival.latest).sort()[0] : null;
   return routes.map((route) => {
-    const comparable = route !== own && !own.suspicious && !route.suspicious;
+    const comparable = route !== own && own.total !== null && !own.suspicious && !route.suspicious;
     const badges = [];
     if (canWin(route) && route.total === lowest) badges.push('Cheapest');
     if (timed.includes(route) && route.arrival.latest === soonest) badges.push('Fastest');
@@ -146,13 +150,13 @@ function addBadges(routes) {
     return {
       ...route, badges,
       savingCad: comparable ? (own.total - route.total) / own.mid : null,
-      roughSaving: own.priceType === 'estimate' || route.priceType === 'estimate',
+      roughSaving: ['published', 'estimate'].includes(route.priceType),
     };
   });
 }
 
 export function sortRoutes(routes, by) {
-  const price = (r) => (r.suspicious ? Infinity : r.total);
+  const price = (r) => (r.total === null || r.suspicious ? Infinity : r.total);
   const arrives = (r) => r.arrival?.latest ?? '9999';
   const compare = (a, b) => (a === b ? 0 : a < b ? -1 : 1);
   const order = ['school', 'app', 'bank'];
@@ -177,6 +181,10 @@ export function bestSaving(routes) {
 export function headline(routes) {
   const own = routes.find((r) => r.kind === 'school');
   if (own.suspicious) return "Check the numbers in your school's quote";
+  if (own.total === null) {
+    const best = routes.find((r) => r.badges.includes('Cheapest'));
+    return best ? `${best.name} is the cheapest option we found` : "We don't have a full price to compare yet";
+  }
   const saving = bestSaving(routes);
   if (saving) {
     const best = routes.find((r) => r.savingCad === saving);
@@ -185,5 +193,5 @@ export function headline(routes) {
   if (routes.length === 1) return "We only have a price for your school's option";
   const maybe = routes.find((r) => !r.feeKnown && !r.uncertain && r.savingCad > 0);
   if (maybe) return `${maybe.name} may be cheaper, depending on its fee`;
-  return `We found nothing cheaper than ${own.priceType === 'yours' ? "your school's quote" : 'our estimate for your school'}`;
+  return "We found nothing cheaper than your school's quote";
 }

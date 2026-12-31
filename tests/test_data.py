@@ -34,9 +34,12 @@ class Data(unittest.TestCase):
 
     def test_every_provider_number_has_a_source_and_date(self):
         data = load("providers.json")
-        numbers = [data["school"], *data["typicalDays"].values(), *data["noPrice"]]
-        for provider in data["providers"]:
+        numbers = [*data["typicalDays"].values(), *data["noPrice"]]
+        for provider in data["liveProviders"] + data["providers"]:
             self.assertIn(provider["currency"], CURRENCIES)
+            self.assertIsInstance(provider["availableToResidents"]["value"], bool, provider["name"])
+            numbers.append(provider["availableToResidents"])
+        for provider in data["providers"]:
             self.assertIn(provider["type"], {"bank", "app"})
             self.assertTrue(-0.02 < provider["markup"]["value"] < 0.15, provider["name"])
             numbers += [provider["markup"]] + ([provider["fee"]] if provider["fee"] else [])

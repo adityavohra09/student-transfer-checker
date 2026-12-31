@@ -99,6 +99,8 @@ p { margin: 0 0 .75rem; max-width: 68ch; }
 .tag.plain { background: #eceff3; color: #3c4858; }
 .total { font-size: 1.65rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .total-label { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); margin-bottom: .2rem; }
+.total.unknown { color: var(--muted); font-size: 1.4rem; }
+.card .ask { background: #e9f0f8; border-radius: 8px; padding: .75rem .9rem; font-weight: 600; }
 .save { color: var(--good); font-weight: 700; font-size: 1.05rem; }
 .save span { font-weight: 400; }
 .save.same, .save.more { color: var(--muted); font-weight: 400; font-size: .95rem; }

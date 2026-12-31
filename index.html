@@ -71,7 +71,7 @@
               <div id="quote-total-box" class="field">
                 <label for="total">Total, fees included (<span data-currency></span>)</label>
                 <input id="total" name="total" type="text" inputmode="decimal" autocomplete="off" aria-describedby="total-hint total-error">
-                <p id="total-hint" class="hint">Use a quote from today. Leave it empty and we'll estimate it.</p>
+                <p id="total-hint" class="hint">Use a quote from today. Without it, we can compare the alternatives but not show what you'd save.</p>
                 <p id="total-error" class="error"></p>
               </div>
               <div id="quote-rate-box" class="pair" hidden>
@@ -161,9 +161,11 @@
       <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
       <h3>Where the prices come from</h3>
       <ul>
-        <li><strong>Live price:</strong> a real price from Wise, fetched once a day. After a day it shows the date it was fetched instead.</li>
-        <li><strong>Estimate:</strong> today's mid-market rate, plus the markup in a bank's published exchange rate, plus its published fee. Each one names its source and the date we checked.</li>
-        <li><strong>Your school's option:</strong> your own quote if you type it in. If you don't, we assume 3% above mid-market. That figure is our assumption, because payment companies don't publish theirs, so ask for a real quote before you decide.</li>
+        <li><strong>Live:</strong> a real price fetched today. From the next day it says <strong>Price from [date]</strong>, and after 30 days we drop it.</li>
+        <li><strong>Bank's published rate (indicative):</strong> today's mid-market rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</li>
+        <li><strong>Estimate:</strong> the same, but the rate was reported by someone else, such as a comparison site.</li>
+        <li><strong>Your quote:</strong> the price you typed in from your school's payment service. Without it we show "Price unknown", because payment services don't publish their markup and we won't guess. We only show savings against a real quote.</li>
+        <li>We only list a provider if we could confirm that people living in that country can send with it.</li>
       </ul>
       <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every school listed here accepts bill payment from a Canadian bank.</p>
       <p id="savings" class="note good" hidden></p>

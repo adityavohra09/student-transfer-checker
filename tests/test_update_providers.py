@@ -51,10 +51,10 @@ class Stale(unittest.TestCase):
         self.assertIn("SBI", line)
         self.assertIn("31 days", line)
 
-    def test_checks_the_school_estimate_and_delivery_times_too(self):
+    def test_checks_delivery_times_too(self):
         old = {"checked": "2026-01-01", "source": "https://a"}
-        data = {"providers": [], "noPrice": [], "school": old, "typicalDays": {"Convera": old}}
-        self.assertEqual(len(check_stale.old_numbers(data, {}, "2026-12-31")), 2)
+        data = {"providers": [], "noPrice": [], "typicalDays": {"Convera": old}}
+        self.assertEqual(len(check_stale.old_numbers(data, {}, "2026-12-31")), 1)
 
     def test_lists_daily_quotes_that_stopped_updating(self):
         live = {"INR": {"Wise": {"points": [{"date": "2026-11-01"}]}}}

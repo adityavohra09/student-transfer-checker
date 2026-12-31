@@ -4,14 +4,15 @@ import { schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving,
 const today = '2026-12-31';
 const rates = { sources: { x: { name: 'X', url: 'https://x' } }, days: { '2026-12-31': { source: 'x', INR: 65, NGN: 965 } } };
 const checked = { sourceName: 'S', source: 'https://s', checked: today };
+const yes = { value: true, ...checked };
 const providers = {
-  school: { value: 0.03, isAssumption: true, ...checked },
   typicalDays: { PayMyTuition: { min: 2, max: 10, ...checked }, bank: { min: 1, max: 10, ...checked } },
   providers: [
-    { currency: 'INR', name: 'ICICI', type: 'bank', markup: { value: 0.02, ...checked }, fee: { fixed: 750, percent: 0, ...checked } },
-    { currency: 'NGN', name: 'Naira Bank', type: 'bank', markup: { value: 0.005, ...checked }, fee: { fixed: 0, percent: 0, ...checked } },
-    { currency: 'INR', name: 'SBI', type: 'bank', markup: { value: 0.001, ...checked }, fee: null },
+    { currency: 'INR', name: 'ICICI', type: 'bank', availableToResidents: yes, markup: { value: 0.02, ...checked }, fee: { fixed: 750, percent: 0, ...checked } },
+    { currency: 'NGN', name: 'Naira Bank', type: 'bank', availableToResidents: yes, markup: { value: 0.005, ...checked }, fee: { fixed: 0, percent: 0, ...checked } },
+    { currency: 'INR', name: 'SBI', type: 'bank', availableToResidents: yes, markup: { value: 0.001, ...checked }, fee: null },
   ],
+  liveProviders: [{ currency: 'INR', name: 'Wise', availableToResidents: yes }],
   noPrice: [],
 };
 const point = (cad, total, fee) => ({ cad, total, fee, mid: 65, date: today, delivery: '2027-01-04' });
@@ -34,13 +35,29 @@ test("the school's own quote is kept exactly as typed", () => {
   equal([school.total, school.priceType, school.name], [669500, 'yours', 'PayMyTuition']);
   near(school.markup, 0.03, 1e-9);
 });
-test('a blank school quote is estimated and says so', () => {
-  const school = routes({ quote: null }).find((r) => r.kind === 'school');
-  equal([school.total, school.priceType], [669500, 'estimate']);
+test('without a quote, the school price is unknown and nothing claims a saving', () => {
+  const list = routes({ quote: null });
+  const school = list.find((r) => r.kind === 'school');
+  equal([school.total, school.markup, school.priceType], [null, null, 'unknown']);
+  equal(list.every((r) => r.savingCad === null), true);
+  equal(bestSaving(list), null);
+  equal(list.at(-1).kind, 'school');
+  equal(named(list, 'Wise').badges.includes('Cheapest'), true);
+});
+test('a provider people there cannot use, or that we could not confirm, is hidden', () => {
+  const no = { value: false, ...checked };
+  const hidden = { ...providers, liveProviders: [{ currency: 'INR', name: 'Wise', availableToResidents: no }], providers: providers.providers.map((p) => ({ ...p, availableToResidents: p.name === 'SBI' ? no : p.availableToResidents })) };
+  equal(routes({ providers: hidden }).map((r) => r.name), ['ICICI', 'PayMyTuition']);
+  equal(named(routes({ providers: { ...providers, liveProviders: [] } }), 'Wise'), undefined);
+});
+test("a bank's own rate is labelled as published; someone else's report of it is an estimate", () => {
+  equal(named(routes(), 'ICICI').priceType, 'published');
+  const reported = { ...providers, providers: [{ ...providers.providers[0], markup: { value: 0.02, reported: true, ...checked } }] };
+  equal(named(routes({ providers: reported }), 'ICICI').priceType, 'estimate');
 });
 test('an estimate is amount x mid x (1 + markup) + fee', () => {
   const bank = named(routes(), 'ICICI');
-  equal([Math.round(bank.total), bank.priceType], [663750, 'estimate']);
+  equal([Math.round(bank.total), bank.priceType], [663750, 'published']);
 });
 test('savings compare each route with the school option, in CAD', () => {
   near(named(routes(), 'Wise').savingCad, 14500 / 65, 1e-9);
@@ -93,16 +110,15 @@ test('sorts by speed and method, and filters', () => {
   equal(filterRoutes(routes({ dueDate: '2027-01-08' }), { inTime: true }).map((r) => r.name), ['Wise']);
 });
 test('the best saving uses complete, allowed prices only', () => near(bestSaving(routes()), 14500 / 65, 1e-9));
-test('savings against our own school estimate are marked as rough', () => {
-  equal(named(routes(), 'Wise').roughSaving, false);
-  equal(named(routes({ quote: null }), 'Wise').roughSaving, true);
-  equal(named(routes(), 'ICICI').roughSaving, true);
+test('a saving that rests on an indicative bank rate is marked as rough', () => {
+  equal([named(routes(), 'Wise').roughSaving, named(routes(), 'ICICI').roughSaving], [false, true]);
 });
 test('the headline names the best route, or says why there is none', () => {
   equal(headline(routes()), 'Save CA$223 with Wise');
-  equal(headline(routes({ quote: null })), 'Save about CA$223 with Wise');
+  equal(headline(routes({ quote: null })), 'Wise is the cheapest option we found');
   equal(headline(routes({ live: {} , providers: { ...providers, providers: providers.providers.slice(2) } })), 'SBI may be cheaper, depending on its fee');
   equal(headline(routes({ live: {}, providers: { ...providers, providers: [] } })), "We only have a price for your school's option");
+  equal(headline(routes({ quote: null, live: {}, providers: { ...providers, providers: [] } })), "We don't have a full price to compare yet");
   equal(headline(routes({ quote: { total: 650100, fee: null } })), "We found nothing cheaper than your school's quote");
   equal(headline(routes({ quote: { total: 66950, fee: null } })), "Check the numbers in your school's quote");
 });

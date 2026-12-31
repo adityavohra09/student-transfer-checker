@@ -1,12 +1,5 @@
 {
-  "note": "Prices we checked by hand or that a script refreshes. markup is the share added to the mid-market rate (bankRate / midRate - 1). fee is in home currency; null means we couldn't find it. See scripts/update_providers.py.",
-  "school": {
-    "value": 0.03,
-    "isAssumption": true,
-    "sourceName": "our assumption of 3% above mid-market, because payment services don't publish their markup",
-    "source": "https://convera.com/en-au/solutions/international-payments-educational-institutions/",
-    "checked": "2026-12-31"
-  },
+  "note": "Prices we checked by hand or that a script refreshes. markup is the share added to the mid-market rate (bankRate / midRate - 1). fee is in home currency; null means we couldn't find it. availableToResidents says whether people living in that country can send with it; without a confirmed true, the site hides it. See scripts/update_providers.py.",
   "typicalDays": {
     "PayMyTuition": {
       "min": 2,
@@ -42,11 +35,64 @@
     "checked": "2026-12-31",
     "pricesIntoCanada": 0
   },
+  "liveProviders": [
+    {
+      "currency": "INR",
+      "name": "Wise",
+      "availableToResidents": {
+        "value": true,
+        "note": "For tax residents living in India, by bank transfer. Education is an allowed purpose.",
+        "sourceName": "Wise India: how Wise works",
+        "source": "https://wise.com/in/blog/how-does-wise-work",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "CNY",
+      "name": "Wise",
+      "availableToResidents": {
+        "value": false,
+        "note": "Wise says mainland Chinese citizens can't send yuan. It is only for foreigners with a work permit and tax records, sending to their own account.",
+        "sourceName": "Wise guide to CNY transfers",
+        "source": "https://wise.com/help/articles/2955298/guide-to-cny-transfers",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "AED",
+      "name": "Wise",
+      "availableToResidents": {
+        "value": true,
+        "note": "For people living in the UAE with an Emirates ID.",
+        "sourceName": "Wise guide to AED transfers",
+        "source": "https://wise.com/help/articles/2932360/guide-to-aed-transfers",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "PHP",
+      "name": "Wise",
+      "availableToResidents": {
+        "value": true,
+        "note": "From a Philippine bank account. Up to US$10,000 per transfer and US$50,000 a month.",
+        "sourceName": "Wise guide to PHP transfers",
+        "source": "https://wise.com/help/articles/2932333/guide-to-php-transfers",
+        "checked": "2026-12-31"
+      }
+    }
+  ],
   "providers": [
     {
       "currency": "INR",
       "name": "State Bank of India",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "SBI forex card rates",
+        "source": "https://sbi.co.in/documents/16012/1400784/FOREX_CARD_RATES.pdf",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.0133,
         "bankRate": 65.81,
@@ -63,6 +109,13 @@
       "currency": "INR",
       "name": "ICICI Bank",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "ICICI Bank forex card rate",
+        "source": "https://www.icicibank.com/corporate/global-markets/forex/forex-card-rate",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.0222,
         "bankRate": 66.39,
@@ -86,6 +139,13 @@
       "currency": "CNY",
       "name": "Bank of China",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "Bank of China exchange rates",
+        "source": "https://www.boc.cn/sourcedb/whpj/enindex_1619.html",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.003,
         "bankRate": 4.6364,
@@ -101,6 +161,13 @@
       "currency": "CNY",
       "name": "ICBC",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "ICBC exchange rates",
+        "source": "https://papi.icbc.com.cn/exchanges/ns/getLatest",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.0036,
         "bankRate": 4.6391,
@@ -116,6 +183,13 @@
       "currency": "CNY",
       "name": "China Merchants Bank",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "China Merchants Bank exchange rates",
+        "source": "https://fx.cmbchina.com/api/v1/fx/rate",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.0031,
         "bankRate": 4.63694,
@@ -131,6 +205,13 @@
       "currency": "VND",
       "name": "Vietcombank",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "Vietcombank exchange rate feed",
+        "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.0135,
         "bankRate": 18312.24,
@@ -146,6 +227,13 @@
       "currency": "KES",
       "name": "Kenyan banks (average)",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "NCBA Bank forex rates",
+        "source": "https://ncbagroup.com/ke/forex-rates/",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.0625,
         "bankRate": 95.82,
@@ -162,6 +250,13 @@
       "currency": "NPR",
       "name": "Nepal Bank",
       "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in the country, quoting its own customers.",
+        "sourceName": "Nepal Bank forex rates",
+        "source": "https://nepalbank.com.np/forex",
+        "checked": "2026-12-31"
+      },
       "markup": {
         "value": 0.0018,
         "bankRate": 104.15,
@@ -230,6 +325,13 @@
       "name": "BookMyForex, Niyo, DBS and Axis Bank",
       "why": "They send to Canada, but we could not confirm a full price with fees.",
       "source": "https://www.axis.bank.in/forex/send-money-abroad/send-money-to-canada",
+      "checked": "2026-12-31"
+    },
+    {
+      "currency": "CNY",
+      "name": "Wise",
+      "why": "Not open to mainland Chinese citizens. It only takes yuan from foreigners with a work permit and tax records.",
+      "source": "https://wise.com/help/articles/2955298/guide-to-cny-transfers",
       "checked": "2026-12-31"
     }
   ]

@@ -17,6 +17,12 @@ export function setupResults({ schools, lastChecked }, providers) {
       ? sortRoutes(chosen, bar.elements.sort.value).map((route) => `<li>${routeCard(route, state.corridor)}</li>`).join('')
       : '<li class="empty">No option matches these filters. Clear a filter to see more.</li>';
   };
+  byId('cards').addEventListener('click', (event) => {
+    if (!event.target.closest('[data-ask]')) return;
+    event.preventDefault(); // the address bar is used for school links
+    const { quoteType, total, rate } = byId('search-form').elements;
+    (quoteType.value === 'rate' ? rate : total).focus();
+  });
   bar.addEventListener('change', showCards);
   bar.addEventListener('submit', (event) => event.preventDefault());
 
@@ -79,6 +85,6 @@ function showGaps({ noPrice }) {
   const missing = noPrice.filter((item) => item.currency === state.corridor);
   const box = byId('gaps');
   box.hidden = !missing.length;
-  box.innerHTML = `<h3>Prices we couldn't find</h3>
+  box.innerHTML = `<h3>What we couldn't include</h3>
     <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)} ${link(m.source, 'Where we looked')}, ${day(m.checked)}.</li>`).join('')}</ul>`;
 }
