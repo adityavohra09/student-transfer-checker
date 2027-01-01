@@ -52,6 +52,7 @@ export const CORRIDORS = [
       source: 'https://english.luatvietnam.vn/legal-updates/levels-of-foreign-currencies-bought-transferred-and-carried-abroad-892-92780-article.html',
     },
   },
+  { code: 'DZD', country: 'Algeria', name: 'Algerian dinar' },
   {
     code: 'BDT', country: 'Bangladesh', name: 'Bangladeshi taka',
     rule: {
@@ -61,10 +62,16 @@ export const CORRIDORS = [
       source: 'https://en.prothomalo.com/amp/story/youth/education/yjd8x5vr1c',
     },
   },
+  { code: 'MXN', country: 'Mexico', name: 'Mexican peso' },
   { code: 'USD', country: 'United States', name: 'US dollar' },
   { code: 'KRW', country: 'South Korea', name: 'South Korean won' },
   { code: 'GHS', country: 'Ghana', name: 'Ghanaian cedi' },
+  { code: 'UAH', country: 'Ukraine', name: 'Ukrainian hryvnia' },
+  { code: 'BRL', country: 'Brazil', name: 'Brazilian real' },
+  { code: 'COP', country: 'Colombia', name: 'Colombian peso' },
+  { code: 'MAD', country: 'Morocco', name: 'Moroccan dirham' },
   { code: 'HKD', country: 'Hong Kong', name: 'Hong Kong dollar' },
+  { code: 'XAF', country: 'Cameroon', name: 'Central African CFA franc' },
   {
     code: 'PKR', country: 'Pakistan', name: 'Pakistani rupee',
     ownAccountWarning: 'Banks in Pakistan may only send tuition straight to the school. Ask your bank first.',

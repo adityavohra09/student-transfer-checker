@@ -2,7 +2,7 @@ import { test, equal, finish } from './check.js';
 import { CORRIDORS } from '../corridors.js';
 
 test('covers every country we have researched', () => {
-  equal(CORRIDORS.map((c) => c.code), ['INR', 'CNY', 'NGN', 'PHP', 'EUR', 'NPR', 'VND', 'BDT', 'USD', 'KRW', 'GHS', 'HKD', 'PKR', 'AED', 'KES']);
+  equal(CORRIDORS.map((c) => c.code), ['INR', 'CNY', 'NGN', 'PHP', 'EUR', 'NPR', 'VND', 'DZD', 'BDT', 'MXN', 'USD', 'KRW', 'GHS', 'UAH', 'BRL', 'COP', 'MAD', 'HKD', 'XAF', 'PKR', 'AED', 'KES']);
 });
 test('every country rule has a short label, a full text and an https source', () => {
   for (const { rule } of CORRIDORS) {

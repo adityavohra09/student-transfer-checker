@@ -86,7 +86,7 @@ def read_row(row, schools, days, today):
     currency, cad, total = text["currency"].upper(), number(text["cad"]), number(text["total"])
     if not school:
         raise ValueError(f"unknown school {text['school']!r}")
-    if not (text["option"] and currency and cad and total):
+    if not (text["option"] and re.fullmatch("[A-Z]{3}", currency) and cad and total):
         raise ValueError("missing option, currency, cad or total")
     mid = number(text["mid"]) or rate_on(days, currency, day)
     if not mid:

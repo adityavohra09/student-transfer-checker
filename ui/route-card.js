@@ -10,15 +10,20 @@ const STATUS = {
 };
 
 function priceTag({ priceType, checked, method }) {
+  if (priceType === 'unknown') return ['Price unknown', 'warn'];
   if (priceType === 'live') return ['Live', 'live'];
   if (priceType === 'daily') return [`Price from ${day(checked)}`, 'plain'];
   return {
     yours: ['Your quote', 'plain'],
+    checked: [`Checked by hand on ${day(checked)}`, 'plain'],
+    measured: [`Estimate using the markup we measured on ${day(checked)}`, 'plain'],
+    elsewhere: [`Estimate from ${day(checked)}`, 'plain'],
     published: [`${method === 'bank' ? "Bank's published" : 'Published'} rate (indicative)`, 'plain'],
-    unknown: ['Price unknown', 'warn'],
     estimate: ['Estimate', 'plain'],
   }[priceType];
 }
+
+const slug = (key) => key.replace(/\W+/g, '-');
 
 function tag([text, style]) {
   return `<span class="tag ${style}">${escapeHtml(text)}</span>`;
@@ -42,19 +47,27 @@ function timing({ days, arrival, kind }) {
 function source(route) {
   const from = route.source ? link(route.source, route.sourceName) : route.sourceName;
   if (route.priceType === 'yours') return `Based on ${from}.`;
+  if (route.options) return `Today's mid-market rate plus the ${percent(route.markup)} markup we saw when we checked ${escapeHtml(route.name)} by hand on ${day(route.checked)}, for ${cad(route.options[0].cad)}. The portal shows the exact price before you pay.`;
   if (route.priceType === 'published') return `Worked out from ${from}, checked ${day(route.checked)}. It can change before you send.`;
   if (route.priceType === 'estimate') return `Estimate, based on ${from}, checked ${day(route.checked)}.`;
   const nearby = route.exact ? '' : ' Worked out from their prices for nearby amounts.';
   return `${from}, bank transfer price fetched ${day(route.checked)}.${nearby}`;
 }
 
-// The school's own service, when the person hasn't typed in a quote. We don't guess its price.
-function unknownPrice() {
+// A school portal we have no usable price for. We don't guess it.
+function unknownPrice({ name, everChecked }) {
+  const portal = escapeHtml(name);
   return `<div class="card-price">
       <p class="total unknown">Price unknown</p>
-      <p class="hint">Payment services don't publish their markup, so we can't estimate it.</p>
+      <p class="hint">${everChecked ? `We don't have a recent ${portal} price for this country.` : `${portal} prices aren't checked yet.`}</p>
     </div>
-    <p class="ask"><a href="#total" data-ask>Enter your school's quote to see your real savings.</a></p>`;
+    <p class="ask"><a href="#total" data-ask>Enter your own quote to compare.</a></p>`;
+}
+
+// Says plainly when a price was checked at another school.
+function estimateNote({ priceType, name, checkedAt, checked, key }) {
+  if (priceType !== 'elsewhere') return '';
+  return `<p class="estimate-note" id="note-${slug(key)}">Estimate: ${escapeHtml(name)} price checked at ${escapeHtml(checkedAt)} on ${day(checked)}. Your school's rate may differ.</p>`;
 }
 
 const range = ({ min, max, cad: fixed, usd }) => {
@@ -70,7 +83,7 @@ function costLine({ name, amount, sourceName, source: url, note }, currency, ext
 // Mid-market value + markup + fees + taxes = what you pay.
 function breakdown(route, currency) {
   const { markup, fees, taxes } = route.costs;
-  const missing = route.feeKnown ? '' : '<div class="missing"><dt>Its own sending fee</dt><dd>Not published</dd></div>';
+  const missing = route.feeKnown ? '' : '<div class="missing"><dt>${route.chargedIn ? `Your bank's cost of buying ${route.chargedIn}` : 'Its own sending fee'}</dt><dd>${route.chargedIn ? 'Not included' : 'Not published'}</dd></div>';
   const lines = [
     costLine({ name: `${cad(route.cad)} at the mid-market rate`, amount: route.cad * route.mid }, currency),
     costLine({ name: fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', amount: markup }, currency),
@@ -91,11 +104,12 @@ export function routeCard(route, currency) {
   const facts = [['School receives', cad(route.cad)], ['Time to reach the school', timing(route)]];
   const warnings = [...route.warnings];
   if (route.suspicious) warnings.unshift('This price is far from the market rate. Check the amount, the currency and any missing zeros.');
-  if (!route.feeKnown) warnings.push("Its own fee comes on top. Ask before you send.");
+  if (route.chargedIn) warnings.push(`Charged in ${route.chargedIn}. What your bank charges to buy ${route.chargedIn} comes on top.`);
+  else if (!route.feeKnown) warnings.push("Its own fee comes on top. Ask before you send.");
   if (STATUS[route.status]) warnings.unshift(STATUS[route.status]);
   const good = route.badges.map((badge) => [badge, badge === 'Cheapest' ? 'best' : 'good']);
   const daySource = route.daysSources.map((d) => link(d.source, d.sourceName)).join(', ');
-  const id = `card-${route.key.replace(/\W+/g, '-')}`;
+  const id = `card-${slug(route.key)}`;
   const known = route.total !== null;
 
   return `<article class="card ${route.kind === 'school' ? 'own' : ''} ${route.badges.includes('Cheapest') ? 'cheapest' : ''}" aria-labelledby="${id}">
@@ -105,11 +119,12 @@ export function routeCard(route, currency) {
       <p class="tags">${[...good, priceTag(route)].map(tag).join('')}</p>
     </div>
     ${known ? `<div class="card-price">
-      <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : 'You pay, before its own fee'}</span> ${home(route.total, currency)}</p>
+      <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : `You pay, before ${route.chargedIn ? 'the cost of buying ' + route.chargedIn : 'its own fee'}`}</span> ${home(route.total, currency)}</p>
       ${saving(route)}
     </div>
     ${route.why ? `<p class="why"><strong>${route.why.startsWith('Same') ? 'Tied:' : "Why it's cheaper:"}</strong> ${escapeHtml(route.why)}</p>` : ''}
-    ${breakdown(route, currency)}` : unknownPrice()}
+    ${breakdown(route, currency)}` : unknownPrice(route)}
+    ${estimateNote(route)}
     <dl class="card-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
     ${warnings.length ? `<ul class="warnings">${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>` : ''}
     <details>

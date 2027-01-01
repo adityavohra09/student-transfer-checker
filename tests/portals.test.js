@@ -1,0 +1,74 @@
+import { test, equal, near, finish } from './check.js';
+import { portalPrice } from '../portals.js';
+import { findRoutes } from '../routes.js';
+
+const today = '2027-01-31';
+const quote = (school, portal, option, markup, date = '2027-01-20', changes = {}) => ({ school, portal, country: 'INR', option, category: 'bank_transfer', currency: 'INR', date, time: '10:00', markup, ...changes });
+const quotes = [
+  quote('uoft', 'Flywire', 'Visa', 0.05),
+  quote('uoft', 'Flywire', 'Bank transfer', 0.02),
+  quote('waterloo', 'Convera', 'Bank transfer', 0.03),
+];
+const portals = { quotes, notOffered: [{ portal: 'PayMyTuition', country: 'UAH', date: '2027-01-20', time: '10:00' }] };
+const price = (changes) => portalPrice({ schoolId: 'uoft', portal: 'Flywire', country: 'INR', portals, today, ...changes });
+const only = (...list) => ({ quotes: list, notOffered: [] });
+
+test("the school's own price comes first, cheapest option on top", () => {
+  const found = price();
+  equal([found.status, found.priceType, found.options.map((o) => o.option)], ['priced', 'checked', ['Bank transfer', 'Visa']]);
+});
+test('another school on the same portal gives an estimate', () => {
+  const found = price({ schoolId: 'ucalgary' });
+  equal([found.priceType, found.checkedAt, found.options.length], ['elsewhere', 'uoft', 2]);
+});
+test('with several other schools, the newest check is used', () => {
+  const found = price({ schoolId: 'ucalgary', portals: only(...quotes, quote('sfu', 'Flywire', 'Bank transfer', 0.04, '2027-01-25')) });
+  equal([found.checkedAt, found.options.length], ['sfu', 1]);
+});
+test('a price is checked up to 35 days, measured up to 60, then dropped', () => {
+  const at = (date) => price({ portals: only(quote('uoft', 'Flywire', 'Bank transfer', 0.02, date)) });
+  equal([at('2026-12-27').priceType, at('2026-12-26').priceType, at('2026-12-02').priceType, at('2026-12-01').status], ['checked', 'measured', 'measured', 'unknown']);
+});
+test('an old price at this school gives way to a recent one elsewhere', () => {
+  const found = price({ portals: only(quote('uoft', 'Flywire', 'Bank transfer', 0.02, '2026-11-01'), quote('sfu', 'Flywire', 'Bank transfer', 0.04)) });
+  equal(found.checkedAt, 'sfu');
+});
+test('a portal that does not serve the country is not an unknown price', () => {
+  equal(price({ portal: 'PayMyTuition', country: 'UAH' }).status, 'not offered');
+  equal(price({ country: 'KES' }), { status: 'unknown', everChecked: true });
+  equal(price({ portal: 'TransferMate' }), { status: 'unknown', everChecked: false });
+});
+test('an option charged in another currency never leads if a home-currency one exists', () => {
+  const found = price({ portals: only(quote('uoft', 'Flywire', 'USD wire', 0.01, today, { currency: 'USD' }), quote('uoft', 'Flywire', 'Visa', 0.05)) });
+  equal(found.options.map((o) => o.option), ['Visa', 'USD wire']);
+});
+
+const checked = { sourceName: 'S', source: 'https://s', checked: today };
+const providers = { typicalDays: {}, providers: [], liveProviders: [], taxes: [], wireCosts: { incoming: { cad: 15, ...checked }, intermediary: { usd: 25, ...checked } } };
+const rates = { sources: { x: {} }, days: { [today]: { source: 'x', INR: 65, USD: 0.7, UAH: 31 } } };
+const schools = [{ id: 'uoft', name: 'University of Toronto' }, { id: 'waterloo', name: 'University of Waterloo' }];
+const toronto = { id: 'uoft', name: 'University of Toronto', officialChannels: ['Convera', 'Flywire'] };
+const cards = (changes) => findRoutes({ school: toronto, schools, corridor: 'INR', cad: 20000, quote: null, rates, providers, live: {}, portals, today, ...changes }).filter((r) => r.kind === 'school');
+
+test('each official portal gets its own card, priced at today\'s rate for the amount asked', () => {
+  const list = cards();
+  equal(list.map((r) => [r.name, r.priceType]), [['Flywire', 'checked'], ['Convera', 'elsewhere']]);
+  near(list[0].total, 20000 * 65 * 1.02);
+  equal([list[0].checked, list[1].checkedAt], ['2027-01-20', 'University of Waterloo']);
+});
+test("the person's own quote replaces every portal price", () => {
+  const list = cards({ quote: { total: 1400000, fee: null } });
+  equal(list.map((r) => [r.name, r.priceType, r.total]), [['Convera or Flywire', 'yours', 1400000]]);
+});
+test('a portal that does not serve the country has no card', () => {
+  equal(cards({ corridor: 'UAH', school: { ...toronto, officialChannels: ['PayMyTuition'] } }), []);
+});
+test('a price in another currency is never complete', () => {
+  const [card] = cards({ portals: only(quote('uoft', 'Flywire', 'USD wire', 0.02, today, { currency: 'USD' })), school: { ...toronto, officialChannels: ['Flywire'] } });
+  equal([card.feeKnown, card.chargedIn], [false, 'USD']);
+});
+test('a very high checked price is not treated as a typing mistake by the visitor', () => {
+  equal(cards({ portals: only(quote('uoft', 'Flywire', 'Visa', 0.4)) })[0].suspicious, false);
+});
+
+finish('portals');

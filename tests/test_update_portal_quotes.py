@@ -53,10 +53,10 @@ class Rows(unittest.TestCase):
             read()
 
     def test_bad_rows_are_skipped_with_a_reason(self):
-        bad = [row(total="640000"), row(total=""), row(cad="abc"), row(total="nan"), row(cad="0"), row(school="Hogwarts"), row(portal="PayPal"), row(country="Iran"), row(day="31/12/2026"), row(day="2027-03-01")]
+        bad = [row(total="640000"), row(total=""), row(cad="abc"), row(total="nan"), row(cad="0"), row(school="Hogwarts"), row(portal="PayPal"), row(country="Iran"), row(day="31/12/2026"), row(day="2027-03-01"), row(currency="<b>")]
         result = read(row(), *bad)
         self.assertEqual(len(result["quotes"]), 1)
-        self.assertEqual([line for line, _ in result["skipped"]], list(range(3, 13)))
+        self.assertEqual([line for line, _ in result["skipped"]], list(range(3, 14)))
         self.assertIn("negative", result["skipped"][0][1])
 
     def test_a_very_high_markup_is_kept(self):

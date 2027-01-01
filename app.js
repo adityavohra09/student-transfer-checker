@@ -21,13 +21,14 @@ async function loadJson(path) {
 }
 
 try {
-  const [schoolData, rates, providers, live] = await Promise.all([
+  const [schoolData, rates, providers, live, portals] = await Promise.all([
     loadJson('data/schools.json'),
     loadJson('data/rates.json'),
     loadJson('data/providers.json'),
     loadJson('data/live-quotes.json'),
+    loadJson('data/portal-quotes.json'),
   ]);
-  const data = { rates, providers, live: live.quotes };
+  const data = { rates, providers, live: live.quotes, portals, schools: schoolData.schools };
   setupSearch(schoolData, data);
   setupResults(schoolData, providers);
   setupReceipt(data);

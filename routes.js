@@ -2,12 +2,14 @@
 import { rateOn } from './rates.js';
 import { cad as cadText, percent } from './format.js';
 import { looksWrong, markup } from './math.js';
+import { portalPrice } from './portals.js';
 import { priceTransfer, upfrontTax } from './costs.js';
 import { daysBetween } from './dates.js';
 import { arrivalWindow, businessDaysBetween, deadlineStatus } from './deadline.js';
 import { CORRIDORS, findCorridor } from './corridors.js';
 
 const MAX_PRICE_AGE = 30;
+const NO_PORTALS = { quotes: [], notOffered: [] };
 
 // Turns a quoted rate and fee into a total. People type rates both ways round
 // (65 INR per CAD, or 0.0154 CAD per INR), so use whichever is closer to the market.
@@ -34,21 +36,32 @@ export function priceAt(points, cad) {
   return { total: between('total'), fee: Math.max(between('fee'), 0), exact: false };
 }
 
-function schoolRoute({ school, quote, providers }, reference) {
-  const channels = school.officialChannels;
-  const known = channels.map((name) => providers.typicalDays[name]).filter(Boolean);
-  const days = known.length === channels.length
-    ? { min: Math.min(...known.map((d) => d.min)), max: Math.max(...known.map((d) => d.max)) }
-    : null;
-  const route = {
-    kind: 'school', method: 'school', name: channels.join(' or '), days, daysSources: known,
-    feeKnown: true, mid: reference.mid,
+// One card per official portal, or a single card for the person's own quote.
+function schoolRoutes({ school, schools = [], corridor, cad, quote, providers, portals = NO_PORTALS, today }, reference) {
+  const card = (names) => {
+    const known = names.map((name) => providers.typicalDays[name]).filter(Boolean);
+    const days = known.length === names.length
+      ? { min: Math.min(...known.map((d) => d.min)), max: Math.max(...known.map((d) => d.max)) }
+      : null;
+    return { kind: 'school', method: 'school', name: names.join(' or '), days, daysSources: known, feeKnown: true, mid: reference.mid };
   };
-  if (!quote) {
+  if (quote) return [{ ...card(school.officialChannels), total: quote.total, fee: quote.fee, priceType: 'yours', sourceName: 'the quote you typed in' }];
+
+  return school.officialChannels.flatMap((portal) => {
+    const price = portalPrice({ schoolId: school.id, portal, country: corridor, portals, today });
+    if (price.status === 'not offered') return [];
     // Payment services don't publish a price or a range, so we don't guess one.
-    return { ...route, total: null, fee: null, priceType: 'unknown' };
-  }
-  return { ...route, total: quote.total, fee: quote.fee, priceType: 'yours', sourceName: 'the quote you typed in' };
+    if (price.status === 'unknown') return [{ ...card([portal]), total: null, fee: null, priceType: 'unknown', everChecked: price.everChecked }];
+    const [cheapest] = price.options;
+    const abroad = cheapest.currency !== corridor;
+    return [{
+      ...card([portal]),
+      total: cad * reference.mid * (1 + cheapest.markup), fee: null,
+      feeKnown: !abroad, chargedIn: abroad ? cheapest.currency : null,
+      priceType: price.priceType, checked: cheapest.date, options: price.options,
+      checkedAt: price.checkedAt && (schools.find((s) => s.id === price.checkedAt)?.name ?? price.checkedAt),
+    }];
+  });
 }
 
 // Only show a provider once we've confirmed that people living in the country can send with it.
@@ -120,7 +133,7 @@ function steps(route, school) {
   return [`Send the money with ${route.name} to your own Canadian bank account.${send}`, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
 }
 
-// search: { school, corridor, cad, quote: { total, fee } or null, funding: 'own' or 'loan', rates, providers, live, today, dueDate }
+// search: { school, schools, corridor, cad, quote: { total, fee } or null, funding: 'own' or 'loan', rates, providers, live, portals, today, dueDate }
 export function findRoutes(search) {
   const { school, corridor, cad, rates, providers, today, dueDate, funding = 'own' } = search;
   const reference = rateOn(rates, corridor, today);
@@ -131,7 +144,7 @@ export function findRoutes(search) {
     const isLive = (price) => live.some((l) => l.name === price.name); // a daily price beats a worked-out one
     return [...live, ...publishedPrices(search, reference, kind).filter((p) => !isLive(p))].map((price) => ({ ...price, kind }));
   };
-  const routes = [schoolRoute(search, reference)];
+  const routes = schoolRoutes(search, reference);
   if (school.acceptsCanadianBillPayment) routes.push(...others('own-account'));
   if (school.wireAccepted) routes.push(...others('wire').filter((p) => p.method === 'bank'));
 
@@ -148,7 +161,7 @@ export function findRoutes(search) {
       costs: route.costs ?? splitTotal(route, cad),
       upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged ?? route.total, funding) } : null,
       markup: share,
-      suspicious: share !== null && looksWrong(share),
+      suspicious: share !== null && !route.options && looksWrong(share), // a portal price was checked by hand
       status: dueDate ? deadlineStatus(arrival, dueDate) : null,
       warnings: [...(uncertain ? [ownAccountWarning] : []), ...(rule ? [rule.short] : [])],
       steps: steps(route, school),

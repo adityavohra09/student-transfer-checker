@@ -117,6 +117,7 @@ details ol { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
 .breakdown { padding-top: .8rem; border-top: 1px solid var(--line); }
 .why { background: var(--good-bg); color: var(--good); border-radius: 8px; padding: .6rem .8rem; }
 .card h4 { margin: 0 0 .4rem; font-size: .95rem; }
+.estimate-note { background: #e9f0f8; border-radius: 8px; padding: .6rem .8rem; font-size: .925rem; }
 .costs { margin: 0; font-variant-numeric: tabular-nums; }
 .costs > div { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; }
 .costs dd { margin: 0; white-space: nowrap; }
