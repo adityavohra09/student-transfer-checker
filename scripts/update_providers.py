@@ -37,14 +37,16 @@ def get_bytes(url):
 def read_vietcombank(xml):
     root = ET.fromstring(xml.strip())
     day = datetime.strptime(root.findtext("DateTime").split()[0], "%m/%d/%Y").date()
-    sell = root.find("Exrate[@CurrencyCode='CAD']").get("Sell")
-    return str(day), float(sell.replace(",", ""))
+    sell = {code: float(root.find(f"Exrate[@CurrencyCode='{code}']").get("Sell").replace(",", "")) for code in ("CAD", "USD")}
+    return str(day), sell
 
 
-def update_vietcombank(providers, mid, mid_date):
-    day, sell = read_vietcombank(get_bytes(VIETCOMBANK_URL))
+def update_vietcombank(providers, mid, mid_date, xml=None):
+    """mid is dong per 1 CAD and per 1 USD."""
+    day, sell = read_vietcombank(xml or get_bytes(VIETCOMBANK_URL))
     entry = next(p for p in providers if p["name"] == "Vietcombank")
-    entry["markup"] |= {"value": round(sell / mid - 1, 4), "bankRate": sell, "midRate": mid, "midDate": mid_date, "checked": day}
+    for key, code in (("markup", "CAD"), ("usd", "USD")):
+        entry[key] |= {"value": round(sell[code] / mid[code] - 1, 4), "bankRate": sell[code], "midRate": mid[code], "midDate": mid_date, "checked": day}
 
 
 def world_bank_rows(rows):
@@ -100,9 +102,11 @@ def update_world_bank(data):
 
 def main():
     data = json.loads(PROVIDERS_FILE.read_text())
-    mid_date, mids = list(json.loads(RATES_FILE.read_text())["days"].items())[-1]
+    rates = json.loads(RATES_FILE.read_text())
+    mid_date = list(rates["days"])[-1]
+    dong = {"CAD": rates["days"][mid_date]["VND"], "USD": rates["usdDays"][mid_date]["VND"]}
     jobs = {
-        "Vietcombank": lambda: update_vietcombank(data["providers"], mids["VND"], mid_date),
+        "Vietcombank": lambda: update_vietcombank(data["providers"], dong, mid_date),
         "World Bank": lambda: update_world_bank(data),
     }
     failed = []

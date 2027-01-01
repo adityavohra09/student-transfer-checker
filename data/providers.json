@@ -260,6 +260,16 @@
         "source": "https://www.icicibank.com/personal-banking/accounts/outward-remittance/wire-transfer",
         "checked": "2026-12-31",
         "note": "Online transfer; ₹1,500 at a branch."
+      },
+      "usd": {
+        "value": 0.0099,
+        "bankRate": 94.77,
+        "midRate": 93.8435,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "ICICI Bank forex card rate",
+        "source": "https://www.icicibank.com/corporate/global-markets/forex/forex-card-rate",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -362,6 +372,16 @@
         "source": "https://pic.bankofchina.com/bocappd/pricelist/202611/P020261130358531065456.pdf",
         "checked": "2026-12-31",
         "note": "0.1% (¥50 to ¥260) plus ¥150 for the telex."
+      },
+      "usd": {
+        "value": 0.0027,
+        "bankRate": 6.6823,
+        "midRate": 6.66412,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Bank of China exchange rates",
+        "source": "https://www.boc.cn/sourcedb/whpj/enindex_1619.html",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -394,6 +414,16 @@
         "min": 50,
         "max": 260,
         "note": "0.1% (¥50 to ¥260) plus ¥150 for the telex. The 0.1% part is 20% cheaper online."
+      },
+      "usd": {
+        "value": 0.0029,
+        "bankRate": 6.6836,
+        "midRate": 6.66412,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "ICBC exchange rates",
+        "source": "https://papi.icbc.com.cn/exchanges/ns/getLatest",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -426,6 +456,16 @@
         "min": 50,
         "max": 280,
         "note": "0.1% (¥50 to ¥280) plus ¥100 for the telex."
+      },
+      "usd": {
+        "value": 0.0038,
+        "bankRate": 6.68963,
+        "midRate": 6.66412,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "China Merchants Bank exchange rates",
+        "source": "https://fx.cmbchina.com/api/v1/fx/rate",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -458,6 +498,142 @@
         "min": 20,
         "max": 200,
         "note": "0.1% (¥20 to ¥200) plus ¥80 for the telex."
+      },
+      "usd": {
+        "value": 0.0023,
+        "bankRate": 6.67966,
+        "midRate": 6.66412,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Agricultural Bank of China exchange rates",
+        "source": "https://ewealth.abchina.com/app/data/api/DataService/ExchangeRateV2",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "CNY",
+      "name": "China Construction Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "China Construction Bank rate feed",
+        "source": "https://www.ccb.com/cn/home/news/jshckpj_new.xml",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0031,
+        "bankRate": 4.6364,
+        "midRate": 4.62218,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "China Construction Bank rate feed",
+        "source": "https://www.ccb.com/cn/home/news/jshckpj_new.xml",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0032,
+        "bankRate": 6.6857,
+        "midRate": 6.66412,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "China Construction Bank rate feed",
+        "source": "https://www.ccb.com/cn/home/news/jshckpj_new.xml",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 80,
+        "percent": 0.001,
+        "min": 20,
+        "max": 300,
+        "sourceName": "Dabaiketang, a Chinese guide quoting each bank's price list",
+        "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+        "checked": "2026-12-31",
+        "note": "0.1% (¥20 to ¥300) plus ¥80 for the telex."
+      }
+    },
+    {
+      "currency": "CNY",
+      "name": "China CITIC Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "China CITIC Bank exchange rates",
+        "source": "https://etrade.citicbank.com/portalweb/cms/getForeignExchRate.htm",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0017,
+        "bankRate": 4.6302,
+        "midRate": 4.62218,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "China CITIC Bank exchange rates",
+        "source": "https://etrade.citicbank.com/portalweb/cms/getForeignExchRate.htm",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0031,
+        "bankRate": 6.6845,
+        "midRate": 6.66412,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "China CITIC Bank exchange rates",
+        "source": "https://etrade.citicbank.com/portalweb/cms/getForeignExchRate.htm",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 80,
+        "percent": 0.001,
+        "min": 20,
+        "max": 180,
+        "sourceName": "Dabaiketang, a Chinese guide quoting each bank's price list",
+        "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+        "checked": "2026-12-31",
+        "note": "Online price: 0.1% (¥20 to ¥180) plus ¥80 for the telex."
+      }
+    },
+    {
+      "currency": "CNY",
+      "name": "Industrial Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Industrial Bank exchange rates",
+        "source": "https://personalbank.cib.com.cn/pers/main/pubinfo/ifxQuotationQuery.do",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0018,
+        "bankRate": 4.6307,
+        "midRate": 4.62218,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Industrial Bank exchange rates",
+        "source": "https://personalbank.cib.com.cn/pers/main/pubinfo/ifxQuotationQuery.do",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0028,
+        "bankRate": 6.6828,
+        "midRate": 6.66412,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Industrial Bank exchange rates",
+        "source": "https://personalbank.cib.com.cn/pers/main/pubinfo/ifxQuotationQuery.do",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 100,
+        "percent": 0.001,
+        "min": 50,
+        "max": 200,
+        "sourceName": "Dabaiketang, a Chinese guide quoting each bank's price list",
+        "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+        "checked": "2026-12-31",
+        "note": "0.1% (¥50 to ¥200) plus ¥100 for the telex."
       }
     },
     {
@@ -489,6 +665,16 @@
         "source": "https://vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/KHCN/Bieu-mau-Bieu-phi-KHCN/Update-30062026/BP-dich-vu-chuyen-tien-nuoc-ngoai.pdf",
         "checked": "2026-12-31",
         "note": "Online price: 0.2%, from VND 200,000 to VND 3,900,000. A branch adds US$5 for SWIFT."
+      },
+      "usd": {
+        "value": 0.0083,
+        "bankRate": 26200.0,
+        "midRate": 25984.3,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Vietcombank exchange rate feed",
+        "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -522,6 +708,142 @@
         "source": "https://www.vietinbank.vn/ca-nhan/cong-cu-tien-ich/bieu-phi-va-bieu-mau/dich-vu-thanh-toan-chuyen-tien-40-html",
         "checked": "2026-12-31",
         "note": "Study-abroad transfers: 0.2% (US$5 to US$200) plus US$5 for SWIFT."
+      },
+      "usd": {
+        "value": 0.0152,
+        "bankRate": 26380,
+        "midRate": 25984.3,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "VietinBank exchange rates",
+        "source": "https://www.vietinbank.vn/en/ty-gia-khcn",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "VND",
+      "name": "Techcombank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Techcombank exchange rates (transfer selling)",
+        "source": "https://techcombank.com/en/tools-utilities/exchange-rates",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.021,
+        "bankRate": 18401,
+        "midRate": 18022.5,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Techcombank exchange rates (transfer selling)",
+        "source": "https://techcombank.com/en/tools-utilities/exchange-rates",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0087,
+        "bankRate": 26210,
+        "midRate": 25984.3,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Techcombank exchange rates (transfer selling)",
+        "source": "https://techcombank.com/en/tools-utilities/exchange-rates",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 5,
+        "percent": 0,
+        "currency": "USD",
+        "sourceName": "Techcombank transfer fees, October 7, 2026",
+        "source": "https://techcombank.com/content/dam/techcombank/public-site/documents/bieu-phi-dich-vu-ngan-hang-dien-tu-va-chuyen-tien-cho-khach-hang-thuong-07102026.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price: no transfer fee, plus US$5 for SWIFT. A branch adds 0.2% (at least US$5) on some days."
+      }
+    },
+    {
+      "currency": "VND",
+      "name": "ACB",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "ACB exchange rates (transfer selling)",
+        "source": "https://acb.com.vn/ty-gia-hoi-doai",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0208,
+        "bankRate": 18397,
+        "midRate": 18022.5,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "ACB exchange rates (transfer selling)",
+        "source": "https://acb.com.vn/ty-gia-hoi-doai",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0087,
+        "bankRate": 26210,
+        "midRate": 25984.3,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "ACB exchange rates (transfer selling)",
+        "source": "https://acb.com.vn/ty-gia-hoi-doai",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 8,
+        "percent": 0.002,
+        "min": 8,
+        "currency": "USD",
+        "sourceName": "ACB personal fees, from August 15, 2025",
+        "source": "https://acb.com.vn/acbwebsite/files/BIEU%20PHI%20KHCN_up%20web%2008.25.pdf",
+        "checked": "2026-12-31",
+        "note": "Study-abroad transfers: 0.2% (at least US$8) plus US$8 for SWIFT."
+      }
+    },
+    {
+      "currency": "VND",
+      "name": "Agribank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Agribank exchange rates",
+        "source": "https://www.agribank.com.vn/vn/ty-gia",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0193,
+        "bankRate": 18371,
+        "midRate": 18022.5,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Agribank exchange rates",
+        "source": "https://www.agribank.com.vn/vn/ty-gia",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0083,
+        "bankRate": 26200,
+        "midRate": 25984.3,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Agribank exchange rates",
+        "source": "https://www.agribank.com.vn/vn/ty-gia",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 0,
+        "percent": 0.002,
+        "min": 5,
+        "max": 200,
+        "currency": "USD",
+        "sourceName": "Agribank overseas transfer fees",
+        "source": "https://www.agribank.com.vn/wcm/connect/00a11cac-3ad5-4618-a0b2-aa0b5e38eacb/BI%E1%BB%82U+D%E1%BB%8ACH+V%E1%BB%A4+CHUY%E1%BB%82N+TI%E1%BB%80N+N%C6%AF%E1%BB%9AC+NGO%C3%80I+.pdf?MOD=AJPERES",
+        "checked": "2026-12-31",
+        "note": "0.2%, from US$5 to US$200. Charges by other banks are extra."
       }
     },
     {
@@ -552,7 +874,169 @@
         "source": "https://wise.com/ph/blog/bpi-outward-remittance",
         "checked": "2026-12-31",
         "note": "₱600 from a peso account. Online transfers are limited to US$10,000 or ₱500,000 each, so a large payment needs a branch or several transfers."
+      },
+      "usd": {
+        "value": 0.001,
+        "bankRate": 64.4,
+        "midRate": 64.3351,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "BPI forex rates",
+        "source": "https://www.bpi.com.ph/personal/bank/forex/rates",
+        "checked": "2026-12-29"
       }
+    },
+    {
+      "currency": "PHP",
+      "name": "PNB",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "PNB foreign exchange board rates",
+        "source": "https://www.pnb.com.ph/foreign-exchange-rate-135/",
+        "checked": "2026-12-29"
+      },
+      "markup": {
+        "value": 0.0199,
+        "bankRate": 45.67,
+        "midRate": 44.7805,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "PNB foreign exchange board rates",
+        "source": "https://www.pnb.com.ph/foreign-exchange-rate-135/",
+        "checked": "2026-12-29"
+      },
+      "usd": {
+        "value": 0.0064,
+        "bankRate": 64.75,
+        "midRate": 64.3351,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "PNB foreign exchange board rates",
+        "source": "https://www.pnb.com.ph/foreign-exchange-rate-135/",
+        "checked": "2026-12-29"
+      },
+      "fee": {
+        "fixed": 28,
+        "percent": 0,
+        "currency": "USD",
+        "sourceName": "PNB table of fees and charges",
+        "source": "https://www.pnb.com.ph/fees-and-charges",
+        "checked": "2026-12-31",
+        "note": "US$28 per foreign transfer. Charges by other banks are extra."
+      }
+    },
+    {
+      "currency": "PHP",
+      "name": "Security Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Security Bank forex rates",
+        "source": "https://www.securitybank.com/personal/investments/market-information/foreign-exchange-rate-forex/",
+        "checked": "2026-12-18"
+      },
+      "markup": {
+        "value": 0.0278,
+        "bankRate": 45.7095,
+        "midRate": 44.4713,
+        "midDate": "2026-12-18",
+        "midSource": "currency-api",
+        "sourceName": "Security Bank forex rates",
+        "source": "https://www.securitybank.com/personal/investments/market-information/foreign-exchange-rate-forex/",
+        "checked": "2026-12-18"
+      },
+      "usd": {
+        "value": 0.0033,
+        "bankRate": 64.35,
+        "midRate": 64.1381,
+        "midDate": "2026-12-18",
+        "midSource": "currency-api",
+        "sourceName": "Security Bank forex rates",
+        "source": "https://www.securitybank.com/personal/investments/market-information/foreign-exchange-rate-forex/",
+        "checked": "2026-12-18"
+      },
+      "fee": {
+        "fixed": 20,
+        "percent": 0,
+        "currency": "USD",
+        "sourceName": "Security Bank telegraphic transfer fees",
+        "source": "https://help.securitybank.com/telegraphic-transfers/transfers-fees-charges-telegraphic",
+        "checked": "2026-12-31",
+        "note": "US$20 per foreign transfer. Charges by other banks are extra."
+      }
+    },
+    {
+      "currency": "PHP",
+      "name": "Metrobank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Metrobank forex rates (DD/TT selling)",
+        "source": "https://www.metrobank.com.ph/foreign-exchange",
+        "checked": "2026-12-29"
+      },
+      "markup": {
+        "value": 0.0116,
+        "bankRate": 45.3,
+        "midRate": 44.7805,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "Metrobank forex rates (DD/TT selling)",
+        "source": "https://www.metrobank.com.ph/foreign-exchange",
+        "checked": "2026-12-29",
+        "note": "Its fee page only lists incoming transfers, so we leave the fee out."
+      },
+      "usd": {
+        "value": 0.0049,
+        "bankRate": 64.65,
+        "midRate": 64.3351,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "Metrobank forex rates (DD/TT selling)",
+        "source": "https://www.metrobank.com.ph/foreign-exchange",
+        "checked": "2026-12-29",
+        "note": "Its fee page only lists incoming transfers, so we leave the fee out."
+      },
+      "fee": null
+    },
+    {
+      "currency": "PHP",
+      "name": "BDO",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "BDO forex rates",
+        "source": "https://www.bdo.com.ph/forex",
+        "checked": "2026-12-29"
+      },
+      "markup": {
+        "value": 0.0067,
+        "bankRate": 45.08,
+        "midRate": 44.7805,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "BDO forex rates",
+        "source": "https://www.bdo.com.ph/forex",
+        "checked": "2026-12-29",
+        "note": "It publishes a US$10 wire fee, but only for US dollar accounts, so we leave the fee out. Currencies other than US dollars are only sold at some branches."
+      },
+      "usd": {
+        "value": 0.0018,
+        "bankRate": 64.45,
+        "midRate": 64.3351,
+        "midDate": "2026-12-29",
+        "midSource": "currency-api",
+        "sourceName": "BDO forex rates",
+        "source": "https://www.bdo.com.ph/forex",
+        "checked": "2026-12-29",
+        "note": "It publishes a US$10 wire fee, but only for US dollar accounts, so we leave the fee out. Currencies other than US dollars are only sold at some branches."
+      },
+      "fee": null
     },
     {
       "currency": "NPR",
@@ -582,6 +1066,16 @@
         "source": "https://nepalbank.com.np/digital/service-charge/remittance",
         "checked": "2026-12-31",
         "note": "0.10% (at least US$5) plus NPR 1,000 for SWIFT, for account holders. Charges by other banks are extra."
+      },
+      "usd": {
+        "value": 0.0002,
+        "bankRate": 150.25,
+        "midRate": 150.219,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Nepal Bank forex rates",
+        "source": "https://nepalbank.com.np/forex",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -636,6 +1130,128 @@
         "source": "https://everestbankltd.com/forex/",
         "checked": "2026-12-31",
         "note": "Its fee is 0.25% (at least NPR 350) plus a SWIFT charge it doesn't state, so we leave the fee out."
+      },
+      "fee": null,
+      "usd": {
+        "value": -0.0025,
+        "bankRate": 149.85,
+        "midRate": 150.219,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Everest Bank forex rates",
+        "source": "https://everestbankltd.com/forex/",
+        "checked": "2026-12-31"
+      }
+    },
+    {
+      "currency": "NPR",
+      "name": "Nepal SBI Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Nepal SBI Bank exchange rates",
+        "source": "https://nsbl.statebank/exchange-rate",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.002,
+        "bankRate": 104.4,
+        "midRate": 104.191,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Nepal SBI Bank exchange rates",
+        "source": "https://nsbl.statebank/exchange-rate",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0019,
+        "bankRate": 150.5,
+        "midRate": 150.219,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Nepal SBI Bank exchange rates",
+        "source": "https://nsbl.statebank/exchange-rate",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 700,
+        "percent": 0.0025,
+        "min": 500,
+        "max": 10000,
+        "sourceName": "Nepal SBI Bank service charges",
+        "source": "https://nsbl.statebank/documents/1872337/1875522/Website+File.pdf/3cee5619-3a90-66ca-fe70-18245d3a4226?t=1754048262327",
+        "checked": "2026-12-31",
+        "note": "0.25% (NPR 500 to NPR 10,000) plus NPR 500 for SWIFT and NPR 200 for paperwork. Charges by other banks are extra."
+      }
+    },
+    {
+      "currency": "NPR",
+      "name": "Standard Chartered Nepal",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Standard Chartered Nepal counter rates",
+        "source": "https://www.sc.com/np/forex-solutions/",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0001,
+        "bankRate": 104.2,
+        "midRate": 104.191,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Standard Chartered Nepal counter rates",
+        "source": "https://www.sc.com/np/forex-solutions/",
+        "checked": "2026-12-31",
+        "note": "We couldn't find its transfer fee, so we leave it out."
+      },
+      "usd": {
+        "value": 0.0012,
+        "bankRate": 150.4,
+        "midRate": 150.219,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Standard Chartered Nepal counter rates",
+        "source": "https://www.sc.com/np/forex-solutions/",
+        "checked": "2026-12-31",
+        "note": "We couldn't find its transfer fee, so we leave it out."
+      },
+      "fee": null
+    },
+    {
+      "currency": "NPR",
+      "name": "Nabil Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Nabil Bank forex rates",
+        "source": "https://www.nabilbank.com/currency",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0065,
+        "bankRate": 104.87,
+        "midRate": 104.191,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Nabil Bank forex rates",
+        "source": "https://www.nabilbank.com/currency",
+        "checked": "2026-12-31",
+        "note": "We couldn't open its fee sheet, so we leave the fee out."
+      },
+      "usd": {
+        "value": 0.0019,
+        "bankRate": 150.5,
+        "midRate": 150.219,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Nabil Bank forex rates",
+        "source": "https://www.nabilbank.com/currency",
+        "checked": "2026-12-31",
+        "note": "We couldn't open its fee sheet, so we leave the fee out."
       },
       "fee": null
     },
@@ -700,7 +1316,139 @@
         "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/stanbicpricingguide.pdf",
         "checked": "2026-12-31",
         "note": "0.25%, from KES 1,050 to KES 5,250."
+      },
+      "usd": {
+        "value": 0.0266,
+        "bankRate": 133.48,
+        "midRate": 130.016,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Stanbic Bank Kenya counter rates",
+        "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/Daily%20rates.pdf",
+        "checked": "2026-12-30"
       }
+    },
+    {
+      "currency": "KES",
+      "name": "NCBA",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "NCBA forex rates",
+        "source": "https://ncbagroup.com/ke/forex-rates/",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0629,
+        "bankRate": 95.82,
+        "midRate": 90.1516,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "NCBA forex rates",
+        "source": "https://ncbagroup.com/ke/forex-rates/",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0271,
+        "bankRate": 133.5,
+        "midRate": 129.978,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "NCBA forex rates",
+        "source": "https://ncbagroup.com/ke/forex-rates/",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 1950,
+        "percent": 0,
+        "sourceName": "NCBA tariff guide, May 2026",
+        "source": "https://ncbagroup.com/wp-content/uploads/sites/2/2026/05/Final-Tariff-Guide-A3-Original-05.26.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price; KES 2,400 at a branch. Charges by other banks are extra."
+      }
+    },
+    {
+      "currency": "KES",
+      "name": "Diamond Trust Bank (DTB)",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "DTB indicative forex rates",
+        "source": "https://dtbk.dtbafrica.com/treasury",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0205,
+        "bankRate": 92.0,
+        "midRate": 90.1516,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "DTB indicative forex rates",
+        "source": "https://dtbk.dtbafrica.com/treasury",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0152,
+        "bankRate": 131.95,
+        "midRate": 129.978,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "DTB indicative forex rates",
+        "source": "https://dtbk.dtbafrica.com/treasury",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 1500,
+        "percent": 0,
+        "sourceName": "DTB tariff guide, October 2026",
+        "source": "https://dtbk.dtbafrica.com/storage/uploads/047e4e07-58b9-4744-8265-76c3a4cfd7a2/Tariff-Guide-141026.pdf",
+        "checked": "2026-12-31",
+        "note": "KES 1,500 per SWIFT transfer. Charges by other banks are extra."
+      }
+    },
+    {
+      "currency": "KES",
+      "name": "Family Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Family Bank forex rates",
+        "source": "https://familybank.co.ke/?page_id=1141",
+        "checked": "2026-12-22"
+      },
+      "markup": {
+        "value": 0.0339,
+        "bankRate": 93.85,
+        "midRate": 90.7703,
+        "midDate": "2026-12-22",
+        "midSource": "currency-api",
+        "sourceName": "Family Bank forex rates",
+        "source": "https://familybank.co.ke/?page_id=1141",
+        "checked": "2026-12-22",
+        "note": "Its fee list covers US dollars, pounds and euros but not Canadian dollars, so we leave the fee out."
+      },
+      "usd": {
+        "value": 0.0163,
+        "bankRate": 132.5,
+        "midRate": 130.372,
+        "midDate": "2026-12-22",
+        "midSource": "currency-api",
+        "sourceName": "Family Bank forex rates",
+        "source": "https://familybank.co.ke/?page_id=1141",
+        "checked": "2026-12-22",
+        "fee": {
+          "fixed": 1500,
+          "percent": 0,
+          "sourceName": "Family Bank tariff guide, January 2026",
+          "source": "https://familybank.co.ke/family-bank/wp-content/uploads/2026/01/Tariff_Guide_as_at_January_2026.pdf",
+          "checked": "2026-12-31",
+          "note": "KES 1,500 for a US dollar transfer, with charges by other banks taken from the money on the way."
+        }
+      },
+      "fee": null
     },
     {
       "currency": "HKD",
@@ -760,6 +1508,16 @@
         "source": "https://www.bochk.com/dam/document/TnC/DEP/servicecharge_en.pdf",
         "checked": "2026-12-31",
         "note": "Online price; HK$260 at a branch."
+      },
+      "usd": {
+        "value": 0.0033,
+        "bankRate": 7.8687,
+        "midRate": 7.84264,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "BOCHK exchange rates",
+        "source": "https://www.bochk.com/whk/rates/exchangeRatesHKD/exchangeRatesHKD-input.action?lang=en",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -825,6 +1583,126 @@
       }
     },
     {
+      "currency": "HKD",
+      "name": "DBS Hong Kong",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "DBS Hong Kong exchange rates",
+        "source": "https://www.dbs.com.hk/personal/rates-online/foreign-currency-foreign-exchange.page",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0244,
+        "bankRate": 5.572102,
+        "midRate": 5.43959,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "DBS Hong Kong exchange rates",
+        "source": "https://www.dbs.com.hk/personal/rates-online/foreign-currency-foreign-exchange.page",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0046,
+        "bankRate": 7.878863,
+        "midRate": 7.84264,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "DBS Hong Kong exchange rates",
+        "source": "https://www.dbs.com.hk/personal/rates-online/foreign-currency-foreign-exchange.page",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 0,
+        "percent": 0,
+        "sourceName": "DBS Remit help page",
+        "source": "https://www.dbs.com.hk/personal/support/banking-remit-overseas-transfer-FAQ.html",
+        "checked": "2026-12-31",
+        "note": "No fee with DBS Remit online, which covers Canada and the United States. Other transfers cost HK$200 or more."
+      }
+    },
+    {
+      "currency": "HKD",
+      "name": "ICBC (Asia)",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "ICBC (Asia) exchange rates",
+        "source": "https://www.icbcasia.com/hk/en/personal/banking/rate/foreign-exchange-rate/default.html",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0028,
+        "bankRate": 5.45485,
+        "midRate": 5.43959,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "ICBC (Asia) exchange rates",
+        "source": "https://www.icbcasia.com/hk/en/personal/banking/rate/foreign-exchange-rate/default.html",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0032,
+        "bankRate": 7.8678,
+        "midRate": 7.84264,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "ICBC (Asia) exchange rates",
+        "source": "https://www.icbcasia.com/hk/en/personal/banking/rate/foreign-exchange-rate/default.html",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 140,
+        "percent": 0,
+        "sourceName": "ICBC (Asia) service charges, March 2026",
+        "source": "https://v.icbc.com.cn/userfiles/resources/icbc/haiwai/asia/download/en/2026/general_services_charges_260303_en.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price; HK$300 at a branch. Charges by other banks are extra."
+      }
+    },
+    {
+      "currency": "HKD",
+      "name": "Shanghai Commercial Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "Shanghai Commercial Bank T/T rates",
+        "source": "https://www1.shacombank.com.hk/eng/rate/foreign-currency-tt-exchange-rate.jsp",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.0054,
+        "bankRate": 5.469,
+        "midRate": 5.43959,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Shanghai Commercial Bank T/T rates",
+        "source": "https://www1.shacombank.com.hk/eng/rate/foreign-currency-tt-exchange-rate.jsp",
+        "checked": "2026-12-31"
+      },
+      "usd": {
+        "value": 0.0025,
+        "bankRate": 7.8625,
+        "midRate": 7.84264,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Shanghai Commercial Bank T/T rates",
+        "source": "https://www1.shacombank.com.hk/eng/rate/foreign-currency-tt-exchange-rate.jsp",
+        "checked": "2026-12-31"
+      },
+      "fee": {
+        "fixed": 170,
+        "percent": 0,
+        "sourceName": "Shanghai Commercial Bank service charges, July 2026",
+        "source": "https://www.shacombank.com.hk/eng/tools/documents/download/personal/images/en_SVC001.pdf",
+        "checked": "2026-12-31",
+        "note": "Online price; HK$180 at a branch."
+      }
+    },
+    {
       "currency": "KRW",
       "name": "Hana Bank",
       "type": "bank",
@@ -884,6 +1762,48 @@
         "source": "https://spot.wooribank.com/pot/Dream?withyou=CQPNC0023",
         "checked": "2026-12-31",
         "note": "Online price above US$5,000, with the telex fee waived for now. Smaller transfers cost ₩2,500 to ₩7,500."
+      }
+    },
+    {
+      "currency": "KRW",
+      "name": "KB Kookmin Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "KB Kookmin exchange rates (sending abroad)",
+        "source": "https://obank.kbstar.com/quics?page=C101423",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.01,
+        "bankRate": 929.02,
+        "midRate": 919.83,
+        "midDate": "2026-12-31",
+        "midSource": "KB Kookmin exchange rates (sending abroad)",
+        "sourceName": "KB Kookmin exchange rates (sending abroad)",
+        "source": "https://obank.kbstar.com/quics?page=C101423",
+        "checked": "2026-12-31",
+        "note": "Measured against KB's own base rate for the day."
+      },
+      "usd": {
+        "value": 0.0097,
+        "bankRate": 1343.9,
+        "midRate": 1331.0,
+        "midDate": "2026-12-31",
+        "midSource": "KB Kookmin exchange rates (sending abroad)",
+        "sourceName": "KB Kookmin exchange rates (sending abroad)",
+        "source": "https://obank.kbstar.com/quics?page=C101423",
+        "checked": "2026-12-31",
+        "note": "Measured against KB's own base rate for the day."
+      },
+      "fee": {
+        "fixed": 10000,
+        "percent": 0,
+        "sourceName": "KB Kookmin foreign exchange fees",
+        "source": "https://obank.kbstar.com/quics?page=C022208",
+        "checked": "2026-12-31",
+        "note": "Online price above US$5,000: ₩5,000 plus ₩5,000 for the telex. It is ₩2,000 less below that."
       }
     },
     {
@@ -1076,6 +1996,40 @@
       }
     },
     {
+      "currency": "EUR",
+      "name": "BoursoBank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "BoursoBank help page",
+        "source": "https://www.boursobank.com/aide-en-ligne/banque/virement/generalites/question/combien-coute-un-virement-31476992",
+        "checked": "2026-12-31"
+      },
+      "markup": {
+        "value": 0.01,
+        "sourceName": "BoursoBank help page",
+        "source": "https://www.boursobank.com/aide-en-ligne/banque/virement/generalites/question/combien-coute-un-virement-31476992",
+        "checked": "2026-12-31",
+        "note": "BoursoBank publishes this margin: 1% on the exchange rate."
+      },
+      "usd": {
+        "value": 0.01,
+        "sourceName": "BoursoBank help page",
+        "source": "https://www.boursobank.com/aide-en-ligne/banque/virement/generalites/question/combien-coute-un-virement-31476992",
+        "checked": "2026-12-31",
+        "note": "BoursoBank publishes this margin: 1% on the exchange rate."
+      },
+      "fee": {
+        "fixed": 0,
+        "percent": 0,
+        "sourceName": "BoursoBank price list, November 18, 2026",
+        "source": "https://www.boursorama.com/content/brochure_tarifaire/boursorama_bt.pdf",
+        "checked": "2026-12-31",
+        "note": "Free when you send in the foreign currency. Sending euros instead costs €20."
+      }
+    },
+    {
       "currency": "GHS",
       "name": "Stanbic Bank Ghana",
       "type": "bank",
@@ -1105,6 +2059,16 @@
         "source": "https://www.stanbicbank.com.gh/static_file/ghana/Downloadable%20Files/Pricing%20Guides/Foreign%20Products%20and%20Services%20Pricing.pdf",
         "checked": "2026-12-31",
         "note": "Up to 0.75% (at least US$50) plus US$20 for SWIFT. Online can be cheaper."
+      },
+      "usd": {
+        "value": 0.0283,
+        "bankRate": 12.15,
+        "midRate": 11.8161,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Stanbic Bank Ghana daily rates",
+        "source": "https://www.stanbicbank.com.gh/static_file/ghana/Downloadable%20Files/Rates/Daily_Forex_Rates.pdf",
+        "checked": "2026-12-31"
       }
     },
     {
@@ -1138,6 +2102,41 @@
         "checked": "2026-12-31",
         "note": "0.75% (at least US$40) plus US$30 for SWIFT."
       }
+    },
+    {
+      "currency": "GHS",
+      "name": "Consolidated Bank Ghana (CBG)",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "CBG banking rates (transfer selling)",
+        "source": "https://www.cbg.com.gh/banking-rates",
+        "checked": "2026-12-21"
+      },
+      "markup": {
+        "value": 0.0123,
+        "bankRate": 8.4438,
+        "midRate": 8.34126,
+        "midDate": "2026-12-21",
+        "midSource": "currency-api",
+        "sourceName": "CBG banking rates (transfer selling)",
+        "source": "https://www.cbg.com.gh/banking-rates",
+        "checked": "2026-12-21",
+        "note": "We couldn't open its fee guide, so we leave the fee out."
+      },
+      "usd": {
+        "value": 0.0128,
+        "bankRate": 12.17,
+        "midRate": 12.0163,
+        "midDate": "2026-12-21",
+        "midSource": "currency-api",
+        "sourceName": "CBG banking rates (transfer selling)",
+        "source": "https://www.cbg.com.gh/banking-rates",
+        "checked": "2026-12-21",
+        "note": "We couldn't open its fee guide, so we leave the fee out."
+      },
+      "fee": null
     },
     {
       "currency": "AED",
@@ -1428,10 +2427,90 @@
     },
     {
       "currency": "CNY",
-      "name": "China Construction Bank and Bank of Communications",
-      "why": "Both publish fees, but we couldn't read their Canadian dollar rate.",
+      "name": "SPD Bank and Bank of Communications",
+      "why": "They publish fees, but we couldn't open a page with their rates.",
       "source": "https://dabaiketang.com/bank-cross-border-remittance-fees-2026/",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "PHP",
+      "name": "RCBC, Landbank and UnionBank",
+      "why": "RCBC's rate table has no Canadian dollars, and Landbank's and UnionBank's pages wouldn't open for us. RCBC does publish a US dollar rate, but we haven't added it yet.",
+      "source": "https://www.rcbc.com/",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "VND",
+      "name": "Sacombank, BIDV and MB Bank",
+      "why": "Sacombank's rate page showed November 30, 2026, and we found no transfer fee. BIDV and MB Bank wouldn't open.",
+      "source": "https://www.sacombank.com.vn/cong-cu/ty-gia.html",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "NPR",
+      "name": "Himalayan Bank, NIC Asia and Global IME",
+      "why": "Himalayan Bank's rate table was empty, and the other two sites didn't answer.",
+      "source": "https://himalayanbank.com/forex/",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "KES",
+      "name": "KCB, Equity, Co-operative Bank, Absa and Standard Chartered",
+      "why": "KCB's site was down for maintenance, and we couldn't open a current rate at the others.",
+      "source": "https://ke.kcbgroup.com/foreign-exchange-market-rates",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "KRW",
+      "name": "Shinhan, IBK and NongHyup",
+      "why": "Their rate pages gave us an error or nothing at all. Wise doesn't send from South Korea.",
+      "source": "https://www.ibk.co.kr/fxtr/excRateList.ibk?pageId=SM03010100",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "KRW",
+      "name": "WireBarley, Sentbe and Hanpass",
+      "why": "We found no page with their rate and fee for Canada. Prices only show in their apps or calculators.",
+      "source": "https://www.themoin.com/send-money/canada/",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "USD",
+      "name": "Chase, Bank of America, Citi, Xoom, MoneyGram and OFX",
+      "why": "None publishes its markup on Canadian dollars. They only say that one applies, or show it in a calculator.",
+      "source": "https://www.bankofamerica.com/foreign-exchange/wire-transfer/",
       "checked": "2026-12-31"
+    },
+    {
+      "currency": "EUR",
+      "name": "Société Générale, Crédit Agricole and LCL",
+      "why": "Crédit Agricole and LCL publish transfer fees but not the exchange rate they use. We couldn't find Société Générale's.",
+      "source": "https://www.moneyvox.fr/tarif-bancaire/lcl/pdf/tarifs-2027.pdf",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "EUR",
+      "name": "Revolut and N26",
+      "why": "We couldn't open Revolut's French price list. N26 sends abroad through Wise, which we already list.",
+      "source": "https://www.revolut.com/fr-FR/legal/standard-fees/",
+      "checked": "2026-12-31",
+      "dest": "all"
+    },
+    {
+      "currency": "GHS",
+      "name": "GCB, Ecobank, Absa, Fidelity, CalBank and Standard Chartered",
+      "why": "GCB's site has a security certificate error, and we found no current Canadian dollar rate at the others. Wise doesn't send from Ghana.",
+      "source": "https://www.gcbbank.com.gh/87-exchange",
+      "checked": "2026-12-31",
+      "dest": "all"
     },
     {
       "currency": "AED",
@@ -1455,59 +2534,10 @@
       "checked": "2026-12-31"
     },
     {
-      "currency": "PHP",
-      "name": "BDO, Metrobank, PNB, Landbank and Security Bank",
-      "why": "No published peso selling rate for Canadian dollars that we could open.",
-      "source": "https://www.securitybank.com/personal/accounts/fees-charges/",
-      "checked": "2026-12-31"
-    },
-    {
-      "currency": "VND",
-      "name": "Techcombank, ACB, BIDV and Sacombank",
-      "why": "Their pages load rates in a way we couldn't read, or wouldn't open.",
-      "source": "https://techcombank.com/en/tools-utilities/exchange-rates",
-      "checked": "2026-12-31"
-    },
-    {
       "currency": "NPR",
       "name": "Rastriya Banijya Bank",
       "why": "It publishes a student fee, but no Canadian dollar rate we could read.",
       "source": "https://www.rbb.com.np/content/swift",
-      "checked": "2026-12-31"
-    },
-    {
-      "currency": "KES",
-      "name": "Co-operative Bank, Equity, KCB and Absa",
-      "why": "They publish fees, but no Canadian dollar rate we could open.",
-      "source": "https://ncbagroup.com/ke/forex-rates/",
-      "checked": "2026-12-31"
-    },
-    {
-      "currency": "KRW",
-      "name": "KB Kookmin, Shinhan, NongHyup and IBK",
-      "why": "Their pages load rates in a way we couldn't read. Wise doesn't send from South Korea.",
-      "source": "https://omoney.kbstar.com/quics?page=C042298",
-      "checked": "2026-12-31"
-    },
-    {
-      "currency": "USD",
-      "name": "Chase and Bank of America",
-      "why": "They publish their fees, but not their markup on Canadian dollars.",
-      "source": "https://wise.com/us/compare/best-cad-exchange-rates",
-      "checked": "2026-12-31"
-    },
-    {
-      "currency": "EUR",
-      "name": "Société Générale, Crédit Agricole and BoursoBank",
-      "why": "No official markup for Canadian dollars, only estimates on blogs.",
-      "source": "https://virement.org/comparatif-banques-virement/",
-      "checked": "2026-12-31"
-    },
-    {
-      "currency": "GHS",
-      "name": "Absa, Ecobank and GCB",
-      "why": "No current Canadian dollar rate we could open. Wise doesn't send from Ghana.",
-      "source": "https://www.bog.gov.gh/wp-content/uploads/2025/11/Survey-of-Bank-Charges-As-at-end-September-2025.pdf",
       "checked": "2026-12-31"
     },
     {

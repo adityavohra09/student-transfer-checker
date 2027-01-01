@@ -76,11 +76,32 @@ class Data(unittest.TestCase):
             self.assertIn(provider["type"], {"bank", "app", "exchange"})
             self.assertTrue(-0.02 < provider["markup"]["value"] < 0.15, provider["name"])
             numbers += [provider["markup"]] + ([provider["fee"]] if provider["fee"] else [])
+            if "usd" in provider:
+                self.assertTrue(-0.02 < provider["usd"]["value"] < 0.15, provider["name"])
+                numbers += [provider["usd"]] + ([provider["usd"]["fee"]] if provider["usd"].get("fee") else [])
         for number in numbers:
             with self.subTest(number):
                 date.fromisoformat(number["checked"])
                 self.assertTrue(number["source"].startswith("https://"))
                 self.assertTrue(number.get("sourceName") or number.get("why"))
+
+    def test_every_markup_matches_the_rates_it_was_worked_out_from(self):
+        for provider in load("providers.json")["providers"]:
+            for number in (provider["markup"], provider.get("usd")):
+                if number and "midRate" in number:
+                    self.assertAlmostEqual(number["bankRate"] / number["midRate"] - 1, number["value"], delta=0.00011, msg=provider["name"])
+
+    def test_every_provider_appears_once(self):
+        names = [(p["currency"], p["name"]) for p in load("providers.json")["providers"]]
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_thin_countries_have_published_us_dollar_rates_too(self):
+        counts = {}
+        for provider in load("providers.json")["providers"]:
+            if "usd" in provider:
+                counts[provider["currency"]] = counts.get(provider["currency"], 0) + 1
+        for currency in ("PHP", "VND", "KES", "KRW", "GHS", "NPR", "CNY", "HKD"):
+            self.assertGreaterEqual(counts.get(currency, 0), 1, currency)
 
     def test_every_country_with_two_full_prices_can_be_chosen(self):
         data, quotes = load("providers.json"), load("live-quotes.json")["quotes"]

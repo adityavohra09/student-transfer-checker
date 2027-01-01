@@ -9,12 +9,19 @@ import update_providers as up
 
 XML = b"""<!--For reference only. Only one request every 5 minutes!--><ExrateList>
 <DateTime>12/31/2026 5:11:39 PM</DateTime>
-<Exrate CurrencyCode="CAD" CurrencyName="CANADIAN DOLLAR" Buy="17,566.25" Transfer="17,743.68" Sell="18,312.24" /></ExrateList>"""
+<Exrate CurrencyCode="CAD" CurrencyName="CANADIAN DOLLAR" Buy="17,566.25" Transfer="17,743.68" Sell="18,312.24" />
+<Exrate CurrencyCode="USD" CurrencyName="US DOLLAR" Buy="25,790.00" Transfer="25,820.00" Sell="26,240.00" /></ExrateList>"""
 
 
 class Vietcombank(unittest.TestCase):
     def test_reads_the_selling_rate_and_its_date(self):
-        self.assertEqual(up.read_vietcombank(XML), ("2026-12-31", 18312.24))
+        self.assertEqual(up.read_vietcombank(XML), ("2026-12-31", {"CAD": 18312.24, "USD": 26240.0}))
+
+    def test_updates_both_the_canadian_and_the_us_price(self):
+        bank = {"name": "Vietcombank", "markup": {"source": "https://a"}, "usd": {"source": "https://a"}}
+        up.update_vietcombank([bank], {"CAD": 18000, "USD": 26000}, "2026-12-30", XML)
+        self.assertEqual(bank["markup"], {"source": "https://a", "value": 0.0173, "bankRate": 18312.24, "midRate": 18000, "midDate": "2026-12-30", "checked": "2026-12-31"})
+        self.assertEqual((bank["usd"]["value"], bank["usd"]["bankRate"]), (0.0092, 26240.0))
 
 
 class WorldBank(unittest.TestCase):
