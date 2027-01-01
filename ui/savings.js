@@ -12,7 +12,7 @@ export function setupSavings() {
   let counted = false; // at most one saving per visit
   onChange(() => {
     // Only real quotes count. A saving against our own estimate would not mean much.
-    const event = state.quote && savingEvent(bestSaving(state.routes ?? []));
+    const event = state.dest === 'CAD' && state.quote && savingEvent(bestSaving(state.routes ?? []));
     if (counted || !event) return;
     counted = true;
     track(event);

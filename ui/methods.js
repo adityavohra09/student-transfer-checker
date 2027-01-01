@@ -15,6 +15,10 @@ export function setupMethods({ schools, lastChecked }) {
     input.setAttribute('aria-invalid', String(!valid));
     byId('foreign-error').textContent = valid ? '' : 'Enter a percentage from 0 to 20, for example 3.5.';
     if (!valid) return;
+    if (state.dest === 'USD') {
+      byId('methods-result').innerHTML = '<p class="empty">This tool covers Canadian schools. We haven\'t checked card fees at US schools yet.</p>';
+      return;
+    }
     byId('methods-result').innerHTML = compareMethods(findSchool(schools, state.schoolId), percentValue / 100, lastChecked);
   };
   input.addEventListener('input', show);

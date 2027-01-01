@@ -8,10 +8,11 @@ export const DESTINATIONS = {
 
 export function dataFor(data, dest) {
   const portals = data.portals[dest];
-  if (dest === 'CAD') return { ...data, dest, portals, live: data.live.quotes };
   const { providers } = data;
+  if (dest === 'CAD') return { ...data, dest, portals, live: data.live.quotes, allProviders: providers };
   return {
     ...data, dest, portals,
+    allProviders: providers, // before leaving any out, to list what is missing
     schools: data.usSchools,
     live: data.live.usdQuotes,
     rates: { ...data.rates, days: data.rates.usdDays },

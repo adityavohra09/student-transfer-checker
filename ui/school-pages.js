@@ -1,30 +1,37 @@
-// One view per school, opened by links like #laurier.
-import { byId, escapeHtml } from '../html.js';
+// One view per school, opened by links like #laurier or #nyu.
+import { byId, escapeHtml, link } from '../html.js';
 import { findSchool } from '../schools.js';
 import { state, setState, onChange } from '../state.js';
 
-export function setupSchoolPages({ schools }) {
-  const plain = { title: document.title, heading: byId('page-title').textContent };
+export function schoolItem(school) {
+  const source = 'usBankPayment' in school ? ` · ${link(school.source, 'Source')}` : '';
+  return `<li><a href="#${school.id}">${escapeHtml(school.name)}</a><span class="sub">${escapeHtml(school.officialChannels.join(', ') || school.directWire)}${source}</span></li>`;
+}
 
-  byId('school-list').innerHTML = [...schools]
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((s) => `<li><a href="#${s.id}">${escapeHtml(s.name)}</a><span class="sub">${escapeHtml(s.officialChannels.join(', '))}</span></li>`)
-    .join('');
+export function setupSchoolPages({ schools, usSchools }) {
+  const title = document.title;
+  const headings = { CAD: byId('page-title').textContent, USD: 'Find the cheapest way to pay US tuition from abroad' };
+  const all = [...schools, ...usSchools];
+
+  for (const [id, list] of [['school-list', schools], ['us-school-list', usSchools]]) {
+    byId(id).innerHTML = [...list].sort((a, b) => a.name.localeCompare(b.name)).map(schoolItem).join('');
+  }
 
   const show = () => {
-    const school = findSchool(schools, state.schoolId);
-    byId('page-title').textContent = school ? `Paying ${school.name} from abroad` : plain.heading;
-    document.title = school ? `${school.name}: true cost of paying from abroad` : plain.title;
+    const school = findSchool(all, state.schoolId);
+    byId('page-title').textContent = school ? `Paying ${school.name} from abroad` : headings[state.dest];
+    document.title = school ? `${school.name}: true cost of paying from abroad` : title;
     byId('school').value = state.schoolId;
     // Keep the address in step with the search, without adding to the back button.
     const onSearch = !byId('search').hidden;
+    if (!school && onSearch && findSchool(all, location.hash.slice(1))) history.replaceState(null, '', location.pathname);
     if (school && onSearch && location.hash !== `#${school.id}`) history.replaceState(null, '', `#${school.id}`);
   };
 
   const openLinkedSchool = () => {
-    const school = findSchool(schools, location.hash.slice(1));
+    const school = findSchool(all, location.hash.slice(1));
     if (!school) return; // a tab such as #receipt
-    setState({ schoolId: school.id, routes: null });
+    setState({ dest: usSchools.includes(school) ? 'USD' : 'CAD', schoolId: school.id, routes: null });
     byId('page-title').focus({ preventScroll: true });
   };
 

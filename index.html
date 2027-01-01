@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Transfer Cost Checker</title>
-  <meta name="description" content="See the true cost of paying Canadian university tuition from abroad: the fee you can see and the exchange-rate markup you can't.">
+  <meta name="description" content="See the true cost of paying Canadian or US university tuition from abroad: the fee you can see and the exchange-rate markup you can't.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b2a4a'/><text x='16' y='23' font-size='19' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>$</text></svg>">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js" onerror="document.getElementById('load-error').hidden = false"></script>
@@ -35,12 +35,19 @@
           <p>See the full cost of every route your school accepts, including the exchange-rate markup.</p>
 
           <form id="search-form" class="search" novalidate>
+            <fieldset>
+              <legend>Studying in</legend>
+              <div class="segments">
+                <label><input type="radio" name="dest" value="CAD" checked><span>Canada</span></label>
+                <label><input type="radio" name="dest" value="USD"><span>United States</span></label>
+              </div>
+            </fieldset>
             <fieldset class="presets">
               <legend>Common amounts</legend>
               <div id="presets" class="chips">
                 <label><input type="radio" name="preset" value="deposit"><span>Deposit</span></label>
                 <label><input type="radio" name="preset" value="tuition"><span>Term tuition</span></label>
-                <label><input type="radio" name="preset" value="gic"><span>Proof of funds / GIC</span></label>
+                <label id="preset-gic"><input type="radio" name="preset" value="gic"><span>Proof of funds / GIC</span></label>
                 <label><input type="radio" name="preset" value="living"><span>Monthly living</span></label>
                 <label><input type="radio" name="preset" value="custom" checked><span>Custom</span></label>
               </div>
@@ -48,8 +55,8 @@
             </fieldset>
             <div class="search-row">
               <div class="field">
-                <label for="amount">Amount the school needs</label>
-                <div class="prefix"><span aria-hidden="true">CA$</span><input id="amount" name="amount" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="amount-hint amount-error"></div>
+                <label for="amount">Amount needed (<span data-dest>CAD</span>)</label>
+                <div class="prefix"><span id="amount-sign" aria-hidden="true">CA$</span><input id="amount" name="amount" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="amount-hint amount-error"></div>
                 <p id="amount-error" class="error"></p>
               </div>
               <div class="field">
@@ -91,7 +98,7 @@
               </div>
               <div id="quote-rate-box" class="pair" hidden>
                 <div class="field">
-                  <label for="rate">Exchange rate (<span data-currency>INR</span> for 1 CAD)</label>
+                  <label for="rate">Exchange rate (<span data-currency>INR</span> for 1 <span data-dest>CAD</span>)</label>
                   <input id="rate" name="rate" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rate-error">
                   <p id="rate-error" class="error"></p>
                 </div>
@@ -170,17 +177,20 @@
     <section id="schools" class="panel-page" aria-labelledby="schools-title" hidden>
       <h2 id="schools-title" tabindex="-1">Payment rules by school</h2>
       <p>Pick a school to see its official payment channels and check a quote. Each school has its own link you can share.</p>
+      <h3>Canada</h3>
       <ul id="school-list" class="school-list"></ul>
+      <h3>United States</h3>
+      <ul id="us-school-list" class="school-list"></ul>
     </section>
     <section id="about" class="panel-page" aria-labelledby="about-title" hidden>
       <h2 id="about-title" tabindex="-1">How this works</h2>
-      <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
+      <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian or US dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
       <h3>Where the prices come from</h3>
       <ul>
         <li><strong>Live:</strong> a real price fetched today. From the next day it says <strong>Price from [date]</strong>, and after 30 days we drop it.</li>
         <li><strong>Bank's published rate (indicative):</strong> today's mid-market rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</li>
         <li><strong>Estimate:</strong> the same, but the rate was reported by someone else, such as a comparison site.</li>
-        <li><strong>Checked by hand:</strong> your school's portal price. We look it up ourselves for CA$10,000, save the markup over the mid-market rate, and apply it to your amount and today's rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</li>
+        <li><strong>Checked by hand:</strong> your school's portal price. We look it up ourselves for 10,000 Canadian or US dollars, save the markup over the mid-market rate, and apply it to your amount and today's rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</li>
         <li><strong>Estimate for your school:</strong> if we haven't checked your school, we use the newest price from another school on the same portal. Your school's rate may differ.</li>
         <li><strong>Your quote:</strong> the price you typed in. It replaces our portal prices, so the comparison is exact.</li>
         <li>"Save" always compares with the <strong>cheapest</strong> way to pay on your school's portal. If we have no portal price and no quote from you, we show "Price unknown" and no saving.</li>
@@ -188,7 +198,9 @@
       </ul>
       <h3>What we add up</h3>
       <p>For a bank wire to your own Canadian account: the exchange-rate markup, the bank's sending fee, a typical US$25 taken by banks in the middle, a typical CA$15 your Canadian bank charges to receive it, and taxes such as India's GST. The two typical amounts are marked on each card with their range and source. Live prices are complete totals, so we don't add anything to them. We couldn't confirm whether Wise's fee in India already includes GST.</p>
-      <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every school listed here accepts bill payment from a Canadian bank.</p>
+      <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every Canadian school listed here accepts bill payment from a Canadian bank.</p>
+      <h3>If you study in the United States</h3>
+      <p>It works the same way in US dollars. The main alternative is to send money to <strong>your own US bank account</strong>, then pay your school by eCheck/ACH. We have confirmed that only some US schools accept this. For the others, the card asks you to check first, and we never call that route "Cheapest". For a bank wire we add a typical US$15 that US banks charge to receive it. The receipt, card and full-year tools are for Canada only.</p>
       <p id="savings" class="note good" hidden></p>
       <h3>Watch out for "tuition discounts"</h3>
       <p>If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools flag these offers as scams: the payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</p>

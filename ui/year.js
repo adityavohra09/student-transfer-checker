@@ -26,7 +26,8 @@ export function setupYear() {
   // Percentages follow the comparison until the person types their own.
   const typed = new Set();
   const fillFromComparison = () => {
-    const best = (isSchool) => (state.routes ?? [])
+    const routes = state.dest === 'CAD' ? state.routes : null; // this tool is about money sent to Canada
+    const best = (isSchool) => (routes ?? [])
       .filter((r) => (r.kind === 'school') === isSchool && !r.suspicious && !r.uncertain && r.feeKnown && r.total !== null)
       .map((r) => r.markup)
       .sort((a, b) => a - b)[0];

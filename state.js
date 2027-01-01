@@ -1,8 +1,9 @@
 // The last search, shared by every part of the page.
 export const state = {
+  dest: 'CAD', // where the school is: 'CAD' for Canada, 'USD' for the United States
   corridor: 'INR',
   schoolId: '',
-  cad: 10000,
+  cad: 10000, // the amount the school receives, in the dest currency
   dueDate: '',
   funding: 'own', // 'loan' changes the tax India collects upfront
   quote: null, // what the school quoted: { total, fee } in home currency

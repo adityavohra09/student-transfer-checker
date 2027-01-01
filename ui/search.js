@@ -1,33 +1,48 @@
 // The search form: amount, country, school, the school's quote and the due date.
 import { track } from '../analytics.js';
+import { DESTINATIONS } from '../destinations.js';
 import { findCorridor } from '../corridors.js';
 import { byId, escapeHtml, link } from '../html.js';
 import { findSchool } from '../schools.js';
-import { PRESETS, presetHint } from '../presets.js';
+import { PRESETS, presetHint, presetsFor } from '../presets.js';
 import { parseAmount } from '../math.js';
 import { rateOn } from '../rates.js';
 import { todayIso } from '../dates.js';
-import { cad, home, day, rate } from '../format.js';
+import { home, day, money, rate } from '../format.js';
 import { findRoutes, listedCorridors, referenceRate, schoolTotal } from '../routes.js';
-import { state, setState } from '../state.js';
+import { state, setState, onChange } from '../state.js';
 
-export function setupSearch({ schools }, data) {
+// views: the data for each destination, as { CAD, USD }.
+export function setupSearch(views) {
   const form = byId('search-form');
   const fields = form.elements;
-
-  fields.corridor.innerHTML = listedCorridors(data, todayIso())
-    .map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`)
-    .join('');
-  fields.school.innerHTML += [...schools]
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
-    .join('');
+  const view = () => views[fields.dest.value];
   fields.due.min = todayIso();
+  const choosePreset = setupPresets(form);
 
-  setupPresets(form);
+  // Fills the lists and labels for the chosen destination.
+  const showDestination = () => {
+    const { dest, schools } = view();
+    const country = fields.corridor.value || state.corridor;
+    fields.corridor.innerHTML = listedCorridors(view(), todayIso())
+      .map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`)
+      .join('');
+    if ([...fields.corridor.options].some((option) => option.value === country)) fields.corridor.value = country;
+    fields.school.innerHTML = '<option value="">Choose your school</option>' + [...schools]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
+      .join('');
+    form.querySelectorAll('[data-dest]').forEach((span) => { span.textContent = dest; });
+    byId('amount-sign').textContent = money(0, dest).slice(0, 3);
+    byId('preset-gic').hidden = !presetsFor(dest).some((p) => p.id === 'gic');
+    const preset = fields.preset.value;
+    choosePreset(dest === 'USD' && preset === 'gic' ? 'custom' : preset);
+  };
+  showDestination();
 
   const showHints = () => {
     const code = fields.corridor.value;
+    const data = view();
     byId('funding-box').hidden = !data.providers.taxes.some((tax) => tax.currency === code && tax.kind === 'upfront');
     byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
     byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
@@ -40,12 +55,27 @@ export function setupSearch({ schools }, data) {
     target.removeAttribute('aria-invalid');
     showHints();
   });
-  form.addEventListener('change', showHints);
+  form.addEventListener('change', ({ target }) => {
+    if (target.name === 'dest') {
+      for (const name of ['total', 'rate', 'fee']) fields[name].value = ''; // a quote for the other country's dollars
+      showErrors(form, {});
+      setState({ dest: target.value, schoolId: '', quote: null, routes: null });
+    }
+    showHints();
+  });
+  let shown = state.dest;
+  onChange(() => {
+    if (state.dest === shown) return;
+    shown = state.dest;
+    fields.dest.value = shown; // a link such as #nyu changes it too
+    showDestination();
+    showHints();
+  });
   showHints();
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const { errors, search } = readSearch(form, data.rates);
+    const { errors, search } = readSearch(form, view().rates);
     showErrors(form, errors);
     if (!search) return;
     run(search);
@@ -55,8 +85,8 @@ export function setupSearch({ schools }, data) {
   });
 
   const run = (search) => {
-    const { schoolId } = search;
-    const routes = findRoutes({ ...search, ...data, school: findSchool(schools, schoolId), today: todayIso() });
+    const data = views[search.dest];
+    const routes = findRoutes({ ...search, ...data, school: findSchool(data.schools, search.schoolId), today: todayIso() });
     setState({ ...search, routes });
   };
 
@@ -68,7 +98,7 @@ function setupPresets(form) {
   const box = byId('presets');
   const choose = (id) => {
     box.querySelector(`[value=${id}]`).checked = true;
-    byId('amount-hint').textContent = presetHint(id);
+    byId('amount-hint').textContent = presetHint(id, form.elements.dest.value);
   };
   box.addEventListener('change', ({ target }) => {
     const preset = PRESETS.find((p) => p.id === target.value);
@@ -79,10 +109,11 @@ function setupPresets(form) {
   amount.addEventListener('input', () => choose('custom'));
   choose('custom');
   amount.value = state.cad.toLocaleString('en-CA');
+  return choose;
 }
 
 function readSearch(form, rates) {
-  const { amount, corridor, school, due, quoteType, total, rate: rateField, fee, funding } = form.elements;
+  const { dest, amount, corridor, school, due, quoteType, total, rate: rateField, fee, funding } = form.elements;
   const errors = {};
   const cadAmount = parseAmount(amount.value);
   if (!(cadAmount > 0)) errors.amount = 'Enter an amount in numbers, for example 10,000.';
@@ -108,7 +139,7 @@ function readSearch(form, rates) {
   if (Object.keys(errors).length) return { errors, search: null };
   return {
     errors,
-    search: { cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote, funding: funding.value },
+    search: { dest: dest.value, cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote, funding: funding.value },
   };
 }
 
@@ -127,6 +158,6 @@ function referenceText(data, code, amount) {
   const reference = referenceRate({ ...data, corridor: code, today: todayIso() });
   if (!reference) return `We don't have a recent mid-market rate for ${findCorridor(code).name}.`;
   const { mid, date, source } = reference;
-  const fair = amount > 0 ? ` ${cad(amount)} is ${home(amount * mid, code)} before any fees or markup.` : '';
-  return `Mid-market rate for ${day(date)}: 1 CAD = ${rate(mid)} ${code} (${link(source.url, source.name)}).${fair}`;
+  const fair = amount > 0 ? ` ${money(amount, data.dest)} is ${home(amount * mid, code)} before any fees or markup.` : '';
+  return `Mid-market rate for ${day(date)}: 1 ${data.dest} = ${rate(mid)} ${code} (${link(source.url, source.name)}).${fair}`;
 }

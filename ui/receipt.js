@@ -1,6 +1,5 @@
 // "Already paid? Check your receipt"
 import { track } from '../analytics.js';
-import { findCorridor } from '../corridors.js';
 import { listedCorridors } from '../routes.js';
 import { byId, link } from '../html.js';
 import { cad, home, percent, rate, day } from '../format.js';
@@ -29,7 +28,7 @@ export function setupReceipt(data) {
   const currency = form.elements.currency;
   const showCode = () => { byId('receipt-code').textContent = currency.value; };
   const followCorridor = () => {
-    if (findCorridor(state.corridor)) currency.value = state.corridor;
+    if ([...currency.options].some((option) => option.value === state.corridor)) currency.value = state.corridor;
     showCode();
   };
   let corridor = state.corridor;

@@ -8,6 +8,10 @@ export function wireRule(accepted) {
   return accepted ? 'Accepted' : 'Not accepted';
 }
 
+export function usBankRule(accepted) {
+  return accepted ? 'Accepted from a US bank account' : 'Not confirmed yet. Ask the school before you use a US bank account';
+}
+
 export function billPaymentRule(accepted) {
   return accepted ? 'Accepted from a Canadian bank account' : 'Not accepted';
 }

@@ -1,5 +1,6 @@
 // Starts the page. Each feature is set up from its own file in ui/.
 import { loadAnalytics } from './analytics.js';
+import { dataFor } from './destinations.js';
 import { setupShare } from './ui/share.js';
 import { setupSearch } from './ui/search.js';
 import { setupResults } from './ui/results.js';
@@ -21,21 +22,23 @@ async function loadJson(path) {
 }
 
 try {
-  const [schoolData, rates, providers, live, portals] = await Promise.all([
+  const [schoolData, usSchoolData, rates, providers, live, portals] = await Promise.all([
     loadJson('data/schools.json'),
+    loadJson('data/us-schools.json'),
     loadJson('data/rates.json'),
     loadJson('data/providers.json'),
     loadJson('data/live-quotes.json'),
     loadJson('data/portal-quotes.json'),
   ]);
-  const data = { rates, providers, live: live.quotes, portals: portals.CAD, schools: schoolData.schools };
-  setupSearch(schoolData, data);
-  setupResults(schoolData, data);
-  setupReceipt(data);
+  const data = { rates, providers, live, portals, schools: schoolData.schools, usSchools: usSchoolData.schools };
+  const views = { CAD: dataFor(data, 'CAD'), USD: dataFor(data, 'USD') };
+  setupSearch(views);
+  setupResults(schoolData, views);
+  setupReceipt(views.CAD);
   setupMethods(schoolData);
   setupYear();
   setupSavings();
-  setupSchoolPages(schoolData);
+  setupSchoolPages(data);
 } catch (error) {
   console.error(error);
   document.getElementById('load-error').hidden = false;

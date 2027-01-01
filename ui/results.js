@@ -1,17 +1,18 @@
 // The results: a headline, the sort and filter bar, and one card per route.
 import { byId, escapeHtml, link } from '../html.js';
-import { cad, day } from '../format.js';
+import { day, money } from '../format.js';
 import { todayIso } from '../dates.js';
 import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
+import { forDestination } from '../destinations.js';
 import { filterRoutes, headline, onlyPortals, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
 import { state, onChange } from '../state.js';
 import { routeCard } from './route-card.js';
 import { schoolCard } from './school-card.js';
 
-export function setupResults({ schools, lastChecked }, data) {
-  const { providers, rates } = data;
+// views: the data for each destination, as { CAD, USD }.
+export function setupResults({ lastChecked }, views) {
   const bar = byId('result-bar');
   const showCards = () => {
     const chosen = filterRoutes(state.routes, { method: bar.elements.method.value, inTime: bar.elements.inTime.checked });
@@ -41,7 +42,8 @@ export function setupResults({ schools, lastChecked }, data) {
   bar.addEventListener('submit', (event) => event.preventDefault());
 
   const show = () => {
-    const school = findSchool(schools, state.schoolId);
+    const data = views[state.dest];
+    const school = findSchool(data.schools, state.schoolId);
     byId('school-info').hidden = !school;
     if (school) byId('school-info').innerHTML = schoolCard(school, lastChecked);
     byId('results').hidden = !state.routes;
@@ -52,7 +54,7 @@ export function setupResults({ schools, lastChecked }, data) {
     byId('cards').hidden = !state.routes.length;
     if (!state.routes.length) {
       const { country } = findCorridor(state.corridor);
-      const hasRate = rateOn(rates, state.corridor, todayIso());
+      const hasRate = rateOn(data.rates, state.corridor, todayIso());
       byId('results-title').textContent = "We can't compare this one today";
       byId('results-summary').textContent = hasRate
         ? `${school.officialChannels.join(' and ')} doesn't serve ${country}, and we haven't priced other routes yet. Ask your school's student accounts office how to pay.`
@@ -63,10 +65,10 @@ export function setupResults({ schools, lastChecked }, data) {
     if (!state.dueDate) bar.elements.inTime.checked = false;
     byId('results-title').textContent = headline(state.routes);
     const due = state.dueDate ? `, due ${day(state.dueDate)}` : '';
-    byId('results-summary').textContent = `${cad(state.cad)} from ${findCorridor(state.corridor).country} to ${school.name}${due}`;
+    byId('results-summary').textContent = `${money(state.cad, state.dest)} from ${findCorridor(state.corridor).country} to ${school.name}${due}`;
     showCards();
     showCountryNote();
-    showGaps(providers);
+    showGaps(data.allProviders);
   };
   onChange(show);
   show();
@@ -77,7 +79,7 @@ function showOnlyPortals(data) {
   const { code, country, ownAccountWarning = '' } = findCorridor(state.corridor);
   const box = byId('only-portals');
   box.hidden = !onlyPortals(data, code, todayIso());
-  box.textContent = `We haven't priced other routes from ${country} yet. ${ownAccountWarning}`.trim();
+  box.textContent = `We haven't priced other routes from ${country} yet. ${forDestination(ownAccountWarning, state.dest)}`.trim();
 }
 
 function showCountryNote() {
@@ -85,15 +87,22 @@ function showCountryNote() {
   const box = byId('country-note');
   box.hidden = !rule;
   if (rule) {
-    box.innerHTML = `<h3>Sending from ${country}</h3><p>${escapeHtml(rule.text)}</p>
+    box.innerHTML = `<h3>Sending from ${country}</h3><p>${escapeHtml(forDestination(rule.text, state.dest))}</p>
       <p class="hint">Rules change, and this is not legal advice. Source: ${link(rule.source, rule.sourceName)}.</p>`;
   }
 }
 
-function showGaps({ noPrice }) {
-  const missing = noPrice.filter((item) => item.currency === state.corridor);
+// What we couldn't price for this country: gaps we wrote down, and for the US, banks with only a Canadian dollar rate.
+export function gapList({ noPrice, providers }, currency, dest) {
+  const known = noPrice.filter((item) => item.currency === currency && [dest, 'all'].includes(item.dest ?? 'CAD'));
+  const cadOnly = dest === 'USD' ? providers.filter((p) => p.currency === currency && !p.usd).map((p) => p.name) : [];
+  return cadOnly.length ? [...known, { name: cadOnly.join(', '), why: "We haven't confirmed a US dollar rate yet." }] : known;
+}
+
+function showGaps(providers) {
+  const missing = gapList(providers, state.corridor, state.dest);
   const box = byId('gaps');
   box.hidden = !missing.length;
   box.innerHTML = `<h3>What we couldn't include</h3>
-    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)} ${link(m.source, 'Where we looked')}, ${day(m.checked)}.</li>`).join('')}</ul>`;
+    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)}${m.source ? ` ${link(m.source, 'Where we looked')}, ${day(m.checked)}.` : ''}</li>`).join('')}</ul>`;
 }
