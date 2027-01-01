@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+.app{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-io:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+ --bg:#F2F2F7;--card:#FFFFFF;--label:#000000;--sec:#6C6C70;--sep:rgba(60,60,67,0.18);--fill:rgba(120,120,128,0.12);
+ --green:#00D64F;--on-green:#000000;--green-text:#007A33;--warn:#A34A00;--cta:#000000;--on-cta:#FFFFFF;--thumb:#FFFFFF;--track:#E3E3E8;
+ --shadow:0 30px 45px -30px rgba(50,50,93,0.25),0 18px 36px -18px rgba(0,0,0,0.1);
+ position:relative;width:393px;height:852px;overflow:hidden;background:var(--bg);color:var(--label);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
+ font-size:17px;line-height:1.35;-webkit-font-smoothing:antialiased}
+.app.dark{--bg:#000000;--card:#1C1C1E;--label:#FFFFFF;--sec:#AEAEB2;--sep:rgba(84,84,88,0.65);--fill:rgba(118,118,128,0.24);
+ --green-text:#30D158;--warn:#FF9F0A;--cta:#FFFFFF;--on-cta:#000000;--thumb:#636366;--track:#1C1C1E;--shadow:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.n{font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid #0A84FF;outline-offset:2px}
+button{font:inherit;color:inherit}
+.press{transition:transform 160ms var(--ease-out)}
+.press:active{transform:scale(0.97)}
+.group{background:var(--card);border-radius:16px;overflow:hidden}
+.cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;position:relative}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.chev{flex:none;color:var(--sec);opacity:.7}
+.seg{position:relative;display:grid;background:var(--fill);border-radius:10px;padding:2px;height:36px}
+.seg-thumb{position:absolute;top:2px;bottom:2px;left:2px;border-radius:8px;background:var(--thumb);box-shadow:0 3px 8px rgba(0,0,0,0.12),0 3px 1px rgba(0,0,0,0.04);transition:transform 250ms var(--ease-io)}
+.seg button{position:relative;border:0;background:transparent;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;min-height:32px}
+.seg-wrap{padding:4px 0}
+.pill{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;border:0;background:var(--cta);color:var(--on-cta);font-size:17px;font-weight:600;text-decoration:none;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.cell:hover{background:var(--fill)}}
+@media (prefers-reduced-motion: reduce){.press,.press:active{transition:none;transform:none}.seg-thumb{transition:none}}
+.app.t-l{--bg:#FFFFFF;--card:#F4F4F6;--label:#111111;--sec:#5F5F66;--sep:rgba(17,17,17,0.10);--fill:rgba(17,17,17,0.06);--green:#3D63FF;--on-green:#FFFFFF;--green-text:#2F50E0;--warn:#A24500;--cta:#111111;--on-cta:#FFFFFF;--thumb:#FFFFFF;--band:#FFFFFF;--band-text:#111111;--band-sec:#5F5F66;--band-card:#F4F4F6;--band-acc:#2F50E0;--shadow:0 30px 45px -30px rgba(0,0,0,0.25)}
+.app.t-l .sheet{background:#FFFFFF}
+.app.t-d{--bg:#111111;--card:#1E1E21;--label:#FFFFFF;--sec:#B4B4BA;--sep:rgba(255,255,255,0.12);--fill:rgba(255,255,255,0.09);--green:#3D63FF;--on-green:#FFFFFF;--green-text:#8DA6FF;--warn:#FFB870;--cta:#3D63FF;--on-cta:#FFFFFF;--thumb:#3A3A3F;--band:#111111;--band-text:#FFFFFF;--band-sec:#B4B4BA;--band-card:#1E1E21;--band-acc:#6E8BFF;--shadow:0 30px 45px -30px rgba(0,0,0,0.25)}
+.app.t-d .sheet{background:#1E1E21}
+.seg button{color:var(--label)}
+.wordmark{font-weight:700;letter-spacing:-0.02em;line-height:1;text-decoration:none}
+
+/* 3D lift on hover: laptop only (real hover + mouse), off for reduced motion */
+@media (hover:hover) and (pointer:fine){
+ .group,.res,.card,.cap div{transition:transform 200ms var(--ease-out),box-shadow 200ms var(--ease-out);will-change:transform}
+ .group:hover,.res:hover,.card:hover,.cap div:hover{transform:perspective(900px) translateY(-4px) translateZ(14px) rotateX(1.5deg);box-shadow:0 2px 4px rgba(17,17,17,0.04),0 22px 44px -18px rgba(17,17,17,0.28)}
+ .card .group:hover,.res .group:hover{transform:none;box-shadow:none}
+}
+@media (prefers-reduced-motion: reduce){.group,.res,.card,.cap div{transition:box-shadow 200ms ease}.group:hover,.res:hover,.card:hover,.cap div:hover{transform:none}}
+
+.hdr{position:absolute;top:0;left:0;right:0;z-index:5;background:var(--bg)}
+.mtop{display:flex;align-items:center;height:52px;padding:0 20px}
+.mtabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none;border-bottom:1px solid var(--sep)}
+.mtabs::-webkit-scrollbar{display:none}
+.mtabs a{flex:none;display:flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;font-size:15px;color:var(--sec);text-decoration:none;white-space:nowrap}
+.mtabs a[aria-current="page"]{background:var(--label);color:var(--bg);font-weight:600}
+.dtop{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:1px solid var(--sep)}
+.dnav{display:flex;gap:6px;align-items:center;font-size:15px}
+.dnav a{display:flex;align-items:center;height:38px;padding:0 14px;border-radius:999px;color:var(--label);text-decoration:none;opacity:.78}
+.dnav a[aria-current="page"]{opacity:1;background:var(--card);font-weight:600}
+.page-m{position:absolute;inset:0;overflow-y:auto;padding:118px 16px 40px}
+.app.desk{width:1440px;height:900px}
+.page-d{position:absolute;inset:0;overflow-y:auto;padding:116px 0 64px}
+.wrapd{max-width:1180px;margin:0 auto;padding:0 48px}
+h1.t{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.025em;font-weight:700}
+.desk h1.t{font-size:48px;letter-spacing:-0.035em}
+.lead{margin:8px 0 0;font-size:17px;line-height:1.45;color:var(--sec)}
+.desk .lead{font-size:19px;max-width:620px}
+.fieldrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;position:relative}
+.fieldrow+.fieldrow::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.fieldrow label{flex:1;font-size:16px}
+.fieldrow .v{font-size:16px;color:var(--label);text-align:right;border:0;background:transparent;font:inherit;width:150px;font-variant-numeric:tabular-nums}
+.fieldrow .v:focus{outline:2px solid #0A84FF;outline-offset:2px;border-radius:6px}
+.hint{margin:6px 16px 0;font-size:13px;color:var(--sec);line-height:1.4}
+.res{margin-top:20px;border-radius:22px;border:1px solid var(--sep);padding:20px;background:var(--bg);box-shadow:0 30px 45px -34px rgba(0,0,0,0.22)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--card);font-size:12px;font-weight:600;color:var(--sec)}
+.big{margin:10px 0 0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em}
+.desk .big{font-size:36px}
+.facts{display:grid;grid-template-columns:1fr auto;row-gap:10px;column-gap:16px;margin:16px 0 0;font-size:15px;padding-top:14px;border-top:1px solid var(--sep)}
+.facts dt{color:var(--sec)}.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.src{margin:14px 0 0;font-size:13px;color:var(--sec);line-height:1.45}
+.src a{color:var(--green-text)}
+.bar{height:12px;border-radius:6px;background:var(--fill);overflow:hidden;display:flex}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--card);font-size:13px;font-weight:500}
+.ok{color:var(--green-text);font-weight:600}
+@media (hover:hover) and (pointer:fine){.group.flat:hover{transform:none;box-shadow:none}.srow{transition:transform 200ms var(--ease-out)}.srow:hover{transform:translateX(4px)}}
+@media (prefers-reduced-motion: reduce){.srow:hover{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}@keyframes fade{from{opacity:0}}
+.rise{animation:rise 250ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 30ms)}
+@media (prefers-reduced-motion: reduce){.rise{animation-name:fade}}
+</style>
+</helmet>
+<div class="app t-l desk">
+<div class="hdr"><div class="dtop"><a href="#" class="wordmark" aria-label="Clorne home" style="font-size:30px;color:#FF6F61">Clo<span style="letter-spacing:0.045em">r</span>ne</a><nav class="dnav" aria-label="Tools"><a href="Home-d-l-coral.dc.html">Compare</a><a href="Tab-receipt-d.dc.html">Check a receipt</a><a href="Tab-card-d.dc.html">Card or bank</a><a href="Tab-year-d.dc.html">Full year</a><a href="Tab-schools-d.dc.html">Schools</a><a href="Tab-how-d.dc.html" aria-current="page">How it works</a></nav></div></div>
+<main class="page-d"><div class="wrapd"><style>.how h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em}.how p{font-size:16px;line-height:1.55;margin:10px 0 0}.how section{padding:26px 0;border-top:1px solid var(--sep)}.how section:first-child{border-top:0}.desk .how h2{font-size:26px}.desk .how p{font-size:17px}</style><div style="display:grid;grid-template-columns:260px 1fr;gap:64px"><aside style="position:sticky;top:0;align-self:start;padding-top:8px"><div style="font-size:13px;color:var(--sec);margin-bottom:6px">On this page</div><a href="#h0" style="display:block;padding:8px 0;color:var(--sec);text-decoration:none;font-size:15px">The real rate</a><a href="#h1" style="display:block;padding:8px 0;color:var(--sec);text-decoration:none;font-size:15px">Where the prices come from</a><a href="#h2" style="display:block;padding:8px 0;color:var(--sec);text-decoration:none;font-size:15px">What we add up</a><a href="#h3" style="display:block;padding:8px 0;color:var(--sec);text-decoration:none;font-size:15px">If you study in the United States</a><a href="#h4" style="display:block;padding:8px 0;color:var(--sec);text-decoration:none;font-size:15px">Watch out for "tuition discounts"</a><a href="#h5" style="display:block;padding:8px 0;color:var(--sec);text-decoration:none;font-size:15px">Your privacy</a></aside><div style="max-width:720px"><h1 class="t">How it works</h1><p class="lead">How we work out the true cost of every route, and where each number comes from.</p><div class="how" style="margin-top:12px"><section id="h0"><h2>The real rate</h2><p>The mid-market rate is the midpoint between what banks buy and sell a currency for. It's the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same dollars would cost at that rate. Anything above it is the true cost of the transfer.</p><div class="res" style="margin-top:14px"><div style="font-size:15px;color:var(--sec)">Example: CA$10,000 from India</div><dl class="facts" style="border-top:0;padding-top:4px"><dt>You pay, fees included</dt><dd>₹6,53,158</dd><dt>At the real rate</dt><dd>₹6,45,519</dd><dt style="color:var(--label);font-weight:600">Hidden cost</dt><dd style="font-weight:600">₹7,639 = 1.18%</dd></dl><p class="src" style="margin-top:10px">Hidden markup = what you pay ÷ (amount × real rate) − 1</p></div></section><section id="h1"><h2>Where the prices come from</h2><div class="group" style="margin-top:6px"><div class="cell" style="cursor:default;align-items:flex-start"><span class="chip" style="flex:none;min-width:150px;justify-content:center">Live</span><span style="font-size:15px;line-height:1.45">A real price fetched today. From the next day it says "Price from [date]", and after 30 days we drop it.</span></div><div class="cell" style="cursor:default;align-items:flex-start"><span class="chip" style="flex:none;min-width:150px;justify-content:center">Bank's published rate</span><span style="font-size:15px;line-height:1.45">Today's real rate plus the markup in the bank's own published rate, plus its published fee. The bank can change its rate before you send.</span></div><div class="cell" style="cursor:default;align-items:flex-start"><span class="chip" style="flex:none;min-width:150px;justify-content:center">Estimate</span><span style="font-size:15px;line-height:1.45">The same, but the rate was reported by someone else, such as a comparison site.</span></div><div class="cell" style="cursor:default;align-items:flex-start"><span class="chip" style="flex:none;min-width:150px;justify-content:center">Checked by hand</span><span style="font-size:15px;line-height:1.45">Your school portal's price, looked up by us. After 35 days it's called an estimate, and after 60 days we drop it.</span></div><div class="cell" style="cursor:default;align-items:flex-start"><span class="chip" style="flex:none;min-width:150px;justify-content:center">Your quote</span><span style="font-size:15px;line-height:1.45">The price you typed in. It replaces our portal prices, so the comparison is exact.</span></div></div></section><section id="h2"><h2>What we add up</h2><p>For a bank wire to your own Canadian account: the exchange-rate markup, the bank's sending fee, a typical US$25 taken by banks in the middle, a typical CA$15 your Canadian bank charges to receive it, and taxes such as Nepal's 3% Education Service Fee. Every route gets the same taxes, including your school's portal.</p><p>The main alternative to your school's payment service is to send money to your own Canadian bank account, then pay the school as an online banking bill payment. Every Canadian school listed here accepts that.</p></section><section id="h3"><h2>If you study in the United States</h2><p>It works the same way in US dollars. The alternative is to send money to your own US bank account, then pay by eCheck/ACH. Only some US schools are confirmed to accept this, and for the others we never call that route "Cheapest". The receipt, card and full-year tools are for Canada only.</p></section><section id="h4"><h2>Watch out for "tuition discounts"</h2><div style="border-radius:16px;background:#FFF4EC;border:1px solid #F5C9A8;padding:14px 16px;font-size:15px;line-height:1.5;color:#5A2A00">If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools flag these offers as scams: the payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</div></section><section id="h5"><h2>Your privacy</h2><p>The numbers you type stay in this browser tab and disappear when you close it. We never ask for names, student IDs or bank details, and we never move money.</p></section></div></div></div><p style="margin:40px 0 0;font-size:13px;color:var(--sec)">Information only, not financial advice. © Clorne</p></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+.app{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-io:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+ --bg:#F2F2F7;--card:#FFFFFF;--label:#000000;--sec:#6C6C70;--sep:rgba(60,60,67,0.18);--fill:rgba(120,120,128,0.12);
+ --green:#00D64F;--on-green:#000000;--green-text:#007A33;--warn:#A34A00;--cta:#000000;--on-cta:#FFFFFF;--thumb:#FFFFFF;--track:#E3E3E8;
+ --shadow:0 30px 45px -30px rgba(50,50,93,0.25),0 18px 36px -18px rgba(0,0,0,0.1);
+ position:relative;width:393px;height:852px;overflow:hidden;background:var(--bg);color:var(--label);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
+ font-size:17px;line-height:1.35;-webkit-font-smoothing:antialiased}
+.app.dark{--bg:#000000;--card:#1C1C1E;--label:#FFFFFF;--sec:#AEAEB2;--sep:rgba(84,84,88,0.65);--fill:rgba(118,118,128,0.24);
+ --green-text:#30D158;--warn:#FF9F0A;--cta:#FFFFFF;--on-cta:#000000;--thumb:#636366;--track:#1C1C1E;--shadow:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.n{font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid #0A84FF;outline-offset:2px}
+button{font:inherit;color:inherit}
+.press{transition:transform 160ms var(--ease-out)}
+.press:active{transform:scale(0.97)}
+.group{background:var(--card);border-radius:16px;overflow:hidden}
+.cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;position:relative}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.chev{flex:none;color:var(--sec);opacity:.7}
+.seg{position:relative;display:grid;background:var(--fill);border-radius:10px;padding:2px;height:36px}
+.seg-thumb{position:absolute;top:2px;bottom:2px;left:2px;border-radius:8px;background:var(--thumb);box-shadow:0 3px 8px rgba(0,0,0,0.12),0 3px 1px rgba(0,0,0,0.04);transition:transform 250ms var(--ease-io)}
+.seg button{position:relative;border:0;background:transparent;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;min-height:32px}
+.seg-wrap{padding:4px 0}
+.pill{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;border:0;background:var(--cta);color:var(--on-cta);font-size:17px;font-weight:600;text-decoration:none;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.cell:hover{background:var(--fill)}}
+@media (prefers-reduced-motion: reduce){.press,.press:active{transition:none;transform:none}.seg-thumb{transition:none}}
+.app.t-l{--bg:#FFFFFF;--card:#F4F4F6;--label:#111111;--sec:#5F5F66;--sep:rgba(17,17,17,0.10);--fill:rgba(17,17,17,0.06);--green:#3D63FF;--on-green:#FFFFFF;--green-text:#2F50E0;--warn:#A24500;--cta:#111111;--on-cta:#FFFFFF;--thumb:#FFFFFF;--band:#FFFFFF;--band-text:#111111;--band-sec:#5F5F66;--band-card:#F4F4F6;--band-acc:#2F50E0;--shadow:0 30px 45px -30px rgba(0,0,0,0.25)}
+.app.t-l .sheet{background:#FFFFFF}
+.app.t-d{--bg:#111111;--card:#1E1E21;--label:#FFFFFF;--sec:#B4B4BA;--sep:rgba(255,255,255,0.12);--fill:rgba(255,255,255,0.09);--green:#3D63FF;--on-green:#FFFFFF;--green-text:#8DA6FF;--warn:#FFB870;--cta:#3D63FF;--on-cta:#FFFFFF;--thumb:#3A3A3F;--band:#111111;--band-text:#FFFFFF;--band-sec:#B4B4BA;--band-card:#1E1E21;--band-acc:#6E8BFF;--shadow:0 30px 45px -30px rgba(0,0,0,0.25)}
+.app.t-d .sheet{background:#1E1E21}
+.seg button{color:var(--label)}
+.wordmark{font-weight:700;letter-spacing:-0.02em;line-height:1;text-decoration:none}
+
+/* 3D lift on hover: laptop only (real hover + mouse), off for reduced motion */
+@media (hover:hover) and (pointer:fine){
+ .group,.res,.card,.cap div{transition:transform 200ms var(--ease-out),box-shadow 200ms var(--ease-out);will-change:transform}
+ .group:hover,.res:hover,.card:hover,.cap div:hover{transform:perspective(900px) translateY(-4px) translateZ(14px) rotateX(1.5deg);box-shadow:0 2px 4px rgba(17,17,17,0.04),0 22px 44px -18px rgba(17,17,17,0.28)}
+ .card .group:hover,.res .group:hover{transform:none;box-shadow:none}
+}
+@media (prefers-reduced-motion: reduce){.group,.res,.card,.cap div{transition:box-shadow 200ms ease}.group:hover,.res:hover,.card:hover,.cap div:hover{transform:none}}
+
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes fade{from{opacity:0}}
+.rise{animation:rise 250ms var(--ease-out) both;animation-delay:calc(var(--i) * 30ms)}
+.dot{position:absolute;top:15px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid var(--card);animation:fade 200ms var(--ease-out) both;animation-delay:calc(var(--i) * 30ms + 120ms);transition:opacity 200ms ease}
+.axis{position:absolute;left:0;right:0;top:18px;height:2px;border-radius:1px;background:var(--fill)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,0.4);opacity:0;visibility:hidden;transition:opacity 200ms ease,visibility 0s linear 400ms;z-index:5}
+.scrim.on{opacity:1;visibility:visible;transition:opacity 200ms ease}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-radius:28px 28px 0 0;padding:8px 20px 34px;transform:translateY(100%);visibility:hidden;transition:transform 400ms var(--ease-drawer),visibility 0s linear 400ms}
+.sheet.on{transform:none;visibility:visible;transition:transform 500ms var(--ease-drawer)}
+.app.dark .sheet{background:#2C2C2E}
+.iconbtn{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;cursor:pointer;border-radius:22px}
+.iconbtn span{display:grid;place-items:center;width:30px;height:30px;border-radius:15px;background:var(--fill);color:var(--sec)}
+@media (prefers-reduced-motion: reduce){
+ .rise,.dot{animation-name:fade}
+ .sheet{transform:none;opacity:0;transition:opacity 200ms ease,visibility 0s linear 200ms}
+ .sheet.on{opacity:1;transition:opacity 200ms ease}
+}
+</style>
+</helmet>
+<div class="app t-l">
+<div class="scroll" style="padding:0 16px 40px">
+<div style="display:flex;align-items:center;justify-content:space-between;height:52px;margin:0 -10px">
+<a href="Home-m-l-coral.dc.html" class="iconbtn press" aria-label="Back to search" style="color:var(--green-text)"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg></a>
+<span class="n" style="font-size:15px;font-weight:600">CA$10,000 · India → Laurier</span>
+<a href="Home-m-l-coral.dc.html" style="display:flex;align-items:center;height:44px;padding:0 10px;font-size:17px;color:var(--green-text);text-decoration:none">Edit</a>
+</div>
+<div class="rise" style="--i:0;padding-top:12px">
+<p style="margin:0;font-size:15px;color:var(--sec)">Cheapest way to pay, due Feb 15</p>
+<h1 style="margin:2px 0 0;font-size:34px;font-weight:700;letter-spacing:-0.02em;line-height:1.1">Wise</h1>
+<div class="n" style="margin-top:2px;font-size:52px;font-weight:500;letter-spacing:-0.04em;line-height:1.05">₹6,53,158</div>
+<div style="margin-top:12px;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;background:var(--green);color:var(--on-green);font-size:15px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>CA$32 less than your school's portal</div>
+<p class="n" style="margin:12px 0 0;font-size:13px;color:var(--sec)">Real rate Jan 1: 1 CAD = 64.552 INR, so CA$10,000 is ₹6,45,519.</p>
+</div>
+<div class="group rise" style="--i:1;margin-top:24px;padding:16px 16px 14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:600">Extra over the real rate</h2><span class="n" style="font-size:13px;color:var(--sec)">CA$0 to CA$320</span></div>
+<div style="position:relative;height:58px;margin:12px 4px 0" role="img" aria-label="{{stripLabel}}. Wise is CA$32 cheaper than the portal.">
+<div class="axis" style="top:23px"></div><div aria-hidden="true" style="position:absolute;left:36.9%;width:10%;top:22px;height:4px;border-radius:2px;background:var(--green)"></div>
+<div aria-hidden="true" class="n" style="position:absolute;left:41.9%;top:0;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--green-text);white-space:nowrap">CA$32</div>
+<div aria-hidden="true" class="n" style="position:absolute;right:calc(63.1% - 9px);top:40px;font-size:12px;white-space:nowrap"><b style="font-weight:600">Wise</b> <span style="color:var(--sec)">118</span></div>
+<div aria-hidden="true" class="n" style="position:absolute;left:calc(46.9% - 9px);top:40px;font-size:12px;white-space:nowrap"><b style="font-weight:600">Portal</b> <span style="color:var(--sec)">150</span></div>
+<div aria-hidden="true" class="n" style="position:absolute;right:0;top:40px;font-size:12px;color:var(--sec);white-space:nowrap">ICICI 313</div>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="5"><div class="dot" style="--i:{{d.i}};left:{{d.x}};background:{{d.c}};opacity:{{d.o}}"></div></sc-for>
+</div>
+<p style="margin:8px 0 0;font-size:13px;color:var(--sec)">Each dot is one route, in CA$ over the real rate. Left is cheaper.</p>
+</div>
+<div class="seg-wrap rise" style="--i:2;margin-top:24px">
+<div class="seg" role="radiogroup" aria-label="Show routes" style="grid-template-columns:repeat(4,1fr)">
+<div class="seg-thumb" style="width:calc(25% - 1px);transform:{{thumbX}}" aria-hidden="true"></div>
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+</div>
+</div>
+<div class="group rise" style="--i:3;margin-top:12px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<button type="button" class="cell press" aria-haspopup="dialog" onClick="{{r.openIt}}" style="min-height:68px">
+<span aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:50%;background:{{r.c}};opacity:{{r.o}}"></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:17px;font-weight:500">{{r.name}}</span><span style="display:block;font-size:13px;color:{{r.subColor}};margin-top:1px">{{r.sub}}</span></span>
+<span class="n" style="flex:none;text-align:right"><span style="display:block;font-size:17px;font-weight:600">+CA${{r.extra}}</span><span style="display:block;font-size:13px;color:var(--sec)">{{r.total}}</span></span>
+<svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg>
+</button>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:16px;font-size:15px;color:var(--sec)">No routes of this kind from India yet.</p></sc-if>
+</div>
+<h2 class="rise" style="--i:4;margin:28px 4px 0;font-size:13px;font-weight:400;color:var(--sec)">Fee not published, so not ranked yet</h2>
+<div class="group rise n" style="--i:4;margin-top:6px">
+<div class="cell" style="cursor:default"><span style="flex:1">BookMyForex</span><span style="color:var(--sec)">+CA$161 + its fee</span></div>
+<div class="cell" style="cursor:default"><span style="flex:1">Bank of Baroda</span><span style="color:var(--sec)">+CA$175 + its fee</span></div>
+</div>
+<p class="rise" style="--i:5;margin:20px 4px 0;font-size:13px;color:var(--sec)">Information only, not financial advice. Prices change: check with the provider before you send.</p>
+</div>
+<div class="scrim {{sheetOn}}" onClick="{{close}}" aria-hidden="true"></div>
+<div class="sheet {{sheetOn}}" role="dialog" aria-modal="true" aria-label="{{s.name}} cost breakdown" aria-hidden="{{sheetHidden}}">
+<div aria-hidden="true" style="width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 6px"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-right:-12px">
+<div><div style="font-size:22px;font-weight:700">{{s.name}}</div><div style="font-size:13px;color:{{s.subColor}}">{{s.sub}}</div></div>
+<button type="button" class="iconbtn press" aria-label="Close" onClick="{{close}}"><span><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg></span></button>
+</div>
+<div class="n" style="margin-top:16px;font-size:40px;font-weight:500;letter-spacing:-0.03em">{{s.total}}</div>
+<div style="font-size:15px;color:var(--sec)">you pay in total, CA${{s.extra}} over the real rate</div>
+<div class="n" style="margin-top:16px;display:grid;grid-template-columns:1fr auto;row-gap:10px;font-size:15px;padding-top:14px;border-top:1px solid var(--sep)">
+<sc-for list="{{s.lines}}" as="l" hint-placeholder-count="3"><span style="color:var(--sec)">{{l.a}}</span><span>{{l.b}}</span></sc-for>
+<span style="font-weight:600;padding-top:10px;border-top:1px solid var(--sep)">Total</span><span style="font-weight:600;padding-top:10px;border-top:1px solid var(--sep)">{{s.total}}</span>
+</div>
+<sc-for list="{{s.notes}}" as="t" hint-placeholder-count="2"><p style="margin:12px 0 0;font-size:13px;line-height:1.45;color:{{t.c}}">{{t.text}}</p></sc-for>
+<button type="button" class="pill press" style="width:100%;margin-top:20px" onClick="{{close}}">Done</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const filter = st.filter || 'all';
+    const open = st.open === undefined ? null : st.open;
+    const last = st.last || open || 'wise';
+    const all = [{"id": "wise", "kind": "app", "name": "Wise", "sub": "App · live price · by Jan 7", "extra": 118, "total": "₹6,53,158", "lines": [["CA$10,000 at the real rate", "₹6,45,519"], ["Exchange-rate markup", "₹0"], ["Wise's fee", "₹7,638"]], "notes": [["India may collect 2% tax upfront (TCS) above ₹10 lakh a year. Claimable later, not in the total.", "sec"], ["Wise quote, fetched Jan 1, 2027. Arrives in 2 to 4 business days.", "sec"]]}, {"id": "pmt", "kind": "school", "name": "PayMyTuition", "sub": "Your school's portal · checked Dec 31", "extra": 150, "total": "₹6,55,212", "lines": [["CA$10,000 at the real rate", "₹6,45,519"], ["Markup and fees", "₹9,693"]], "notes": [["This is the bank transfer option. Paying by card here costs CA$305 more.", "warn"], ["GST and TCS may be added by your bank. Not in the total.", "sec"]]}, {"id": "sbi", "kind": "bank", "name": "State Bank of India", "sub": "Bank · published rate", "extra": 220, "total": "₹6,59,695", "lines": [["CA$10,000 at the real rate", "₹6,45,519"], ["Markup, fee and wire charges", "₹14,176"]], "notes": [["From SBI's published rates, checked Dec 31, 2026. Includes typical charges from banks in the middle.", "sec"]]}, {"id": "indusind", "kind": "bank", "name": "IndusInd Bank", "sub": "Bank · published rate", "extra": 295, "total": "₹6,64,552", "lines": [["CA$10,000 at the real rate", "₹6,45,519"], ["Markup, fee and wire charges", "₹19,033"]], "notes": []}, {"id": "icici", "kind": "bank", "name": "ICICI Bank", "sub": "Bank · published rate", "extra": 313, "total": "₹6,65,720", "lines": [["CA$10,000 at the real rate", "₹6,45,519"], ["Markup, fee and wire charges", "₹20,201"]], "notes": []}];
+    const MAX = 320;
+    const col = (r) => r.id === 'wise' ? 'var(--green)' : r.kind === 'school' ? 'var(--label)' : 'var(--sec)';
+    const op = (r) => (r.id === 'wise' || r.kind === 'school') ? 1 : 0.5;
+    const match = (r) => filter === 'all' || r.kind === filter;
+    const shown = all.filter(match);
+    const dots = all.map((r, i) => ({ i, x: (r.extra / MAX * 100).toFixed(1) + '%', c: col(r), o: match(r) ? op(r) : 0.12 }));
+    const rows = shown.map((r) => ({ ...r, c: col(r), o: op(r), subColor: r.id === 'wise' ? 'var(--green-text)' : 'var(--sec)',
+      openIt: () => this.setState({ open: r.id, last: r.id }) }));
+    const sr = all.find((r) => r.id === last);
+    const s = { ...sr, subColor: sr.id === 'wise' ? 'var(--green-text)' : 'var(--sec)', lines: sr.lines.map(([a, b]) => ({ a, b })),
+      notes: sr.notes.map(([text, k]) => ({ text, c: k === 'warn' ? 'var(--warn)' : 'var(--sec)' })) };
+    const defs = [['all', 'All'], ['school', 'Portal'], ['app', 'Apps'], ['bank', 'Banks']];
+    const idx = defs.findIndex(([id]) => id === filter);
+    const filters = defs.map(([id, label]) => ({ label, on: filter === id ? 'true' : 'false', pick: () => this.setState({ filter: id }) }));
+    return { dots, rows, filters, empty: rows.length === 0, thumbX: 'translateX(' + (idx * 100) + '%)',
+      stripLabel: all.map((r) => r.name + ' CA$' + r.extra).join(', '),
+      s, sheetOn: open ? 'on' : '', sheetHidden: open ? 'false' : 'true', close: () => this.setState({ open: null, last }) };
+  }
+}
+</script>
+</body>
+</html>

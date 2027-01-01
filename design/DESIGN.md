@@ -1,0 +1,115 @@
+# Clorne design spec
+
+The site is being renamed from "Student Transfer Cost Checker" to **Clorne** (future domain clorne.com). This file describes the new look. It changes **only** the look: every number, rule, label, warning, test and data file keeps working exactly as today.
+
+Reference pictures are in `design/reference/` (01 to 09). The `*.dc.html` files there are the design mock-ups: read them for exact markup and CSS, but they use a template format (`{{...}}`, `<sc-for>`), so don't copy them as pages. School logos were removed after screenshots 08 and 09 were taken: ignore the icons in those two, and follow 05 and 06.
+
+## 1. Brand
+
+- Name: **Clorne**. Wordmark only, no symbol: the word "Clorne" in the system font, weight 700, letter-spacing -0.02em, with extra space after the "r" so "rn" never reads as "m": `Clo<span style="letter-spacing:0.045em">r</span>ne`.
+- Wordmark colour: coral `#FF6F61`. Used **only** for the wordmark and the favicon. Never for buttons, links or numbers.
+- Favicon / app icon: white bold "C" on a coral rounded square.
+- Light mode only. No dark mode.
+
+## 2. Colours
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#FFFFFF` | Page |
+| `--card` | `#F4F4F6` | Grouped lists, inputs, chips, filled panels |
+| `--label` | `#111111` | Text, primary buttons |
+| `--sec` | `#5F5F66` | Secondary text (6.3:1 on white) |
+| `--sep` | `rgba(17,17,17,0.10)` | Hairlines |
+| `--fill` | `rgba(17,17,17,0.06)` | Segmented-control track, hover |
+| `--accent` | `#3D63FF` | Electric blue: the saving pill, the cheapest dot, selected states. Text on it is white (4.7:1) |
+| `--accent-text` | `#2F50E0` | Blue used as text (links, "CA$32" labels, the headline's second line) |
+| `--warn` | `#A24500` | Warning text (e.g. "Paying by card costs CA$305 more") |
+| `--coral` | `#FF6F61` | Wordmark only |
+
+Rule: blue is the only interface accent. It marks the saving and the cheapest route. Everything else is black, greys and white.
+
+## 3. Type
+
+- Font stack: `-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif`. **No web fonts** (no Google Fonts): the site promises no third-party requests.
+- iPhone sizes follow Apple's text styles: large title 32-34px bold, title 28, headline 17 semibold, body 17, subheadline 15, footnote 13. Laptop page titles 48px bold, headline of the home page 60px.
+- Big money numbers: weight 500, letter-spacing -0.04em, `font-variant-numeric: tabular-nums`. iPhone 52px, laptop 64px.
+- Letter-spacing on large headings: -0.02em to -0.04em.
+
+## 4. Layout
+
+- **iPhone (up to 767px wide):** one column, 16px side padding. Header = wordmark row (52px) + a row of tab pills that scrolls sideways. Bottom sheets for details.
+- **Laptop (768px and up):** top bar 68px (wordmark left, 6 tabs right as pills), content max-width about 1180px, two columns where there is a form and a result (form 440px left, result right). Side panel (440px, slides in from the right) for details instead of a bottom sheet.
+- Must work from 375px to 1440px with no sideways scrolling of the page.
+- Touch targets at least 44x44px.
+
+## 5. Components
+
+- **Tabs (6, same on every page):** Compare · Check a receipt · Card or bank · Full year · Schools · How it works. Current tab: black pill with white text on iPhone; `--card` pill with semibold text on laptop. Keep the existing hash routes (`#receipt`, `#methods`, `#year`, `#schools`, `#about`) and school links (`#laurier`, `#ottawa`, ...).
+- **Grouped list:** `--card` background, 16px radius, rows at least 52px, hairline between rows inset 16px from the left, right-aligned value in `--sec`, chevron for rows that open a picker. Used for the search form fields and for lists of routes.
+- **Segmented control:** track `--fill`, 10px radius, 2px padding; selected segment white with a soft shadow; the white "thumb" slides between segments (250ms, `cubic-bezier(0.77,0,0.175,1)`). Used for Canada / United States and for the route filter All / Portal / Apps / Banks.
+- **Primary button:** black pill, 52px tall, white 17px semibold text, full width on iPhone ("Compare every route →", "Check my receipt").
+- **Saving pill:** blue `--accent` pill, white text, check icon: "CA$32 less than your school's portal". Only shown when the existing rules allow a saving (never for unconfirmed routes; "about" wording for estimates).
+- **Result card:** white, 1px `--sep` border, 22px radius, soft shadow; small grey "tag" at the top when it is an example.
+- **Amount input:** huge (64px) number with the currency code in grey before it, centred on iPhone, left-aligned in the laptop form card.
+
+## 6. Screens
+
+### Compare (home) — reference 01 and 02
+- Headline: "Pay tuition from anywhere." then, in `--accent-text` on a new line, "Skip the hidden markup." Sub line: "Your school's payment portal next to every bank and app, with the exchange-rate markup counted."
+- **Globe** (see section 8) under the headline on iPhone, sticky on the right on laptop. On iPhone, three short cards scroll over it ("Students pay Canadian tuition from all over the world." / "Every route hides an exchange-rate markup." / "We price them all, side by side.") and then the search form slides up over the globe. On laptop the search form is visible at the top of the left column; the three facts follow below it while the globe stays in view on the right.
+- Search form: Studying in (segmented Canada / United States), "The school needs" amount, grouped list rows Paying from / School / Due, a separate row "Add your portal's quote · Optional", then the black button. Below: three trust rows with icons (dates and sources; no sign-up, never asks for names, student IDs or bank details; free and independent, never moves money), then "Information only, not financial advice."
+- The country picker starts empty ("Choose country"), not on India.
+
+### Results — reference 01 (iPhone) and 02 (laptop)
+- Summary: "Cheapest way to pay, due [date]" (grey), cheapest route name (bold), its total in home currency (big number), the saving pill, and one grey line with the real rate and the amount at the real rate.
+- **Dot strip** ("Extra over the real rate"): one horizontal line from CA$0 to a rounded maximum; one dot per route that has a complete price, positioned by its extra cost over the real rate. Cheapest dot blue, the school's cheapest portal dot black, others grey at 50%. A short blue bar between the cheapest and the portal dot, labelled with the difference ("CA$32") above it, and "Wise 118" / "Portal 150" labels below. Routes without a complete price are not on the strip. It is a real chart: give it an `aria-label` listing every route and amount.
+- Filter: segmented All / Portal / Apps / Banks (replaces the current "All methods" select; same filtering).
+- Route list: grouped list, one row per route: coloured dot, name, one grey line (kind · price label · delivery), "+CA$X" extra on the right with the home-currency total under it, chevron. Keep the three existing groups in order: complete prices, "Prices before their own fee", "No price yet".
+- Tapping a row opens the details: **bottom sheet on iPhone** (28px top radius, grab handle, close button, "Done" button) and **side panel on laptop**. It holds everything the current route card shows: total, breakdown (real value + markup + fees + taxes = total), delivery time, every warning, tax lines ("May be added"), TCS, price label with date and source, "How this route works". Nothing from today's cards may be dropped. Esc and clicking outside close it; focus goes into it when it opens and back to the row when it closes.
+
+### Check a receipt — reference 03
+Title "Already paid? Check your receipt." Form as a grouped list (Paid from, Paid through, Total you paid fees included, Amount that arrived, Date you paid, Time optional), black "Check my receipt" button. Result card: big sentence "You paid **CA$271** more than the real rate." (amount in blue), percentage line, a two-part bar (real value black / markup blue), facts list, a grey box pointing to today's cheapest route, and the mid-market rate source line. Laptop: form left, result right.
+
+### Card or bank — reference 03 and 04
+Title "Bank transfer or credit card?" Fields: school, amount, foreign-transaction fee (optional). Result: "A credit card adds **CA$600** to a CA$10,000 payment.", two bars (credit card vs bill payment from a Canadian bank "No card fee"), facts, school rule + source link. Cases where the school doesn't take cards or the fee is unknown keep today's wording.
+
+### Full year — reference 04 and 08
+Title "Your full-year money map". Fields as today. Result: "The exchange markup takes about **CA$X** of your year.", "With the best alternative it's CA$Y. You keep CA$Z.", a stacked bar by line (tuition black, GIC grey-blue, monthly money blue), facts list.
+
+### Schools — reference 05 and 06
+Title "Payment rules by school". Segmented Canada · 22 / United States · 48, a labelled search box, then the list. iPhone: grouped list rows with name, portal chips, one grey line "Bank bill payment accepted · Card: [rule]". Laptop: a table (School + province, Official portals as chips, Bank bill payment, Credit card, Direct wire, chevron). US rows show eCheck/ACH status instead of bill payment. **No school logos or badges.**
+
+### How it works — reference 07 and 09
+Same text as today's "How this works", split into sections with 22px headings: The real rate (with a worked example box and the formula), Where the prices come from (label chip + explanation rows), What we add up, If you study in the United States, Watch out for "tuition discounts" (a soft orange warning box), Your privacy. Laptop adds a sticky "On this page" list on the left.
+
+## 7. Motion
+
+| What | Animation |
+|---|---|
+| Buttons and rows when pressed | `transform: scale(0.97)`, 160ms, `cubic-bezier(0.23,1,0.32,1)` |
+| Cards on laptop hover | `perspective(900px) translateY(-4px) translateZ(14px) rotateX(1.5deg)` + deeper shadow, 200ms ease-out. Only with `@media (hover:hover) and (pointer:fine)`. Long lists (the schools table) stay flat; their rows nudge 4px right instead |
+| Results appearing | rise 8px + fade, 250ms, 30ms apart per block |
+| Segmented control thumb | slide, 250ms, `cubic-bezier(0.77,0,0.175,1)` |
+| iPhone bottom sheet | `translateY(100%)` to 0, 500ms in / 400ms out, `cubic-bezier(0.32,0.72,0,1)` |
+| Laptop side panel | `translateX(100%)` to 0, 400ms in / 300ms out, same curve |
+| Globe | scroll-driven, see below |
+
+- Never animate prices or counts (no counting up). Data people read stays still.
+- `prefers-reduced-motion: reduce`: no movement anywhere; sheets and panels fade instead, cards only change shadow, the globe jumps straight to where the scroll is.
+- Animate only `transform` and `opacity` (the hover shadow is the one exception). Never `transition: all`.
+
+## 8. The globe
+
+`globe.js` (repo root) and `data/land-dots.json` are ready to use. Plain canvas 2D, no WebGL, no library, about 37KB of dot data.
+
+```js
+import { mountGlobe, ORIGIN_POINTS, DESTINATIONS } from './globe.js';
+const origins = listedCountries.map((c) => ORIGIN_POINTS[c.code]).filter(Boolean); // the countries the page lists today
+mountGlobe({ canvas, track, origins, dest: DESTINATIONS.CAD });
+```
+
+- `track` is the element whose scrolling drives the animation (iPhone: the hero + the three cards; laptop: the left column). As the person scrolls through it the globe turns from Asia to the Atlantic and an arc draws from every listed country to Toronto, with a counter "N of 22 countries".
+- Use the countries from `listedCorridors()` so the globe always matches the country list. For "Studying in the United States", use `DESTINATIONS.USD` and the US country list.
+- Load it after the page has loaded (dynamic `import()`), so it never slows down the first paint. The canvas needs a fixed height (iPhone about 470px, laptop about 760px) so nothing jumps when it appears.
+- Hide it from screen readers' reading order except for one `aria-label` on the canvas.
+- Land outlines come from Natural Earth via the `world-atlas` package (public domain).
