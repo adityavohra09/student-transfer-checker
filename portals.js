@@ -51,7 +51,8 @@ export function optionLines(options, cad, dest = 'CAD') {
     const extraCad = cad * (option.markup - best.markup);
     let extra = extraCad < 1 ? 'Same price' : `${money(Math.round(extraCad), dest)} more than ${bestName}`;
     if (option === best) extra = 'Cheapest';
-    if (option.currency !== best.currency) extra = `Charged in ${option.currency}. Your bank's cost of buying ${option.currency} comes on top`;
+    // Only a price in the home currency can be the cheapest: buying another currency costs extra.
+    if (option.currency !== best.currency || (option === best && option.currency !== option.country)) extra = `Charged in ${option.currency}. Your bank's cost of buying ${option.currency} comes on top`;
     return { name: optionName(option), extra, checked: option.date === best.date ? null : option.date };
   });
 }

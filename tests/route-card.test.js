@@ -4,7 +4,7 @@ import { findRoutes } from '../routes.js';
 import { routeCard } from '../ui/route-card.js';
 
 const today = '2026-12-31';
-const option = (name, category, markup, changes = {}) => ({ option: name, category, markup, currency: 'INR', date: today, ...changes });
+const option = (name, category, markup, changes = {}) => ({ option: name, category, markup, country: 'INR', currency: 'INR', date: today, ...changes });
 const text = (lines) => lines.map((l) => [l.name, l.extra]);
 
 test('options show what they cost on top of the cheapest', () => {
@@ -38,6 +38,10 @@ const search = {
 const cards = (changes) => findRoutes({ ...search, school: { id: 'laurier', name: 'Laurier', officialChannels: ['PayMyTuition'], acceptsCanadianBillPayment: true }, ...changes });
 const has = (html, part) => equal([part, html.includes(part)], [part, true]);
 
+test('nothing is called cheapest when every option is charged in a foreign currency', () => {
+  const list = [option('Bank transfer (USD)', 'bank_transfer', 0.003, { currency: 'USD' }), option('Visa (USD)', 'card', 0.0275, { currency: 'USD' })];
+  equal(optionLines(list, 10000, 'USD').map((line) => line.extra), ["Charged in USD. Your bank's cost of buying USD comes on top", 'US$245 more than bank transfer']);
+});
 test('the school card leads with the cheapest option and lists the rest', () => {
   const html = routeCard(cards().find((r) => r.kind === 'school'), 'INR');
   has(html, 'INR 659,750');

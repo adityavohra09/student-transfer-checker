@@ -79,7 +79,7 @@ Price = CAD amount x today's mid-market rate x (1 + markup).
 
 - The card leads with the portal's cheapest option and lists the others with their extra cost.
 - "Not offered" in the sheet hides that portal for that country.
-- A price charged in another currency (some Ghana and Ukraine options are in USD or EUR) can't be "Cheapest" and has no savings, because buying that currency costs extra.
+- A price charged in another currency (some Ghana and Ukraine options are in USD or EUR) can't be "Cheapest" (not even in the card's own list of ways to pay) and has no savings, because buying that currency costs extra.
 - Savings against an estimate say "about".
 - **UBC uses TransferMate, which I don't check.** Its card says so and asks for a quote. Keep UBC in every list.
 - The quote box is always optional.

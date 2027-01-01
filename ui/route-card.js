@@ -143,7 +143,7 @@ export function routeCard(route, currency) {
     </div>
     ${known ? `<div class="card-price">
       <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : `You pay, before ${route.chargedIn ? 'the cost of buying ' + route.chargedIn : 'its own fee'}`}</span> ${home(route.total, currency)}</p>
-      ${route.options ? `<p class="hint">With its cheapest option: ${escapeHtml(optionName(route.options[0]))}</p>` : ''}
+      ${route.options ? `<p class="hint">${route.chargedIn ? 'Paying by' : 'With its cheapest option'}: ${escapeHtml(optionName(route.options[0]))}</p>` : ''}
       ${saving(route)}
     </div>
     ${route.why ? `<p class="why"><strong>${route.why.startsWith('Same') ? 'Tied:' : "Why it's cheaper:"}</strong> ${escapeHtml(route.why)}</p>` : ''}

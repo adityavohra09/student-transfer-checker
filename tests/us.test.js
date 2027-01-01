@@ -67,6 +67,11 @@ test('US PayMyTuition prices come from West Chester and are an estimate at Colum
   near(at('westchester').total, 10000 * 93 * 1.0185, 1e-6);
   has(routeCard(at('columbia'), 'INR'), 'Estimate: PayMyTuition price checked at West Chester on Dec 31, 2026.');
 });
+test('a card charged only in US dollars never says cheapest', () => {
+  const card = search('westchester', { portals: PAYMYTUITION.USD, corridor: 'GHS', rates: { ...data.rates, days: { [today]: { source: 'x', GHS: 11.8, USD: 1 } } } }).find((r) => r.name === 'PayMyTuition');
+  equal(card.chargedIn, 'USD');
+  equal(/cheapest/i.test(plain(routeCard(card, 'GHS'))), false);
+});
 test('only banks with a US dollar rate are priced, with US wire costs', () => {
   const list = search('harvard').filter((r) => r.kind === 'own-account');
   equal(list.map((r) => r.name), ['Wise', 'Both bank']);
