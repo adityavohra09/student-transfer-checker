@@ -24,6 +24,7 @@ COUNTRIES = {
     "India": "INR", "China": "CNY", "Nigeria": "NGN", "Pakistan": "PKR", "United Arab Emirates": "AED",
     "Kenya": "KES", "Vietnam": "VND", "Viet Nam": "VND", "Philippines": "PHP", "Nepal": "NPR", "Bangladesh": "BDT",
     "United States": "USD", "France": "EUR", "Ghana": "GHS", "Korea, Rep.": "KRW", "South Korea": "KRW", "Hong Kong SAR, China": "HKD",
+    "Brazil": "BRL", "Mexico": "MXN", "Colombia": "COP", "Morocco": "MAD", "Algeria": "DZD", "Ukraine": "UAH", "Cameroon": "XAF",
 }
 
 

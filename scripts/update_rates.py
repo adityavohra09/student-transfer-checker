@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-CURRENCIES = ["INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT", "USD", "EUR", "HKD", "KRW", "GHS"]
+CURRENCIES = ["INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT", "USD", "EUR", "HKD", "KRW", "GHS", "BRL", "MXN", "COP", "MAD", "DZD", "UAH", "XAF"]
 RATES_FILE = Path(__file__).parent.parent / "data" / "rates.json"
 KEEP_DAYS = 800
 PRIMARY_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{day}/v1/currencies/cad.json"

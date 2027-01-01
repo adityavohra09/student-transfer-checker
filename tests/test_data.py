@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).parent.parent / "data"
-CURRENCIES = {"INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT", "USD", "EUR", "HKD", "KRW", "GHS"}
+CURRENCIES = {"INR", "CNY", "NGN", "PKR", "AED", "KES", "VND", "PHP", "NPR", "BDT", "USD", "EUR", "HKD", "KRW", "GHS", "BRL", "MXN", "COP", "MAD", "DZD", "UAH", "XAF"}
 
 
 def load(name):
@@ -56,6 +56,21 @@ class Data(unittest.TestCase):
         corridors = (DATA.parent / "corridors.js").read_text()
         for code in {currency for currency, _ in names if len([n for n in names if n[0] == currency]) >= 2}:
             self.assertIn(f"code: '{code}'", corridors)
+
+    def test_portal_prices_are_complete(self):
+        data = load("portal-quotes.json")
+        schools = {s["id"]: s["officialChannels"] for s in load("schools.json")["schools"]}
+        self.assertTrue(data["quotes"])
+        keys = [(q["school"], q["portal"], q["country"], q["option"]) for q in data["quotes"]]
+        self.assertEqual(len(keys), len(set(keys)))
+        for quote in data["quotes"]:
+            with self.subTest(quote):
+                date.fromisoformat(quote["date"])
+                self.assertIn(quote["portal"], schools[quote["school"]])
+                self.assertIn(quote["country"], CURRENCIES)
+                self.assertIn(quote["category"], {"online_banking", "bank_transfer", "card", "in_person", "other"})
+                self.assertAlmostEqual(quote["markup"], quote["total"] / (quote["cad"] * quote["mid"]) - 1, places=5)
+                self.assertGreaterEqual(quote["markup"], 0)
 
     def test_daily_quotes_are_complete(self):
         quotes = load("live-quotes.json")["quotes"]

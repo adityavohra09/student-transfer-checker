@@ -1,10 +1,11 @@
-"""Prints a checklist of every price that is more than 30 days old. Prints nothing if all are fresh."""
+"""Prints a checklist of every price to check by hand: old ones and suspicious ones. Prints nothing if all are fine."""
 import json
 from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).parent.parent / "data"
 MAX_AGE = 30
+HIGH_MARKUP = 0.2
 
 
 def age(day, today):
@@ -37,12 +38,25 @@ def old_numbers(providers, live, today):
     return lines
 
 
+def high_markups(portals):
+    """Portal prices so far above mid-market that a typing mistake is possible."""
+    return [
+        f"- [ ] **{q['country']} · {q['portal']}** at {q['school']}: {q['option']} is {q['markup']:.2%} above mid-market, checked {q['date']}"
+        for q in portals["quotes"] if q["markup"] > HIGH_MARKUP
+    ]
+
+
+def main():
+    providers, live, portals = (json.loads((DATA / name).read_text()) for name in ("providers.json", "live-quotes.json", "portal-quotes.json"))
+    today = str(date.today())
+    sections = [
+        ("Prices more than 30 days old. Check each source, then update `data/providers.json`.", old_numbers(providers, live["quotes"], today)),
+        ("Portal prices above 20%. Check them for typing mistakes in the Google Sheet.", high_markups(portals)),
+    ]
+    text = "\n\n".join(f"{title}\n\n" + "\n".join(lines) for title, lines in sections if lines)
+    if text:
+        print(text)
+
+
 if __name__ == "__main__":
-    lines = old_numbers(
-        json.loads((DATA / "providers.json").read_text()),
-        json.loads((DATA / "live-quotes.json").read_text())["quotes"],
-        str(date.today()),
-    )
-    if lines:
-        print("These prices are more than 30 days old. Check each source, then update `data/providers.json`.\n")
-        print("\n".join(lines))
+    main()

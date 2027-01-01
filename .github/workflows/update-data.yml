@@ -23,6 +23,12 @@ jobs:
         name: Mid-market rates
         continue-on-error: true
         run: python3 scripts/update_rates.py
+      - id: portals
+        name: School portal prices from our Google Sheet
+        continue-on-error: true
+        env:
+          PORTAL_QUOTES_CSV_URL: ${{ vars.PORTAL_QUOTES_CSV_URL }}
+        run: python3 scripts/update_portal_quotes.py
       - id: quotes
         name: Wise prices (and other providers, if WISE_API_TOKEN is set)
         continue-on-error: true
