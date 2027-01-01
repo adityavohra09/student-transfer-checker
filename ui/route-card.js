@@ -4,13 +4,13 @@ import { optionLines, optionName } from '../portals.js';
 import { day, home, money, percent, rate } from '../format.js';
 
 const METHODS = { school: "Your school's portal", app: 'Transfer app', bank: 'Bank', exchange: 'Exchange house or forex service' };
-const STATUS = {
+export const STATUS = {
   risky: 'May arrive after your due date',
   late: 'Arrives after your due date',
   unknown: "Ask how long it takes, so you don't miss your due date",
 };
 
-function priceTag({ priceType, checked, method }) {
+export function priceTag({ priceType, checked, method }) {
   if (priceType === 'unknown') return ['Price unknown', 'warn'];
   if (priceType === 'live') return ['Live', 'live'];
   if (priceType === 'daily') return [`Price from ${day(checked)}`, 'plain'];
@@ -25,7 +25,9 @@ function priceTag({ priceType, checked, method }) {
   }[priceType];
 }
 
-const slug = (key) => key.replace(/\W+/g, '-');
+export const slug = (key) => key.replace(/\W+/g, '-');
+
+export const kindOf = (route) => `${route.direct ? "Your school's official way to pay" : METHODS[route.method]}${route.kind === 'wire' ? ', direct to the school' : ''}`;
 
 function tag([text, style]) {
   return `<span class="tag ${style}">${escapeHtml(text)}</span>`;
@@ -146,7 +148,7 @@ export function routeCard(route, currency) {
 
   return `<article class="card ${route.kind === 'school' ? 'own' : ''} ${route.badges.includes('Cheapest') ? 'cheapest' : ''}" aria-labelledby="${id}">
     <div class="card-head">
-      <p class="method">${route.direct ? "Your school's official way to pay" : METHODS[route.method]}${route.kind === 'wire' ? ', direct to the school' : ''}</p>
+      <p class="method">${kindOf(route)}</p>
       <h3 id="${id}">${escapeHtml(route.name)}</h3>
       <p class="tags">${[...good, priceTag(route)].map(tag).join('')}</p>
     </div>

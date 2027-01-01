@@ -1,45 +1,61 @@
-// The results: a headline, the sort and filter bar, and one card per route.
+// The results: the cheapest route, the dot strip, and one row per route. A row opens the full details.
 import { byId, escapeHtml, link } from '../html.js';
-import { day, money } from '../format.js';
+import { day, home, money, rate } from '../format.js';
 import { todayIso } from '../dates.js';
 import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
 import { forDestination } from '../destinations.js';
-import { filterRoutes, groupRoutes, headline, onlyPortals, sortRoutes } from '../routes.js';
+import { filterRoutes, groupRoutes, onlyPortals, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
-import { state, onChange } from '../state.js';
-import { routeCard } from './route-card.js';
+import { state, setState, onChange } from '../state.js';
+import { dotStrip } from '../strip.js';
+import { summary } from '../summary.js';
+import { closeDetails, openDetails, setupDetails } from './details.js';
+import { slug } from './route-card.js';
+import { routeRow } from './route-row.js';
 import { schoolCard } from './school-card.js';
 
 // views: the data for each destination, as { CAD, USD }.
 export function setupResults({ lastChecked }, views) {
   const bar = byId('result-bar');
-  const showCards = () => {
+  setupDetails();
+  const showList = () => {
     const chosen = filterRoutes(state.routes, { method: bar.elements.method.value, inTime: bar.elements.inTime.checked });
+    const strip = dotStrip(state.routes);
+    const role = (route) => strip?.dots.find((dot) => dot.key === route.key)?.role;
     byId('result-count').textContent = `${chosen.length} of ${state.routes.length} ${state.routes.length === 1 ? 'option' : 'options'}`;
     byId('cards').innerHTML = chosen.length
-      ? groupRoutes(sortRoutes(chosen, bar.elements.sort.value)).map(({ heading, routes }) => (heading ? `<li class="group"><h3>${heading}</h3></li>` : '')
-        + routes.map((route) => `<li>${routeCard(route, state.corridor)}</li>`).join('')).join('')
-      : '<li class="empty">No option matches these filters. Clear a filter to see more.</li>';
+      ? groupRoutes(sortRoutes(chosen, bar.elements.sort.value)).map(({ heading, routes }) => (heading ? `<h4 class="list-heading">${heading}</h4>` : '')
+        + `<ul class="group route-list">${routes.map((route) => `<li class="row-item">${routeRow(route, state.corridor, role(route))}</li>`).join('')}</ul>`).join('')
+      : '<p class="empty">No option matches these filters. Clear a filter to see more.</p>';
+    byId('strip').querySelectorAll('.dot').forEach((dot) => dot.classList.toggle('off', !chosen.some((route) => route.key === dot.dataset.key)));
   };
+  const open = (key, row) => openDetails(state.routes.find((route) => route.key === key), state.corridor, row);
   byId('cards').addEventListener('click', (event) => {
+    const row = event.target.closest('[data-key]');
+    if (row) open(row.dataset.key, row);
+  });
+  // Links inside the details: to the note about an estimate, which is in the portal's own details, and to the quote box.
+  byId('details-body').addEventListener('click', (event) => {
     const note = event.target.closest('[data-note]');
     if (!note && !event.target.closest('[data-ask]')) return;
     event.preventDefault(); // the address bar is used for school links
     if (note) {
-      if (!byId(note.dataset.note)) { // a filter is hiding the school's card
-        bar.reset();
-        showCards();
-      }
+      const portal = state.routes.find((route) => `note-${slug(route.key)}` === note.dataset.note);
+      if (!portal) return;
+      open(portal.key, byId('cards').querySelector(`[data-key="${CSS.escape(portal.key)}"]`));
       const target = byId(note.dataset.note);
-      target?.scrollIntoView({ block: 'center' });
-      target?.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'center' });
+      target.focus({ preventScroll: true });
       return;
     }
-    const { quoteType, total, rate } = byId('search-form').elements;
-    (quoteType.value === 'rate' ? rate : total).focus();
+    closeDetails(false);
+    setState({ step: 'form' });
+    byId('quote-row').open = true;
+    const { quoteType, total, rate: rateField } = byId('search-form').elements;
+    (quoteType.value === 'rate' ? rateField : total).focus();
   });
-  bar.addEventListener('change', showCards);
+  bar.addEventListener('change', showList);
   bar.addEventListener('submit', (event) => event.preventDefault());
 
   const show = () => {
@@ -47,15 +63,17 @@ export function setupResults({ lastChecked }, views) {
     const school = findSchool(data.schools, state.schoolId);
     byId('school-info').hidden = !school;
     if (school) byId('school-info').innerHTML = schoolCard(school, lastChecked);
-    byId('results').hidden = !state.routes;
+    const onResults = Boolean(state.routes) && state.step === 'results';
+    byId('results').hidden = !onResults;
+    byId('home').hidden = onResults;
     if (!state.routes) return;
 
     // Before the early return below, so the last country's notes never stay on screen.
     showOnlyPortals(data);
     showCountryNote();
     showGaps(data.allProviders);
-    bar.hidden = !state.routes.length;
-    byId('cards').hidden = !state.routes.length;
+    for (const id of ['result-bar', 'cards', 'columns', 'answer', 'strip', 'kicker']) byId(id).hidden = !state.routes.length;
+    byId('results-title').classList.toggle('sentence', !state.routes.length);
     if (!state.routes.length) {
       const { country } = findCorridor(state.corridor);
       const hasRate = rateOn(data.rates, state.corridor, todayIso());
@@ -67,13 +85,69 @@ export function setupResults({ lastChecked }, views) {
     }
     bar.elements.inTime.disabled = !state.dueDate;
     if (!state.dueDate) bar.elements.inTime.checked = false;
-    byId('results-title').textContent = headline(state.routes);
-    const due = state.dueDate ? `, due ${day(state.dueDate)}` : '';
-    byId('results-summary').textContent = `${money(state.cad, state.dest)} from ${findCorridor(state.corridor).country} to ${school.name}${due}`;
-    showCards();
+    // Exchange houses only get a button where there are some.
+    const exchange = state.routes.some((route) => route.method === 'exchange');
+    byId('method-exchange').hidden = !exchange;
+    byId('method-seg').style.setProperty('--n', exchange ? 5 : 4);
+    if (!exchange && bar.elements.method.value === 'exchange') bar.elements.method.value = 'all';
+    showSummary(data, school);
+    showStrip();
+    showList();
   };
   onChange(show);
   show();
+}
+
+function showSummary(data, school) {
+  const { title, isName, cheapest, route, saving, estimated } = summary(state.routes);
+  const due = state.dueDate ? `, due ${day(state.dueDate)}` : '';
+  byId('results-summary').textContent = `${money(state.cad, state.dest)} from ${findCorridor(state.corridor).country} to ${school.name}${cheapest ? '' : due}`;
+  byId('kicker').hidden = !cheapest;
+  byId('kicker').textContent = `Cheapest way to pay${due}`;
+  byId('results-title').textContent = title;
+  byId('results-title').classList.toggle('sentence', !isName);
+  const { mid, date, source } = state.routes[0].reference;
+  const total = route && home(route.total, state.corridor);
+  const [code, number] = total?.split(' ') ?? [];
+  byId('answer').innerHTML = `
+    ${route && !isName ? `<p class="money-label">With ${escapeHtml(route.name)}, you pay</p>` : ''}
+    ${route ? `<p class="money" style="--len: ${number.length + 2}"><small>${code}</small> ${number}</p>` : ''}
+    ${saving ? `<p class="saving"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${saving}${estimated ? ' (estimate)' : ''}</p>` : ''}
+    <p class="rate-line">Real rate ${day(date)}: 1 ${state.dest} = ${rate(mid)} ${state.corridor}, so ${money(state.cad, state.dest)} is ${home(state.cad * mid, state.corridor)}. ${link(source.url, source.name)}</p>`;
+}
+
+const LETTER = 7; // about how wide one letter of a label is, in pixels
+const STRIP = 300; // about how wide the strip is on the narrowest phone
+
+function showStrip() {
+  const strip = dotStrip(state.routes);
+  const box = byId('strip');
+  box.hidden = !strip;
+  if (!strip) return;
+  const { max, dots, gap } = strip;
+  const sign = money(0, state.dest).slice(0, 3);
+  const amount = (value) => Math.round(value).toLocaleString('en-CA');
+  const best = dots.find((dot) => dot.role === 'best');
+  const portal = dots.find((dot) => dot.role === 'portal');
+  const room = (dot, text, share) => (share / 100) * STRIP > `${text} ${amount(dot.extra)}`.length * LETTER;
+  // Side by side when both labels fit, or one under the other.
+  const beside = best && portal && best.x < portal.x && room(best, best.name, best.x) && room(portal, 'Portal', 100 - portal.x);
+  const place = (dot, toTheLeft) => (beside
+    ? (toTheLeft ? `right: calc(${100 - dot.x}% - 9px)` : `left: calc(${dot.x}% - 9px)`)
+    : `left: ${dot.x}%; transform: translateX(-${dot.x}%)`);
+  const label = (dot, text, toTheLeft) => (dot ? `<span class="strip-label ${dot.role}" style="${place(dot, toTheLeft)}"><b>${escapeHtml(text)}</b> ${amount(dot.extra)}</span>` : '');
+  const order = ['', 'portal', 'best'];
+  const spoken = `Extra over the real rate: ${dots.map((dot) => `${dot.name} ${money(Math.round(dot.extra), state.dest)}`).join(', ')}.${gap ? ` The cheapest is ${gap.label} less than your school's portal.` : ''}`;
+  const left = gap && Math.min(gap.from, gap.to);
+  box.innerHTML = `<div class="strip-head"><h3>Extra over the real rate</h3><span class="hint">${sign}0 to ${sign}${max.toLocaleString('en-CA')}</span></div>
+    <div class="strip ${best && portal && !beside ? 'stacked' : ''}" role="img" aria-label="${escapeHtml(spoken)}">
+      <span class="axis"></span>
+      ${gap ? `<span class="gap" style="left: ${left}%; width: ${Math.abs(gap.to - gap.from)}%"></span>
+      <span class="gap-label" style="left: ${(gap.from + gap.to) / 2}%; transform: translateX(-${(gap.from + gap.to) / 2}%)">${gap.label}</span>` : ''}
+      ${[...dots].sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role)).map((dot) => `<span class="dot ${dot.role}" data-key="${escapeHtml(dot.key)}" style="left: ${dot.x}%"><i></i></span>`).join('')}
+      ${label(best, best?.name, true)}${label(portal, 'Portal', false)}
+    </div>
+    <p class="hint">Each dot is one route with a full price, in ${sign} over the real rate. Left is cheaper.</p>`;
 }
 
 // Above the results, for a country where the school's portal is all we could price.

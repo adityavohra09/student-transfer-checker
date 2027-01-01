@@ -42,7 +42,7 @@
         </div>
 
         <section class="search-box lift" aria-labelledby="form-title">
-          <h2 id="form-title">Compare your routes</h2>
+          <h2 id="form-title" tabindex="-1">Compare your routes</h2>
           <form id="search-form" class="search" novalidate>
             <fieldset>
               <legend class="visually-hidden">Studying in</legend>
@@ -140,31 +140,46 @@
 
       <div class="wrap below">
         <section id="results" aria-labelledby="results-title" hidden>
-          <h2 id="results-title" tabindex="-1"></h2>
-          <p id="results-summary"></p>
-          <p id="only-portals" class="note" hidden></p>
-          <form id="result-bar" class="bar" aria-label="Sort and filter">
-            <label>Sort <select name="sort">
-              <option value="price">Cheapest</option>
-              <option value="speed">Fastest</option>
-              <option value="method">Method</option>
-            </select></label>
-            <label>Show <select name="method">
-              <option value="all">All methods</option>
-              <option value="school">School's portal</option>
-              <option value="app">Transfer apps</option>
-              <option value="bank">Banks</option>
-              <option value="exchange">Exchange houses and forex</option>
-            </select></label>
-            <label class="check"><input type="checkbox" name="inTime"> Arrives in time</label>
-            <span id="result-count" role="status"></span>
-          </form>
-          <ul id="cards" class="cards"></ul>
-          <div id="country-note" class="aside" hidden></div>
-          <div id="gaps" class="aside" hidden></div>
+          <div class="results-side rise">
+            <button id="edit-search" type="button" class="edit press"><svg class="icon" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Edit search</button>
+            <p id="results-summary"></p>
+            <p id="kicker" class="kicker"></p>
+            <h2 id="results-title" tabindex="-1"></h2>
+            <div id="answer"></div>
+            <div id="strip" class="group strip-box lift"></div>
+          </div>
+          <div class="routes rise" style="--i: 2">
+            <form id="result-bar" aria-label="Sort and filter">
+              <div class="routes-head">
+                <h3>Every route</h3>
+                <div id="method-seg" class="seg" role="group" aria-label="Show">
+                  <span class="thumb" aria-hidden="true"></span>
+                  <label><input type="radio" name="method" value="all" checked><span>All</span></label>
+                  <label><input type="radio" name="method" value="school"><span>Portal</span></label>
+                  <label><input type="radio" name="method" value="app"><span>Apps</span></label>
+                  <label><input type="radio" name="method" value="bank"><span>Banks</span></label>
+                  <label id="method-exchange"><input type="radio" name="method" value="exchange"><span>Exchange</span></label>
+                </div>
+              </div>
+              <div class="tools">
+                <label>Sort <select name="sort">
+                  <option value="price">Cheapest</option>
+                  <option value="speed">Fastest</option>
+                  <option value="method">Method</option>
+                </select></label>
+                <label><input type="checkbox" name="inTime"> Arrives in time</label>
+                <span id="result-count" role="status"></span>
+              </div>
+            </form>
+            <p id="only-portals" class="note" hidden></p>
+            <div id="columns" class="columns" aria-hidden="true"><span></span><span>Route</span><span>Extra over real rate</span><span>You pay</span><span></span></div>
+            <div id="cards"></div>
+            <div id="country-note" class="panel-note" hidden></div>
+            <div id="gaps" class="panel-note" hidden></div>
+          </div>
         </section>
-        <div id="school-info" class="aside" hidden></div>
-        <p class="share"><button id="share" type="button" class="quiet">Share this page</button> <span id="share-status" class="hint" role="status"></span></p>
+        <div id="school-info" class="panel-note" hidden></div>
+        <p class="share"><button id="share" type="button" class="quiet press">Share this page</button> <span id="share-status" class="hint" role="status"></span></p>
       </div>
     </div>
 
@@ -239,5 +254,11 @@
       <p>This site never moves money and never asks for bank details, passwords, student IDs or names. It isn't affiliated with any school or payment company.</p>
     </div>
   </footer>
+  <dialog id="details">
+    <div class="grab" aria-hidden="true"></div>
+    <button type="button" class="close press" data-close aria-label="Close"><span><svg class="icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg></span></button>
+    <div id="details-body"></div>
+    <div class="done"><button type="button" class="pill press" data-close>Done</button></div>
+  </dialog>
 </body>
 </html>

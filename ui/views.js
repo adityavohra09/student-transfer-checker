@@ -2,7 +2,7 @@
 // Anything else, including school links like #laurier, is the main search page.
 import { byId } from '../html.js';
 
-const TABS = ['receipt', 'methods', 'year', 'schools', 'about'];
+export const TABS = ['receipt', 'methods', 'year', 'schools', 'about'];
 
 export function setupViews() {
   const show = () => {
@@ -22,7 +22,7 @@ export function setupViews() {
   };
   window.addEventListener('hashchange', () => {
     const current = show();
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (current !== 'search') byId(`${current}-title`).focus({ preventScroll: true });
   });
   show();

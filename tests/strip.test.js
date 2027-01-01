@@ -1,0 +1,103 @@
+import { test, equal, near, finish } from './check.js';
+import { dotStrip, extraCost, roundedMax } from '../strip.js';
+import { summary } from '../summary.js';
+import { dataFor } from '../destinations.js';
+import { findRoutes, headline, listedCorridors } from '../routes.js';
+import { routeRow } from '../ui/route-row.js';
+import schools from '../data/schools.json' with { type: 'json' };
+import usSchools from '../data/us-schools.json' with { type: 'json' };
+import rates from '../data/rates.json' with { type: 'json' };
+import providers from '../data/providers.json' with { type: 'json' };
+import live from '../data/live-quotes.json' with { type: 'json' };
+import portals from '../data/portal-quotes.json' with { type: 'json' };
+
+// A route as findRoutes() returns it, costing `extra` dollars over the real rate on CA$10,000.
+const route = (name, extra, changes = {}) => ({
+  key: `own-account-${name}`, name, kind: 'own-account', dest: 'CAD', cad: 10000, mid: 65, feeKnown: true, badges: [], savingCad: null,
+  total: extra === null ? null : 65 * (10000 + extra), markup: extra === null ? null : extra / 10000, ...changes,
+});
+const portal = (name, extra, changes = {}) => route(name, extra, { key: `school-${name}`, kind: 'school', ...changes });
+const wise = (changes) => route('Wise', 118, { badges: ['Cheapest'], savingCad: 32, ...changes });
+const list = [wise(), portal('PayMyTuition', 150), route('ICICI', 313, { savingCad: -163 })];
+
+test('dots sit at their extra cost over the real rate, from zero to a rounded maximum', () => {
+  const { max, dots } = dotStrip(list);
+  equal(max, 320);
+  equal(dots.map((d) => [d.name, Math.round(d.extra), Number(d.x.toFixed(1))]), [['Wise', 118, 36.9], ['PayMyTuition', 150, 46.9], ['ICICI', 313, 97.8]]);
+});
+test('the maximum is a round number at or above the dearest route', () => {
+  equal([0, 7, 99, 313, 320, 1012, 4300].map(roundedMax), [10, 10, 100, 320, 320, 1200, 4400]);
+});
+test('the cheapest dot and the cheapest portal dot are marked', () => {
+  const { dots } = dotStrip([...list, portal('Convera', 200)]);
+  equal(dots.map((d) => [d.name, d.role]), [['Wise', 'best'], ['PayMyTuition', 'portal'], ['ICICI', ''], ['Convera', '']]);
+  equal(dotStrip([portal('Flywire', 50, { badges: ['Cheapest'] }), route('ICICI', 313)]).dots[0].role, 'best');
+});
+test('only routes with a complete price are on the strip', () => {
+  const { dots } = dotStrip([...list,
+    route('No fee yet', 100, { feeKnown: false }),
+    portal('No price', null),
+    portal('Typed wrong', 90000, { suspicious: true }),
+  ]);
+  equal(dots.map((d) => d.name), ['Wise', 'PayMyTuition', 'ICICI']);
+  equal(dotStrip([portal('No price', null)]), null);
+});
+test('a price just under the real rate sits at zero', () => {
+  equal([extraCost(route('X', -3)), dotStrip([route('X', -3), route('Y', 50)]).dots[0].x], [0, 0]);
+});
+test('the gap runs from the cheapest dot to the portal dot, with the saving the rules allow', () => {
+  const { gap } = dotStrip(list);
+  near(gap.from, 36.875, 1e-6);
+  near(gap.to, 46.875, 1e-6);
+  equal(gap.label, 'CA$32');
+  equal(dotStrip([wise({ roughSaving: true }), list[1]]).gap.label, 'about CA$32');
+});
+test('there is no gap when no saving is allowed', () => {
+  const none = (changes) => dotStrip([wise({ badges: [], ...changes }), list[1]]).gap;
+  equal([none({ unconfirmed: true }), none({ uncertain: true }), none({ savingCad: null }), none({ savingCad: -5 })], [null, null, null, null]);
+});
+test('the summary names the cheapest route and its saving', () => {
+  const { title, cheapest, route: shown, saving } = summary(list);
+  equal([title, cheapest, shown.name, saving], ['Wise', true, 'Wise', "CA$32 less than your school's portal"]);
+  equal(summary([wise({ roughSaving: true }), list[1]]).saving, "About CA$32 less than your school's portal");
+});
+test('with no saving, the summary keeps the headline and shows no saving', () => {
+  const unconfirmed = summary([wise({ unconfirmed: true, badges: [] }), list[1]]);
+  equal([unconfirmed.title, unconfirmed.route.name, unconfirmed.saving], ['Cheapest option we can confirm: PayMyTuition', 'PayMyTuition', null]);
+  const own = summary([portal('Flywire', 50, { badges: ['Cheapest'] }), route('ICICI', 313, { savingCad: -263 })]);
+  equal([own.title, own.route.name, own.saving], ["Your school's portal is the cheapest option here.", 'Flywire', null]);
+  const wrong = summary([portal('Your quote', 90000, { suspicious: true }), wise()]);
+  equal([wrong.title, wrong.route, wrong.saving], ["Check the numbers in your school's quote", null, null]);
+});
+
+// The real data, to catch what made-up routes would hide.
+const data = { rates, providers, live, portals, schools: schools.schools, usSchools: usSchools.schools };
+const today = Object.keys(rates.days).sort().at(-1);
+const everySearch = ['CAD', 'USD'].flatMap((dest) => {
+  const view = dataFor(data, dest);
+  return listedCorridors(view, today).flatMap(({ code }) => view.schools.map((school) => [`${school.id} from ${code}`, findRoutes({ ...view, school, corridor: code, cad: 10000, quote: null, today })]));
+});
+test('on the real data, every dot is on the line and the strip has every complete price', () => {
+  for (const [name, routes] of everySearch) {
+    const strip = dotStrip(routes);
+    const complete = routes.filter((r) => r.total !== null && r.feeKnown && !r.suspicious).length;
+    equal([name, strip?.dots.length ?? 0, (strip?.dots ?? []).every((d) => d.x >= 0 && d.x <= 100)], [name, complete, true]);
+  }
+});
+test('on the real data, the strip and the summary show a saving only when the headline does', () => {
+  for (const [name, routes] of everySearch) {
+    const saves = headline(routes).startsWith('Save ');
+    equal([name, Boolean(summary(routes).saving), Boolean(dotStrip(routes)?.gap)], [name, saves, saves]);
+  }
+});
+test('each row of the list shows the price, its label and anything to watch out for', () => {
+  const html = (r) => routeRow(r, 'INR').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const nyu = everySearch.find(([name]) => name === 'nyu from INR')[1];
+  const rowOf = (test) => html(nyu.find(test));
+  equal(rowOf((r) => r.name === 'Wise').includes('If your school takes eCheck/ACH'), true);
+  equal(/\+US\$\d+ .*INR [\d,]+/.test(rowOf((r) => r.name === 'Convera')), true);
+  equal(rowOf((r) => !r.feeKnown).includes('before its own fee'), true);
+  for (const [, routes] of everySearch) for (const r of routes) equal(/undefined|null|NaN/.test(routeRow(r, 'INR')), false);
+});
+
+finish('strip');

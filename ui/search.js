@@ -11,6 +11,7 @@ import { todayIso } from '../dates.js';
 import { home, day, money, rate } from '../format.js';
 import { findRoutes, listedCorridors, referenceRate, schoolTotal } from '../routes.js';
 import { state, setState, onChange } from '../state.js';
+import { TABS } from './views.js';
 
 // views: the data for each destination, as { CAD, USD }.
 export function setupSearch(views) {
@@ -80,17 +81,35 @@ export function setupSearch(views) {
     const { errors, search } = readSearch(form, view().rates);
     showErrors(form, errors);
     if (!search) return;
+    // A step in the browser's history, so the back button returns to the form.
+    history.pushState({ results: true }, '', `#${search.schoolId}`);
     run(search);
     track('comparison');
+    window.scrollTo({ top: 0, behavior: 'instant' });
     byId('results-title').focus({ preventScroll: true });
-    byId('results').scrollIntoView({ block: 'start' });
   });
 
   const run = (search) => {
     const data = views[search.dest];
     const routes = findRoutes({ ...search, ...data, school: findSchool(data.schools, search.schoolId), today: todayIso() });
-    setState({ ...search, routes });
+    setState({ ...search, routes, step: 'results' });
   };
+
+  const backToForm = () => {
+    setState({ step: 'form' });
+    byId('form-title').scrollIntoView();
+    byId('form-title').focus({ preventScroll: true });
+  };
+  byId('edit-search').addEventListener('click', () => {
+    if (history.state?.results) history.back();
+    else backToForm();
+  });
+  window.addEventListener('popstate', ({ state: entry }) => {
+    // Coming from or going to another tab leaves the results as they were.
+    if (byId('search').hidden || TABS.includes(location.hash.slice(1))) return;
+    if (entry?.results && state.routes) setState({ step: 'results' });
+    else if (state.step === 'results') backToForm();
+  });
 
   form.querySelector('.go').disabled = false; // off until the data has loaded
 }

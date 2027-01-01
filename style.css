@@ -157,7 +157,8 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .optional { color: var(--sec); font-weight: 400; }
 .quote-row > summary { list-style: none; cursor: pointer; font-size: 17px; }
 .quote-row > summary::-webkit-details-marker { display: none; }
-.quote-row > summary .optional { font-size: 15px; }
+.quote-row > summary .optional { margin-left: auto; font-size: 15px; }
+.quote-row > summary .icon { margin-left: 0 !important; }
 .quote-row > summary .icon, .row .icon, .srow .icon { width: 9px; height: 15px; stroke-width: 2; color: var(--sec); align-self: center; }
 .quote-row[open] > summary .icon { transform: rotate(90deg); }
 .quote { padding: 4px 16px 16px; }

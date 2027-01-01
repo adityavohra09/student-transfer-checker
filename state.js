@@ -8,6 +8,7 @@ export const state = {
   funding: 'own', // 'loan' changes the tax India collects upfront
   quote: null, // what the school quoted: { total, fee } in home currency
   routes: null, // the results, or null before the first search
+  step: 'form', // 'results' after a search, until the person edits it
 };
 
 const listeners = [];
