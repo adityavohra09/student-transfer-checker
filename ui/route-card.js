@@ -14,11 +14,12 @@ function priceTag({ priceType, checked, method }) {
   if (priceType === 'unknown') return ['Price unknown', 'warn'];
   if (priceType === 'live') return ['Live', 'live'];
   if (priceType === 'daily') return [`Price from ${day(checked)}`, 'plain'];
+  const when = checked && day(checked); // a typed quote has no date
   return {
     yours: ['Your quote', 'plain'],
-    checked: [`Checked by hand on ${day(checked)}`, 'plain'],
-    measured: [`Estimate using the markup we measured on ${day(checked)}`, 'plain'],
-    elsewhere: [`Estimate from ${day(checked)}`, 'plain'],
+    checked: [`Checked by hand on ${when}`, 'plain'],
+    measured: [`Estimate using the markup we measured on ${when}`, 'plain'],
+    elsewhere: [`Estimate from ${when}`, 'plain'],
     published: [`${method === 'bank' ? "Bank's published" : 'Published'} rate (indicative)`, 'plain'],
     estimate: ['Estimate', 'plain'],
   }[priceType];

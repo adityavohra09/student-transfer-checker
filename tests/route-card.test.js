@@ -58,7 +58,7 @@ test('UBC stays, says TransferMate is not checked, and claims no saving until a 
 test('India portal cards warn about taxes the bank adds', () => {
   const list = cards();
   const note = 'GST and TCS may be added by the bank later. Not included above.';
-  equal(list.map((r) => [r.kind, routeCard(r, 'INR').includes(note)]), [['own-account', false], ['school', true]].sort((a, b) => list.findIndex((r) => r.kind === a[0]) - list.findIndex((r) => r.kind === b[0])));
+  for (const route of list) equal(routeCard(route, 'INR').includes(note), route.kind === 'school');
   equal(cards({ quote: { total: 680000, fee: null } }).some((r) => routeCard(r, 'INR').includes(note)), false);
 });
 test('a portal above 10% on every option explains the gap with official rates', () => {
