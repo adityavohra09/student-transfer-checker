@@ -1366,7 +1366,8 @@
         "midSource": "currency-api",
         "sourceName": "Stanbic Bank Kenya counter rates",
         "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/Daily%20rates.pdf",
-        "checked": "2026-12-30"
+        "checked": "2026-12-30",
+        "note": "The bank uses one selling rate for cash, transfers and drafts. This is its rate below US$5,000. Above that, ask the bank for a quote, which may be better."
       },
       "fee": {
         "fixed": 0,
@@ -1386,47 +1387,8 @@
         "midSource": "currency-api",
         "sourceName": "Stanbic Bank Kenya counter rates",
         "source": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/Daily%20rates.pdf",
-        "checked": "2026-12-30"
-      }
-    },
-    {
-      "currency": "KES",
-      "name": "NCBA",
-      "type": "bank",
-      "availableToResidents": {
-        "value": true,
-        "note": "A bank in this country, quoting its own customers.",
-        "sourceName": "NCBA forex rates",
-        "source": "https://ncbagroup.com/ke/forex-rates/",
-        "checked": "2026-12-31"
-      },
-      "markup": {
-        "value": 0.0629,
-        "bankRate": 95.82,
-        "midRate": 90.1516,
-        "midDate": "2026-12-31",
-        "midSource": "currency-api",
-        "sourceName": "NCBA forex rates",
-        "source": "https://ncbagroup.com/ke/forex-rates/",
-        "checked": "2026-12-31"
-      },
-      "usd": {
-        "value": 0.0271,
-        "bankRate": 133.5,
-        "midRate": 129.978,
-        "midDate": "2026-12-31",
-        "midSource": "currency-api",
-        "sourceName": "NCBA forex rates",
-        "source": "https://ncbagroup.com/ke/forex-rates/",
-        "checked": "2026-12-31"
-      },
-      "fee": {
-        "fixed": 1950,
-        "percent": 0,
-        "sourceName": "NCBA tariff guide, May 2026",
-        "source": "https://ncbagroup.com/wp-content/uploads/sites/2/2026/05/Final-Tariff-Guide-A3-Original-05.26.pdf",
-        "checked": "2026-12-31",
-        "note": "Online price; KES 2,400 at a branch. Charges by other banks are extra."
+        "checked": "2026-12-30",
+        "note": "The bank uses one selling rate for cash, transfers and drafts. This is its rate below US$5,000. Above that, ask the bank for a quote, which may be better."
       }
     },
     {
@@ -2189,56 +2151,6 @@
           "checked": "2027-01-01"
         },
         "localPayout": true
-      }
-    },
-    {
-      "currency": "EUR",
-      "name": "La Banque Postale",
-      "type": "bank",
-      "availableToResidents": {
-        "value": true,
-        "note": "A bank in this country, quoting its own customers.",
-        "sourceName": "Wise's comparison page, for €1,000",
-        "source": "https://wise.com/fr/compare/eur-to-cad",
-        "checked": "2026-12-31"
-      },
-      "markup": {
-        "value": 0.0707,
-        "bankRate": 0.700874,
-        "midRate": 0.654587,
-        "midDate": "2026-12-31",
-        "midSource": "Wise's comparison page, for €1,000",
-        "sourceName": "Wise's comparison page, for €1,000",
-        "source": "https://wise.com/fr/compare/eur-to-cad",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts."
-      },
-      "fee": {
-        "fixed": 37.9,
-        "percent": 0,
-        "sourceName": "Wise's comparison page, for €1,000",
-        "source": "https://wise.com/fr/compare/eur-to-cad",
-        "checked": "2026-12-31"
-      },
-      "usd": {
-        "value": 0.0377,
-        "bankRate": 0.984455,
-        "midRate": 0.948677,
-        "midDate": "2027-01-01",
-        "midSource": "Wise's comparison page, for €1,000",
-        "sourceName": "Wise's comparison page, for €1,000",
-        "source": "https://wise.com/fr/compare/best-usd-exchange-rates",
-        "checked": "2027-01-01",
-        "reported": true,
-        "note": "Prices collected by Wise, a competitor, for a small transfer. Check with the provider, especially for large amounts.",
-        "fee": {
-          "fixed": 37.9,
-          "percent": 0,
-          "sourceName": "Wise's comparison page, for €1,000",
-          "source": "https://wise.com/fr/compare/best-usd-exchange-rates",
-          "checked": "2027-01-01"
-        }
       }
     },
     {
@@ -3043,6 +2955,14 @@
       "dest": "all"
     },
     {
+      "currency": "KES",
+      "name": "NCBA",
+      "why": "The rates it publishes are for cash, not for transfers. It asks you to call for a transfer rate above US$5,000.",
+      "source": "https://ncbagroup.com/wp-content/uploads/sites/2/securepdfs/2026/10/NCBA-DAILY-MARKET-NEWS-27.10.2026.pdf",
+      "checked": "2027-01-01",
+      "dest": "all"
+    },
+    {
       "currency": "KRW",
       "name": "Shinhan",
       "why": "We couldn't open a page with its rate. Wise doesn't send from South Korea.",
@@ -3078,6 +2998,14 @@
       "name": "N26",
       "why": "N26 sends abroad through Wise, which we already list.",
       "source": "https://www.revolut.com/fr-FR/legal/standard-fees/",
+      "checked": "2027-01-01",
+      "dest": "all"
+    },
+    {
+      "currency": "EUR",
+      "name": "La Banque Postale",
+      "why": "Its 2027 price list shows its fees (0.10%, from €9.90 to €70, plus €10 for the exchange) but not the exchange rate it uses.",
+      "source": "https://www.moneyvox.fr/tarif-bancaire/la-banque-postale/pdf/tarifs-2027.pdf",
       "checked": "2027-01-01",
       "dest": "all"
     },

@@ -32,7 +32,7 @@ class Data(unittest.TestCase):
         page = (DATA.parent / "index.html").read_text()
         for school in schools:
             with self.subTest(school["id"]):
-                self.assertEqual(school["lastChecked"], "2026-12-31")
+                self.assertGreaterEqual(date.fromisoformat(school["lastChecked"]), date(2026, 12, 31))
                 self.assertTrue(school["source"].startswith("https://"))
                 self.assertLessEqual(set(school["officialChannels"]), {"Flywire", "Convera", "PayMyTuition", "TransferMate"})
                 self.assertTrue(school["officialChannels"] or school["directWire"])
@@ -40,7 +40,7 @@ class Data(unittest.TestCase):
 
     def test_us_bank_payment_is_only_true_where_it_was_confirmed(self):
         schools = load("us-schools.json")["schools"]
-        self.assertEqual({s["id"] for s in schools if s["usBankPayment"]}, {"harvard", "stanford", "mit", "pennstate", "utdallas", "gatech", "msu", "bu", "westchester", "uw", "rochester"})
+        self.assertEqual({s["id"] for s in schools if s["usBankPayment"]}, {"columbia", "harvard", "stanford", "mit", "pennstate", "utdallas", "gatech", "msu", "bu", "westchester", "uw", "rochester"})
         self.assertTrue(all(s["usBankPayment"] in (True, None) for s in schools))
 
     def test_the_old_cibc_service_is_noted_but_never_a_channel(self):
@@ -99,6 +99,16 @@ class Data(unittest.TestCase):
                 if provider.get(key):
                     self.assertGreaterEqual(provider[key]["value"], 0, f"{provider['name']} {key}")
 
+    def test_banks_without_a_confirmed_transfer_rate_have_no_price(self):
+        data = load("providers.json")
+        for name in ("La Banque Postale", "NCBA"):
+            self.assertNotIn(name, {p["name"] for p in data["providers"]})
+            self.assertEqual([n["dest"] for n in data["noPrice"] if n["name"] == name], ["all"])
+
+    def test_columbia_takes_echeck(self):
+        columbia = next(s for s in load("us-schools.json")["schools"] if s["id"] == "columbia")
+        self.assertEqual((columbia["usBankPayment"], columbia["source"]), (True, "https://sfs.columbia.edu/content/make-online-payment"))
+
     def test_lulu_has_no_price_because_we_could_not_confirm_one(self):
         data = load("providers.json")
         self.assertNotIn("LuLu Exchange", {p["name"] for p in data["providers"]})
@@ -131,7 +141,7 @@ class Data(unittest.TestCase):
 
     def test_us_bound_students_have_five_options(self):
         data, live = load("providers.json"), load("live-quotes.json")["usdQuotes"]
-        for currency in ("AED", "INR", "KRW", "GHS", "EUR", "KES"):
+        for currency in ("AED", "INR", "KRW", "GHS", "EUR"):  # Kenya has 4: NCBA only publishes cash rates
             banks = [p for p in data["providers"] if p["currency"] == currency and "usd" in p]
             self.assertGreaterEqual(len(banks) + len(live.get(currency, {})), 5, currency)
 

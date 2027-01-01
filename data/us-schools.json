@@ -11,10 +11,10 @@
         "PayMyTuition",
         "Convera"
       ],
-      "usBankPayment": null,
-      "source": "https://sfs.columbia.edu/content/pay-by-wire-transfer",
-      "lastChecked": "2026-12-31",
-      "notes": ""
+      "usBankPayment": true,
+      "source": "https://sfs.columbia.edu/content/make-online-payment",
+      "lastChecked": "2027-01-01",
+      "notes": "eCheck needs a US bank account with a US address. The most you can pay at once is US$90,000."
     },
     {
       "id": "indiana",
