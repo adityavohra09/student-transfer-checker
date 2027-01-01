@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card or bank</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+.app{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-io:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+ --bg:#F2F2F7;--card:#FFFFFF;--label:#000000;--sec:#6C6C70;--sep:rgba(60,60,67,0.18);--fill:rgba(120,120,128,0.12);
+ --green:#00D64F;--on-green:#000000;--green-text:#007A33;--warn:#A34A00;--cta:#000000;--on-cta:#FFFFFF;--thumb:#FFFFFF;--track:#E3E3E8;
+ --shadow:0 30px 45px -30px rgba(50,50,93,0.25),0 18px 36px -18px rgba(0,0,0,0.1);
+ position:relative;width:393px;height:852px;overflow:hidden;background:var(--bg);color:var(--label);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
+ font-size:17px;line-height:1.35;-webkit-font-smoothing:antialiased}
+.app.dark{--bg:#000000;--card:#1C1C1E;--label:#FFFFFF;--sec:#AEAEB2;--sep:rgba(84,84,88,0.65);--fill:rgba(118,118,128,0.24);
+ --green-text:#30D158;--warn:#FF9F0A;--cta:#FFFFFF;--on-cta:#000000;--thumb:#636366;--track:#1C1C1E;--shadow:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.n{font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid #0A84FF;outline-offset:2px}
+button{font:inherit;color:inherit}
+.press{transition:transform 160ms var(--ease-out)}
+.press:active{transform:scale(0.97)}
+.group{background:var(--card);border-radius:16px;overflow:hidden}
+.cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;position:relative}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.chev{flex:none;color:var(--sec);opacity:.7}
+.seg{position:relative;display:grid;background:var(--fill);border-radius:10px;padding:2px;height:36px}
+.seg-thumb{position:absolute;top:2px;bottom:2px;left:2px;border-radius:8px;background:var(--thumb);box-shadow:0 3px 8px rgba(0,0,0,0.12),0 3px 1px rgba(0,0,0,0.04);transition:transform 250ms var(--ease-io)}
+.seg button{position:relative;border:0;background:transparent;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;min-height:32px}
+.seg-wrap{padding:4px 0}
+.pill{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;border:0;background:var(--cta);color:var(--on-cta);font-size:17px;font-weight:600;text-decoration:none;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.cell:hover{background:var(--fill)}}
+@media (prefers-reduced-motion: reduce){.press,.press:active{transition:none;transform:none}.seg-thumb{transition:none}}
+.app.t-l{--bg:#FFFFFF;--card:#F4F4F6;--label:#111111;--sec:#5F5F66;--sep:rgba(17,17,17,0.10);--fill:rgba(17,17,17,0.06);--green:#3D63FF;--on-green:#FFFFFF;--green-text:#2F50E0;--warn:#A24500;--cta:#111111;--on-cta:#FFFFFF;--thumb:#FFFFFF;--band:#FFFFFF;--band-text:#111111;--band-sec:#5F5F66;--band-card:#F4F4F6;--band-acc:#2F50E0;--shadow:0 30px 45px -30px rgba(0,0,0,0.25)}
+.app.t-l .sheet{background:#FFFFFF}
+.app.t-d{--bg:#111111;--card:#1E1E21;--label:#FFFFFF;--sec:#B4B4BA;--sep:rgba(255,255,255,0.12);--fill:rgba(255,255,255,0.09);--green:#3D63FF;--on-green:#FFFFFF;--green-text:#8DA6FF;--warn:#FFB870;--cta:#3D63FF;--on-cta:#FFFFFF;--thumb:#3A3A3F;--band:#111111;--band-text:#FFFFFF;--band-sec:#B4B4BA;--band-card:#1E1E21;--band-acc:#6E8BFF;--shadow:0 30px 45px -30px rgba(0,0,0,0.25)}
+.app.t-d .sheet{background:#1E1E21}
+.seg button{color:var(--label)}
+.wordmark{font-weight:700;letter-spacing:-0.02em;line-height:1;text-decoration:none}
+
+/* 3D lift on hover: laptop only (real hover + mouse), off for reduced motion */
+@media (hover:hover) and (pointer:fine){
+ .group,.res,.card,.cap div{transition:transform 200ms var(--ease-out),box-shadow 200ms var(--ease-out);will-change:transform}
+ .group:hover,.res:hover,.card:hover,.cap div:hover{transform:perspective(900px) translateY(-4px) translateZ(14px) rotateX(1.5deg);box-shadow:0 2px 4px rgba(17,17,17,0.04),0 22px 44px -18px rgba(17,17,17,0.28)}
+ .card .group:hover,.res .group:hover{transform:none;box-shadow:none}
+}
+@media (prefers-reduced-motion: reduce){.group,.res,.card,.cap div{transition:box-shadow 200ms ease}.group:hover,.res:hover,.card:hover,.cap div:hover{transform:none}}
+
+.hdr{position:absolute;top:0;left:0;right:0;z-index:5;background:var(--bg)}
+.mtop{display:flex;align-items:center;height:52px;padding:0 20px}
+.mtabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none;border-bottom:1px solid var(--sep)}
+.mtabs::-webkit-scrollbar{display:none}
+.mtabs a{flex:none;display:flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;font-size:15px;color:var(--sec);text-decoration:none;white-space:nowrap}
+.mtabs a[aria-current="page"]{background:var(--label);color:var(--bg);font-weight:600}
+.dtop{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:1px solid var(--sep)}
+.dnav{display:flex;gap:6px;align-items:center;font-size:15px}
+.dnav a{display:flex;align-items:center;height:38px;padding:0 14px;border-radius:999px;color:var(--label);text-decoration:none;opacity:.78}
+.dnav a[aria-current="page"]{opacity:1;background:var(--card);font-weight:600}
+.page-m{position:absolute;inset:0;overflow-y:auto;padding:118px 16px 40px}
+.app.desk{width:1440px;height:900px}
+.page-d{position:absolute;inset:0;overflow-y:auto;padding:116px 0 64px}
+.wrapd{max-width:1180px;margin:0 auto;padding:0 48px}
+h1.t{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.025em;font-weight:700}
+.desk h1.t{font-size:48px;letter-spacing:-0.035em}
+.lead{margin:8px 0 0;font-size:17px;line-height:1.45;color:var(--sec)}
+.desk .lead{font-size:19px;max-width:620px}
+.fieldrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;position:relative}
+.fieldrow+.fieldrow::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.fieldrow label{flex:1;font-size:16px}
+.fieldrow .v{font-size:16px;color:var(--label);text-align:right;border:0;background:transparent;font:inherit;width:150px;font-variant-numeric:tabular-nums}
+.fieldrow .v:focus{outline:2px solid #0A84FF;outline-offset:2px;border-radius:6px}
+.hint{margin:6px 16px 0;font-size:13px;color:var(--sec);line-height:1.4}
+.res{margin-top:20px;border-radius:22px;border:1px solid var(--sep);padding:20px;background:var(--bg);box-shadow:0 30px 45px -34px rgba(0,0,0,0.22)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--card);font-size:12px;font-weight:600;color:var(--sec)}
+.big{margin:10px 0 0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.02em}
+.desk .big{font-size:36px}
+.facts{display:grid;grid-template-columns:1fr auto;row-gap:10px;column-gap:16px;margin:16px 0 0;font-size:15px;padding-top:14px;border-top:1px solid var(--sep)}
+.facts dt{color:var(--sec)}.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.src{margin:14px 0 0;font-size:13px;color:var(--sec);line-height:1.45}
+.src a{color:var(--green-text)}
+.bar{height:12px;border-radius:6px;background:var(--fill);overflow:hidden;display:flex}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--card);font-size:13px;font-weight:500}
+.ok{color:var(--green-text);font-weight:600}
+@media (hover:hover) and (pointer:fine){.group.flat:hover{transform:none;box-shadow:none}.srow{transition:transform 200ms var(--ease-out)}.srow:hover{transform:translateX(4px)}}
+@media (prefers-reduced-motion: reduce){.srow:hover{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}@keyframes fade{from{opacity:0}}
+.rise{animation:rise 250ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 30ms)}
+@media (prefers-reduced-motion: reduce){.rise{animation-name:fade}}
+</style>
+</helmet>
+<div class="app t-l desk">
+<div class="hdr"><div class="dtop"><a href="#" class="wordmark" aria-label="Clorne home" style="font-size:30px;color:#FF6F61">Clo<span style="letter-spacing:0.045em">r</span>ne</a><nav class="dnav" aria-label="Tools"><a href="Home-d-l-coral.dc.html">Compare</a><a href="Tab-receipt-d.dc.html">Check a receipt</a><a href="Tab-card-d.dc.html" aria-current="page">Card or bank</a><a href="Tab-year-d.dc.html">Full year</a><a href="Tab-schools-d.dc.html">Schools</a><a href="Tab-how-d.dc.html">How it works</a></nav></div></div>
+<main class="page-d"><div class="wrapd"><h1 class="t">Bank transfer or credit card?</h1><p class="lead">Schools that take credit cards often add a fee, and a card from outside Canada can add another on top. Paying a bill from a Canadian bank account avoids both.</p><div style="display:grid;grid-template-columns:440px 1fr;gap:48px;margin-top:36px;align-items:start"><div><div class="group"><button type="button" class="cell press" aria-haspopup="dialog" style="min-height:56px"><span style="flex:1;font-size:16px">School</span><span style="color:var(--sec);font-size:16px">University of Toronto</span><svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg></button><div class="fieldrow"><label for="f87751">Amount</label><input id="f87751" class="v" inputmode="decimal" value="CA$10,000"></div><div class="fieldrow"><label for="f50216">Your card's foreign-transaction fee</label><input id="f50216" class="v" inputmode="decimal" value="3.5%"></div></div><p class="hint">Leave the fee empty for a Canadian card. Your bank lists it in the card's terms.</p></div><div style="margin-top:-20px"><div class="res rise" style="--i:1"><span class="tag">Example result</span>
+<p class="big">A credit card adds <span style="color:var(--green-text)">CA$600</span> to a CA$10,000 payment.</p>
+<div style="margin-top:18px;display:grid;gap:12px">
+<div><div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px"><b style="font-weight:600">Credit card</b><span class="n">+CA$600</span></div><div class="bar"><div style="width:100%;background:var(--label);opacity:.85"></div></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px"><b style="font-weight:600">Bill payment from a Canadian bank</b><span class="n ok">No card fee</span></div><div class="bar"><div style="width:2%;background:var(--green)"></div></div></div>
+</div>
+<dl class="facts"><dt>School's card fee</dt><dd>2.5%</dd><dt>Your card's foreign-transaction fee</dt><dd>3.5%</dd><dt style="color:var(--label);font-weight:600">Extra on CA$10,000</dt><dd style="font-weight:600">CA$600</dd></dl>
+<p class="src">Getting money into your Canadian account has its own cost, shown in your comparison. School rule: "2.5% fee", from <a href="#">the school's payment page</a>.</p></div>
+<div class="group rise" style="--i:2;margin-top:16px">
+<div class="cell" style="cursor:default"><span style="flex:1">Wilfrid Laurier</span><span style="color:var(--sec);font-size:15px">Doesn't take credit cards</span></div>
+<div class="cell" style="cursor:default"><span style="flex:1">McMaster</span><span style="color:var(--sec);font-size:15px">2.25% fee</span></div>
+<div class="cell" style="cursor:default"><span style="flex:1">Concordia</span><span style="color:var(--sec);font-size:15px">2.65% fee</span></div>
+</div><p class="hint">Other schools' card rules, for comparison.</p></div></div><p style="margin:40px 0 0;font-size:13px;color:var(--sec)">Information only, not financial advice. © Clorne</p></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
