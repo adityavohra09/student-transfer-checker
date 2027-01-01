@@ -5,7 +5,7 @@ import { todayIso } from '../dates.js';
 import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
 import { forDestination } from '../destinations.js';
-import { filterRoutes, headline, onlyPortals, sortRoutes } from '../routes.js';
+import { filterRoutes, groupRoutes, headline, onlyPortals, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
 import { state, onChange } from '../state.js';
 import { routeCard } from './route-card.js';
@@ -18,7 +18,8 @@ export function setupResults({ lastChecked }, views) {
     const chosen = filterRoutes(state.routes, { method: bar.elements.method.value, inTime: bar.elements.inTime.checked });
     byId('result-count').textContent = `${chosen.length} of ${state.routes.length} ${state.routes.length === 1 ? 'option' : 'options'}`;
     byId('cards').innerHTML = chosen.length
-      ? sortRoutes(chosen, bar.elements.sort.value).map((route) => `<li>${routeCard(route, state.corridor)}</li>`).join('')
+      ? groupRoutes(sortRoutes(chosen, bar.elements.sort.value)).map(({ heading, routes }) => (heading ? `<li class="group"><h3>${heading}</h3></li>` : '')
+        + routes.map((route) => `<li>${routeCard(route, state.corridor)}</li>`).join('')).join('')
       : '<li class="empty">No option matches these filters. Clear a filter to see more.</li>';
   };
   byId('cards').addEventListener('click', (event) => {

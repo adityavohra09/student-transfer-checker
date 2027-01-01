@@ -34,9 +34,10 @@ function tag([text, style]) {
 function saving({ savingCad, feeKnown, kind, roughSaving, estimateKey, dest }) {
   if (kind === 'school' || savingCad === null) return '';
   const why = estimateKey ? ` <a href="#results" data-note="note-${slug(estimateKey)}">(estimate)</a>` : '';
+  if (!feeKnown && savingCad > -1) return ''; // its own fee could use up the saving
   if (Math.abs(savingCad) < 1) return `<p class="save same">About the same as your school's portal${why}</p>`;
   if (savingCad < 0) return `<p class="save more">${roughSaving ? 'About ' : ''}${money(Math.round(-savingCad), dest)} more than your school's portal${why}</p>`;
-  return `<p class="save">Save ${feeKnown ? '' : 'up to '}${roughSaving ? 'about ' : ''}${money(Math.round(savingCad), dest)}<span> vs your school's portal${why}</span></p>`;
+  return `<p class="save">Save ${roughSaving ? 'about ' : ''}${money(Math.round(savingCad), dest)}<span> vs your school's portal${why}</span></p>`;
 }
 
 function timing({ days, arrival, kind }) {

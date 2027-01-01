@@ -33,5 +33,18 @@ test('a tax that depends on the amount is on every priced route, or on none', ()
     equal([name, new Set(lists).size <= 1], [name, true]);
   }
 });
+test('a route with an unknown fee is never above a complete price', () => {
+  for (const [name, routes] of everySearch()) {
+    const complete = routes.map((r) => r.total !== null && r.feeKnown);
+    equal([name, complete.lastIndexOf(true) < complete.concat(false).indexOf(false)], [name, true]);
+  }
+});
+test('West Chester from India and Laurier from Nepal start with a complete price', () => {
+  for (const [dest, id, code, unknownFee] of [['USD', 'westchester', 'INR', 'Bank of Baroda'], ['CAD', 'laurier', 'NPR', 'Standard Chartered Nepal']]) {
+    const routes = search(dest, id, code);
+    equal([routes[0].feeKnown, routes[0].badges.includes('Cheapest')], [true, true]);
+    equal(routes.find((r) => r.name === unknownFee)?.feeKnown ?? false, false);
+  }
+});
 
 finish('real-data');

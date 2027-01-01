@@ -277,6 +277,15 @@ function whyCheaper(best, routes) {
   return `${gaps[0][0]} than ${name}.`;
 }
 
+// Complete prices first. A price without its own fee looks cheaper than it is, so it goes below them.
+const GROUPS = [null, 'Prices before their own fee', 'No price yet'];
+const groupOf = (route) => (route.total === null ? 2 : route.feeKnown ? 0 : 1);
+
+// Splits sorted routes under those headings, leaving out empty groups.
+export function groupRoutes(routes) {
+  return GROUPS.map((heading, group) => ({ heading, routes: routes.filter((r) => groupOf(r) === group) })).filter((g) => g.routes.length);
+}
+
 export function sortRoutes(routes, by) {
   const price = (r) => (r.total === null || r.suspicious ? Infinity : r.total);
   const arrives = (r) => r.arrival?.latest ?? '9999';
@@ -287,7 +296,7 @@ export function sortRoutes(routes, by) {
     speed: (a, b) => compare(arrives(a), arrives(b)) || compare(price(a), price(b)),
     method: (a, b) => order.indexOf(a.method) - order.indexOf(b.method) || compare(price(a), price(b)),
   };
-  return [...routes].sort(orders[by]);
+  return [...routes].sort((a, b) => groupOf(a) - groupOf(b) || orders[by](a, b));
 }
 
 export function filterRoutes(routes, { method = 'all', inTime = false }) {

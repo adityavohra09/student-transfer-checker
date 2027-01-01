@@ -1,5 +1,5 @@
 import { test, equal, near, finish } from './check.js';
-import { schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline, listedCorridors, onlyPortals } from '../routes.js';
+import { groupRoutes, schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline, listedCorridors, onlyPortals } from '../routes.js';
 
 const today = '2026-12-31';
 const rates = { sources: { x: { name: 'X', url: 'https://x' } }, days: { '2026-12-31': { source: 'x', INR: 65, NGN: 965, USD: 0.5 } } };
@@ -70,7 +70,12 @@ test('a price without a known fee is never called cheapest', () => {
   equal(named(list, 'SBI').feeKnown, false);
   equal(list.filter((r) => r.badges.includes('Cheapest')).map((r) => r.name), ['Wise']);
 });
-test('results start cheapest first', () => equal(routes().map((r) => r.name), ['SBI', 'Wise', 'ICICI', 'PayMyTuition']));
+test('complete prices come first, cheapest first, then prices before their own fee', () => {
+  for (const by of ['price', 'speed', 'method']) equal(sortRoutes(routes(), by).at(-1).name, 'SBI');
+  equal(routes().map((r) => r.name), ['Wise', 'ICICI', 'PayMyTuition', 'SBI']);
+  const noQuote = routes({ quote: null });
+  equal(groupRoutes(noQuote).map((g) => [g.heading, g.routes.map((r) => r.name)]), [[null, ['Wise', 'ICICI']], ['Prices before their own fee', ['SBI']], ['No price yet', ['PayMyTuition']]]);
+});
 test('delivery adds 1 to 3 business days for the bill payment', () => {
   const wise = named(routes(), 'Wise');
   equal(wise.arrival, { earliest: '2027-01-05', latest: '2027-01-07' });
@@ -89,7 +94,7 @@ test('own-account routes need a school that takes bill payment', () => {
 });
 test('a direct bank wire only shows if the school accepts wires', () => {
   const list = routes({ school: { ...laurier, wireAccepted: true } });
-  equal(list.filter((r) => r.kind === 'wire').map((r) => r.name), ['SBI', 'ICICI']);
+  equal(list.filter((r) => r.kind === 'wire').map((r) => r.name), ['ICICI', 'SBI']);
   equal(routes().some((r) => r.kind === 'wire'), false);
 });
 test("a school's wire charge is on its wire routes only", () => {

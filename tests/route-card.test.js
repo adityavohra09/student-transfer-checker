@@ -68,6 +68,13 @@ test('a portal card keeps its measured markup apart from the tax, and names a ta
   has(card({ separate: true }), 'May be added: about INR 19,792 Study fee.');
   has(card({ separate: true }), 'Not included above.');
 });
+test('a price before its own fee never says Save, but can say it costs more', () => {
+  const [icici] = search.providers.providers;
+  const card = (value) => routeCard(cards({ providers: { ...search.providers, providers: [{ ...icici, fee: null, markup: { ...icici.markup, value } }] } }).find((r) => r.name === 'ICICI'), 'INR');
+  equal([card(0.001).includes('before its own fee'), card(0.001).includes('class="save"')], [true, false]);
+  equal(card(0.0112).includes('About the same'), false);
+  has(card(0.05), "more than your school's portal");
+});
 test('the markup line is a whole number and never negative', () => {
   const line = (total) => routeCard(cards({ quote: { total, fee: null } }).find((r) => r.kind === 'school'), 'INR').match(/Exchange-rate markup and fees.*?<dd>(.*?)<\/dd>/)[1];
   equal([line(650040.4), line(649000), line(660000)], ['INR 40', 'INR 0', 'INR 10,000']);
