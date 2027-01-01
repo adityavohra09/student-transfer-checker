@@ -46,10 +46,10 @@ def category(option):
 
 
 def find_school(name, schools):
-    """Accepts an id (laurier), a full name, or a full name without the word University (Toronto)."""
+    """Accepts an id (laurier), a full name, its shortName, or a full name without the word University (Toronto)."""
     def short(text):
         return plain(re.sub(r"\bUniversity( of)?\b", "", text, flags=re.IGNORECASE))
-    return next((s["id"] for s in schools if plain(name) in (s["id"], plain(s["name"]), short(s["name"]))), None)
+    return next((s["id"] for s in schools if plain(name) in (s["id"], plain(s["name"]), plain(s.get("shortName", s["name"])), short(s["name"]))), None)
 
 
 def number(text):

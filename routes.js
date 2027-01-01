@@ -56,13 +56,14 @@ function schoolRoutes({ school, schools = [], corridor, cad, quote, providers, p
     // Payment services don't publish a price or a range, so we don't guess one.
     if (price.status === 'unknown') return [{ ...card([portal]), total: null, fee: null, priceType: 'unknown', everChecked: price.everChecked }];
     const [cheapest] = price.options;
+    const checkedAt = schools.find((s) => s.id === price.checkedAt);
     const abroad = cheapest.currency !== corridor;
     return [{
       ...card([portal]),
       total: cad * reference.mid * (1 + cheapest.markup), fee: null,
       feeKnown: !abroad, chargedIn: abroad ? cheapest.currency : null,
       priceType: price.priceType, checked: cheapest.date, options: price.options,
-      checkedAt: price.checkedAt && (schools.find((s) => s.id === price.checkedAt)?.name ?? price.checkedAt),
+      checkedAt: price.checkedAt && (checkedAt?.shortName ?? checkedAt?.name ?? price.checkedAt),
     }];
   });
 }

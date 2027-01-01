@@ -18,7 +18,7 @@ DAYS = {"2026-12-30": {"INR": 64.0, "USD": 0.7}, "2026-12-31": {"INR": 65.0, "US
 TODAY = "2027-01-01"
 US_SCHOOLS = [
     {"id": "nyu", "name": "New York University (NYU)", "officialChannels": ["Flywire", "Convera"]},
-    {"id": "columbia", "name": "Columbia University", "officialChannels": ["PayMyTuition"]},
+    {"id": "westchester", "name": "West Chester University of Pennsylvania", "shortName": "West Chester", "officialChannels": ["PayMyTuition"]},
 ]
 US_DAYS = {"2026-12-31": {"INR": 93.0, "USD": 1.0}}
 
@@ -76,6 +76,10 @@ class Rows(unittest.TestCase):
     def test_schools_match_by_id_or_short_name_without_mixing_up_toronto(self):
         names = ["Toronto", "uoft", "University of Toronto", "Toronto Metropolitan", "laurier"]
         self.assertEqual([up.find_school(n, SCHOOLS) for n in names], ["uoft", "uoft", "uoft", "tmu", "laurier"])
+
+    def test_a_school_can_have_its_own_short_name_in_the_sheet(self):
+        names = ["West Chester", "west chester", "West Chester University of Pennsylvania", "Chester"]
+        self.assertEqual([up.find_school(n, US_SCHOOLS) for n in names], ["westchester"] * 3 + [None])
 
     def test_short_country_names_work(self):
         self.assertEqual(up.COUNTRY_CODES["uae"], "AED")

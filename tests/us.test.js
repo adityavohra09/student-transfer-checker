@@ -15,6 +15,7 @@ const data = {
     { id: 'nyu', name: 'NYU', officialChannels: ['Flywire', 'Convera'], usBankPayment: null },
     { id: 'harvard', name: 'Harvard', officialChannels: ['Convera'], usBankPayment: true },
     { id: 'columbia', name: 'Columbia', officialChannels: ['Flywire', 'PayMyTuition', 'Convera'], usBankPayment: null },
+    { id: 'westchester', name: 'West Chester University of Pennsylvania', shortName: 'West Chester', officialChannels: ['PayMyTuition'], usBankPayment: true },
     { id: 'utaustin', name: 'UT Austin', officialChannels: [], directWire: 'International wire through Texas Global', usBankPayment: null },
   ],
   rates: { sources: { x: { name: 'X', url: 'https://x' } }, days: { [today]: { source: 'x', INR: 65, NGN: 965, USD: 0.7 } }, usdDays: { [today]: { source: 'x', INR: 93, NGN: 1380, USD: 1 } } },
@@ -53,6 +54,18 @@ test('US quotes never reach a Canadian school, or the other way round', () => {
   const columbia = search('columbia').filter((r) => r.kind === 'school');
   equal(columbia.map((r) => [r.name, r.priceType, r.checkedAt]), [['Convera', 'elsewhere', 'NYU'], ['Flywire', 'elsewhere', 'NYU'], ['PayMyTuition', 'unknown', undefined]]);
   has(routeCard(columbia[2], 'INR'), "PayMyTuition prices aren't checked yet.");
+});
+const PAYMYTUITION = {
+  USD: {
+    quotes: [quote('westchester', 'PayMyTuition', 0.0185), quote('westchester', 'PayMyTuition', 0.003, { country: 'GHS', currency: 'USD', option: 'Bank transfer (USD)' })],
+    notOffered: [{ portal: 'PayMyTuition', country: 'UAH', date: today, time: '10:00' }],
+  },
+};
+test('US PayMyTuition prices come from West Chester and are an estimate at Columbia', () => {
+  const at = (id) => search(id, { portals: PAYMYTUITION.USD }).find((r) => r.name === 'PayMyTuition');
+  equal([at('westchester').priceType, at('columbia').priceType], ['checked', 'elsewhere']);
+  near(at('westchester').total, 10000 * 93 * 1.0185, 1e-6);
+  has(routeCard(at('columbia'), 'INR'), 'Estimate: PayMyTuition price checked at West Chester on Dec 31, 2026.');
 });
 test('only banks with a US dollar rate are priced, with US wire costs', () => {
   const list = search('harvard').filter((r) => r.kind === 'own-account');

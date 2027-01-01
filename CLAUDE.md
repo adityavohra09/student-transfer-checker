@@ -27,7 +27,7 @@ I'm a first-year business + computer science student. I want this built, not tau
 - `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `ui/search.js`, `ui/results.js` and `ui/route-card.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules. `destinations.js` picks the Canadian or the US data, so the two never mix.
 - Data files the page loads:
   - `data/schools.json`: each school's accepted payment channels and rules (from my research, last checked Dec 31, 2026)
-  - `data/us-schools.json`: the same for 47 US schools (see "The United States section")
+  - `data/us-schools.json`: the same for 48 US schools (see "The United States section")
   - `data/rates.json`: mid-market rates for 22 currencies, with date and source. `days` is home currency per 1 CAD, `usdDays` is per 1 USD.
   - `data/live-quotes.json`: today's real Wise prices, overwritten daily. `quotes` has 1,000 / 5,000 / 10,000 / 25,000 CAD, `usdQuotes` has 10,000 / 25,000 / 50,000 USD. Other amounts are worked out between those.
   - `data/portal-quotes.json`: school portal prices (Flywire, Convera, PayMyTuition) I check by hand, copied daily from my Google Sheet. Never edit it by hand: change the sheet. `country` is the home currency code. The sheet's `dest_currency` column (CAD or USD) decides whether a row goes under `CAD` or `USD` in the file.
@@ -38,9 +38,10 @@ I'm a first-year business + computer science student. I want this built, not tau
 
 ## The United States section
 - It works like the Canadian one, with US schools, US dollar prices and mid-market rates per 1 USD. In the shared code, `cad` means "the amount the school receives, in the school's own currency".
-- US portal prices use the same pricing order and age labels as Canada, but only from rows with `dest_currency` = USD. A US school never borrows a Canadian price.
+- US portal prices use the same pricing order and age labels as Canada, but only from rows with `dest_currency` = USD. A US school never borrows a Canadian price. US PayMyTuition prices are checked at West Chester University of Pennsylvania, and US Flywire and Convera prices at NYU. Other schools with the same portal show them as an estimate.
+- `shortName` is what the sheet and the estimate note call a school with a long name ("West Chester").
 - The alternative route is sending money to the student's own US bank account, then paying the school by eCheck/ACH.
-- **`usBankPayment` in `us-schools.json`:** `true` only if I confirmed the school takes eCheck/ACH from a US bank account (Harvard, Stanford, MIT, Penn State, UT Dallas, Georgia Tech, Michigan State, Boston University). `null` means not confirmed yet: the route still shows, with a warning, and it is never labelled "Cheapest".
+- **`usBankPayment` in `us-schools.json`:** `true` only if I confirmed the school takes eCheck/ACH from a US bank account (Harvard, Stanford, MIT, Penn State, UT Dallas, Georgia Tech, Michigan State, Boston University, West Chester). `null` means not confirmed yet: the route still shows, with a warning, and it is never labelled "Cheapest".
 - A school with no `officialChannels` yet (UT Austin) says its portals are not checked yet.
 - `recheck` on a school says why its page needs another look. It shows up in the price checklist (University of Washington today).
 - **`usd` on a provider** in `providers.json` is its US dollar price, the same shape as `markup`, with its own `fee` if that differs. No `usd` means the provider is hidden for US schools and listed as not confirmed. Never reuse a Canadian dollar markup for US dollars.

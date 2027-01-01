@@ -26,7 +26,7 @@ class Data(unittest.TestCase):
 
     def test_us_schools_are_complete(self):
         schools = load("us-schools.json")["schools"]
-        self.assertEqual(len(schools), 47)
+        self.assertEqual(len(schools), 48)
         ids = [s["id"] for s in schools + load("schools.json")["schools"]]
         self.assertEqual(len(set(ids)), len(ids), "a link like #nyu must open one school only")
         page = (DATA.parent / "index.html").read_text()
@@ -40,7 +40,7 @@ class Data(unittest.TestCase):
 
     def test_us_bank_payment_is_only_true_where_it_was_confirmed(self):
         schools = load("us-schools.json")["schools"]
-        self.assertEqual({s["id"] for s in schools if s["usBankPayment"]}, {"harvard", "stanford", "mit", "pennstate", "utdallas", "gatech", "msu", "bu"})
+        self.assertEqual({s["id"] for s in schools if s["usBankPayment"]}, {"harvard", "stanford", "mit", "pennstate", "utdallas", "gatech", "msu", "bu", "westchester"})
         self.assertTrue(all(s["usBankPayment"] in (True, None) for s in schools))
 
     def test_the_old_cibc_service_is_noted_but_never_a_channel(self):
@@ -116,6 +116,10 @@ class Data(unittest.TestCase):
         self.assertEqual(ubc["officialChannels"], ["TransferMate"])
         self.assertTrue(ubc["acceptsCanadianBillPayment"])
         self.assertNotIn("TransferMate", {q["portal"] for q in load("portal-quotes.json")["CAD"]["quotes"]})
+
+    def test_us_paymytuition_prices_come_from_west_chester(self):
+        quotes = load("portal-quotes.json")["USD"]["quotes"]
+        self.assertEqual({q["school"] for q in quotes if q["portal"] == "PayMyTuition"}, {"westchester"})
 
     def test_portal_prices_are_complete(self):
         for dest, file in (("CAD", "schools.json"), ("USD", "us-schools.json")):

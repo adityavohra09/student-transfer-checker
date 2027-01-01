@@ -1,6 +1,6 @@
 {
   "lastChecked": "2026-12-31",
-  "note": "US schools. usBankPayment: true = takes eCheck/ACH from a US bank account, null = not confirmed yet. recheck: why the page needs another look. CIBC International Student Pay is left out on purpose: the Purdue, Georgia Tech and Northeastern pages still list it, but CIBC has discontinued it.",
+  "note": "US schools. usBankPayment: true = takes eCheck/ACH from a US bank account, null = not confirmed yet. recheck: why the page needs another look. CIBC International Student Pay is left out on purpose: the Purdue, Georgia Tech and Northeastern pages still list it, but CIBC has discontinued it. shortName: what the Google Sheet and the page call a school with a long name.",
   "schools": [
     {
       "id": "columbia",
@@ -589,6 +589,19 @@
       "lastChecked": "2026-12-31",
       "notes": "No payment portal. International payments go by wire through Texas Global.",
       "directWire": "International wire through Texas Global"
+    },
+    {
+      "id": "westchester",
+      "name": "West Chester University of Pennsylvania",
+      "shortName": "West Chester",
+      "state": "PA",
+      "officialChannels": [
+        "PayMyTuition"
+      ],
+      "usBankPayment": true,
+      "source": "https://www.wcupa.edu/_information/AFA/Fiscal/Bursar/internationalPayments.aspx",
+      "lastChecked": "2026-12-31",
+      "notes": "E-checks from a US bank account have no service fee. Source: wcupa.edu/_information/AFA/Fiscal/Bursar/paymentMethods.aspx"
     }
   ]
 }
