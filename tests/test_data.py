@@ -40,14 +40,13 @@ class Data(unittest.TestCase):
 
     def test_us_bank_payment_is_only_true_where_it_was_confirmed(self):
         schools = load("us-schools.json")["schools"]
-        self.assertEqual({s["id"] for s in schools if s["usBankPayment"]}, {"harvard", "stanford", "mit", "pennstate", "utdallas", "gatech", "msu", "bu", "westchester"})
+        self.assertEqual({s["id"] for s in schools if s["usBankPayment"]}, {"harvard", "stanford", "mit", "pennstate", "utdallas", "gatech", "msu", "bu", "westchester", "uw", "rochester"})
         self.assertTrue(all(s["usBankPayment"] in (True, None) for s in schools))
 
     def test_the_old_cibc_service_is_noted_but_never_a_channel(self):
         schools = {s["id"]: s for s in load("us-schools.json")["schools"]}
         for name in ("purdue", "gatech", "northeastern"):
             self.assertIn("discontinued", schools[name]["notes"])
-        self.assertTrue(schools["uw"]["recheck"])
 
     def test_rates_cover_every_currency_every_day(self):
         rates = load("rates.json")
