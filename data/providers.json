@@ -462,13 +462,13 @@
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.0135,
+        "value": 0.0161,
         "bankRate": 18312.24,
-        "midRate": 18069.1,
-        "midDate": "2026-12-30",
+        "midRate": 18022.5,
+        "midDate": "2026-12-31",
         "sourceName": "Vietcombank exchange rate feed",
         "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
-        "checked": "2026-12-31"
+        "checked": "2027-01-01"
       },
       "fee": {
         "fixed": 0,
