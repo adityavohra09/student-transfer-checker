@@ -143,11 +143,10 @@
         "Flywire",
         "Convera"
       ],
-      "usBankPayment": null,
-      "source": "https://finance.uw.edu/sfs/tuition-fees/pay-tuition-fees",
+      "usBankPayment": true,
+      "source": "https://finance.uw.edu/sfs/tuition/payment",
       "lastChecked": "2026-12-31",
-      "notes": "",
-      "recheck": "The school's page may be out of date."
+      "notes": ""
     },
     {
       "id": "osu",
@@ -403,8 +402,8 @@
       "officialChannels": [
         "Flywire"
       ],
-      "usBankPayment": null,
-      "source": "https://rochester.edu/adminfinance/bursar/?p=1636",
+      "usBankPayment": true,
+      "source": "https://adminfinance.rochester.edu/resources/student-billing-payment/",
       "lastChecked": "2026-12-31",
       "notes": ""
     },

@@ -9,8 +9,8 @@ import check_stale as cs
 FROM = {"source": "https://a"}
 
 
-def quote(country="INR", portal="Flywire", day="2026-12-31", markup=0.02, option="Bank transfer"):
-    return {"country": country, "portal": portal, "school": "uoft", "option": option, "date": day, "markup": markup}
+def quote(country="INR", portal="Flywire", day="2026-12-31", markup=0.02, option="Bank transfer", school="uoft"):
+    return {"country": country, "portal": portal, "school": school, "option": option, "date": day, "markup": markup}
 
 
 class HighMarkups(unittest.TestCase):
@@ -75,6 +75,13 @@ class Report(unittest.TestCase):
         self.assertTrue(text.startswith("# United States"))
         for part in ("US dollar markup", "US dollar fee", "Wise"):
             self.assertIn(part, text)
+
+    def test_a_high_price_seen_at_another_school_is_not_a_typo(self):
+        here = quote("NGN", markup=0.4016, option="Visa", school="laurier")
+        there = quote("NGN", markup=0.4004, option="Visa", school="westchester")
+        self.assertEqual(cs.high_markups({"quotes": [here]}, [here, there]), [])
+        for other in (there | {"markup": 0.25}, there | {"option": "Bank"}, there | {"portal": "Other"}, here):
+            self.assertEqual(len(cs.high_markups({"quotes": [here]}, [here, other])), 1)
 
     def test_schools_marked_for_a_recheck(self):
         text = self.report(schools=[{"name": "University A", "source": "https://a"}, {"name": "University B", "source": "https://b", "recheck": "Page may be old."}])

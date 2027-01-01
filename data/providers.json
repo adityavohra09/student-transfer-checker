@@ -293,7 +293,17 @@
         "source": "https://bankofbaroda.bank.in/business-banking/treasury/forex-card-rates",
         "checked": "2026-12-31"
       },
-      "fee": null
+      "fee": null,
+      "usd": {
+        "value": 0.0008,
+        "bankRate": 93.92,
+        "midRate": 93.8435,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "Bank of Baroda forex card rates",
+        "source": "https://bankofbaroda.bank.in/business-banking/treasury/forex-card-rates",
+        "checked": "2026-12-31"
+      }
     },
     {
       "currency": "INR",
@@ -316,7 +326,24 @@
         "source": "https://www.indusind.bank.in/in/en/personal/rates.html",
         "checked": "2026-12-31"
       },
-      "fee": null
+      "fee": {
+        "fixed": 750,
+        "percent": 0,
+        "sourceName": "IndusInd Bank schedule of charges, January 2026",
+        "source": "https://www.indusind.bank.in/content/dam/indusind-corporate/schedule-of-charges/savings-account/Schedule-of-Charges-Indus-Force.pdf",
+        "checked": "2026-12-31",
+        "note": "₹250 for the transfer plus ₹500 for the SWIFT message, from its Indus Force account price list. Other accounts may differ."
+      },
+      "usd": {
+        "value": 0.0159,
+        "bankRate": 95.34,
+        "midRate": 93.8435,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "IndusInd Bank forex rates",
+        "source": "https://www.indusind.bank.in/in/en/personal/rates.html",
+        "checked": "2026-12-31"
+      }
     },
     {
       "currency": "INR",
@@ -340,7 +367,18 @@
         "checked": "2026-12-31",
         "note": "The rate BookMyForex shows for money transfers. It changes through the day."
       },
-      "fee": null
+      "fee": null,
+      "usd": {
+        "value": 0.0107,
+        "bankRate": 94.53,
+        "midRate": 93.53,
+        "midDate": "2027-01-01",
+        "midSource": "the interbank rate on the same page",
+        "sourceName": "BookMyForex USD rate page",
+        "source": "https://www.bookmyforex.com/us-dollar/rates/",
+        "checked": "2026-12-31",
+        "note": "The rate BookMyForex shows for money transfers. It changes through the day."
+      }
     },
     {
       "currency": "CNY",
