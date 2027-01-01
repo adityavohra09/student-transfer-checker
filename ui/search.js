@@ -24,11 +24,11 @@ export function setupSearch(views) {
   const showDestination = () => {
     const { dest, schools } = view();
     const country = fields.corridor.value || state.corridor;
-    fields.corridor.innerHTML = listedCorridors(view(), todayIso())
+    fields.corridor.innerHTML = '<option value="">Choose country</option>' + listedCorridors(view(), todayIso())
       .map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`)
       .join('');
     if ([...fields.corridor.options].some((option) => option.value === country)) fields.corridor.value = country;
-    fields.school.innerHTML = '<option value="">Choose your school</option>' + [...schools]
+    fields.school.innerHTML = '<option value="">Choose school</option>' + [...schools]
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
       .join('');
@@ -46,7 +46,9 @@ export function setupSearch(views) {
     byId('funding-box').hidden = !data.providers.taxes.some((tax) => tax.currency === code && tax.kind === 'upfront');
     byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
     byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
-    form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code; });
+    form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code || 'your currency'; });
+    form.querySelector('.amount').style.setProperty('--chars', Math.max(fields.amount.value.length, 3));
+    form.querySelector('.due-box').classList.toggle('unset', !fields.due.value);
     byId('reference').innerHTML = referenceText(data, code, parseAmount(fields.amount.value));
   };
   form.addEventListener('input', ({ target }) => {
@@ -117,6 +119,7 @@ function readSearch(form, rates) {
   const errors = {};
   const cadAmount = parseAmount(amount.value);
   if (!(cadAmount > 0)) errors.amount = 'Enter an amount in numbers, for example 10,000.';
+  if (!corridor.value) errors.corridor = "Choose the country you're paying from.";
   if (!school.value) errors.school = 'Choose your school.';
   if (due.value && due.value < todayIso()) errors.due = 'This date has passed. Choose today or later.';
 
@@ -129,7 +132,7 @@ function readSearch(form, rates) {
   if (quoteType.value === 'rate' && (rateField.value.trim() || fee.value.trim())) {
     const quotedRate = parseAmount(rateField.value);
     const quotedFee = fee.value.trim() ? parseAmount(fee.value) : 0;
-    const reference = rateOn(rates, corridor.value, todayIso());
+    const reference = corridor.value ? rateOn(rates, corridor.value, todayIso()) : null;
     if (!(quotedRate > 0)) errors.rate = 'Enter the rate in numbers, for example 66.9.';
     if (quotedFee === null) errors.fee = 'Enter the fee in numbers, or leave it empty.';
     if (quotedRate > 0 && quotedFee !== null && cadAmount > 0 && reference) {
@@ -151,10 +154,13 @@ function showErrors(form, errors) {
     if (errors[input.name]) input.setAttribute('aria-invalid', 'true');
     else input.removeAttribute('aria-invalid');
   }
-  form.querySelector('[aria-invalid=true]')?.focus();
+  const first = form.querySelector('[aria-invalid=true]');
+  if (first?.closest('#quote-row')) byId('quote-row').open = true;
+  first?.focus();
 }
 
 function referenceText(data, code, amount) {
+  if (!code) return "Choose a country to see today's mid-market rate.";
   const reference = referenceRate({ ...data, corridor: code, today: todayIso() });
   if (!reference) return `We don't have a recent mid-market rate for ${findCorridor(code).name}.`;
   const { mid, date, source } = reference;

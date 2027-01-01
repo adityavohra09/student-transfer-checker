@@ -10,7 +10,7 @@ export function schoolItem(school) {
 
 export function setupSchoolPages({ schools, usSchools }) {
   const title = document.title;
-  const headings = { CAD: byId('page-title').textContent, USD: 'Find the cheapest way to pay US tuition from abroad' };
+  const heading = byId('page-heading').textContent;
   const all = [...schools, ...usSchools];
 
   for (const [id, list] of [['school-list', schools], ['us-school-list', usSchools]]) {
@@ -19,7 +19,8 @@ export function setupSchoolPages({ schools, usSchools }) {
 
   const show = () => {
     const school = findSchool(all, state.schoolId);
-    byId('page-title').textContent = school ? `Paying ${school.name} from abroad` : headings[state.dest];
+    byId('page-heading').textContent = school ? `Paying ${school.name} from abroad.` : heading;
+    byId('home').classList.toggle('linked', Boolean(school)); // on a phone, go straight to the form
     document.title = school ? `${school.name}: true cost of paying from abroad` : title;
     byId('school').value = state.schoolId;
     if (school) byId('no-school').hidden = true;

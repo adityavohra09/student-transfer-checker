@@ -9,6 +9,7 @@ import { setupMethods } from './ui/methods.js';
 import { setupYear } from './ui/year.js';
 import { setupSavings } from './ui/savings.js';
 import { setupSchoolPages } from './ui/school-pages.js';
+import { setupGlobe } from './ui/globe.js';
 import { setupViews } from './ui/views.js';
 
 loadAnalytics();
@@ -39,6 +40,7 @@ try {
   setupYear();
   setupSavings();
   setupSchoolPages(data);
+  setupGlobe(views);
 } catch (error) {
   console.error(error);
   document.getElementById('load-error').hidden = false;

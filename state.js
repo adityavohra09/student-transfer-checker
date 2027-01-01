@@ -1,7 +1,7 @@
 // The last search, shared by every part of the page.
 export const state = {
   dest: 'CAD', // where the school is: 'CAD' for Canada, 'USD' for the United States
-  corridor: 'INR',
+  corridor: '', // the country's currency code, or empty before the first search
   schoolId: '',
   cad: 10000, // the amount the school receives, in the dest currency
   dueDate: '',

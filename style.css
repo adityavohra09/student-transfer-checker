@@ -151,7 +151,7 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 6px 0 2px; border-radius: 12px; }
 .amount:focus-within { outline: 2px solid var(--accent); }
 .amount span { font-size: 28px; font-weight: 500; color: var(--sec); }
-.amount input { width: 236px; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; font-size: 64px; font-weight: 500; line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.amount input { --size: min(64px, calc((100vw - 110px) / var(--chars, 6) / .56)); width: calc(var(--chars, 6) * .56em + 6px); min-width: 0; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; font-size: var(--size); font-weight: 500; line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .presets { text-align: left; }
 .presets .hint { min-height: 2.8em; }
 .optional { color: var(--sec); font-weight: 400; }
@@ -393,6 +393,7 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
   .search-box h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .amount-box { text-align: left; }
   .amount { justify-content: flex-start; }
+  .amount input { --size: min(64px, calc(290px / var(--chars, 6) / .56)); }
   .home .caps { display: block; grid-row: 3; margin-top: 80px; padding: 0; }
   .fact { display: flex; align-items: center; min-height: 360px; }
   .fact > div { max-width: 480px; padding: 24px; margin-left: -24px; background: none; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
