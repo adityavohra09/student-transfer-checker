@@ -5,6 +5,10 @@
     {
       "id": "laurier",
       "name": "Wilfrid Laurier University",
+      "aliases": [
+        "wlu",
+        "wilfridlaurier"
+      ],
       "province": "ON",
       "officialChannels": [
         "PayMyTuition"
@@ -18,6 +22,10 @@
     {
       "id": "uoft",
       "name": "University of Toronto",
+      "aliases": [
+        "toronto",
+        "utoronto"
+      ],
       "province": "ON",
       "officialChannels": [
         "Convera",
@@ -32,6 +40,9 @@
     {
       "id": "waterloo",
       "name": "University of Waterloo",
+      "aliases": [
+        "uwaterloo"
+      ],
       "province": "ON",
       "officialChannels": [
         "Convera"
@@ -46,6 +57,9 @@
     {
       "id": "mcmaster",
       "name": "McMaster University",
+      "aliases": [
+        "mac"
+      ],
       "province": "ON",
       "officialChannels": [
         "Convera",
@@ -68,6 +82,10 @@
     {
       "id": "western",
       "name": "Western University",
+      "aliases": [
+        "uwo",
+        "westernu"
+      ],
       "province": "ON",
       "officialChannels": [
         "Convera"
@@ -81,6 +99,9 @@
     {
       "id": "queens",
       "name": "Queen's University",
+      "aliases": [
+        "queensu"
+      ],
       "province": "ON",
       "officialChannels": [
         "PayMyTuition",
@@ -95,6 +116,9 @@
     {
       "id": "uottawa",
       "name": "University of Ottawa",
+      "aliases": [
+        "ottawa"
+      ],
       "province": "ON",
       "officialChannels": [
         "Convera",
@@ -111,6 +135,9 @@
     {
       "id": "york",
       "name": "York University",
+      "aliases": [
+        "yorku"
+      ],
       "province": "ON",
       "officialChannels": [
         "Flywire",
@@ -125,6 +152,10 @@
     {
       "id": "tmu",
       "name": "Toronto Metropolitan University",
+      "aliases": [
+        "ryerson",
+        "torontomet"
+      ],
       "province": "ON",
       "officialChannels": [
         "Convera",
@@ -139,6 +170,9 @@
     {
       "id": "guelph",
       "name": "University of Guelph",
+      "aliases": [
+        "uguelph"
+      ],
       "province": "ON",
       "officialChannels": [
         "PayMyTuition",
@@ -153,6 +187,9 @@
     {
       "id": "carleton",
       "name": "Carleton University",
+      "aliases": [
+        "carletonu"
+      ],
       "province": "ON",
       "officialChannels": [
         "Convera",
@@ -194,6 +231,10 @@
     {
       "id": "umontreal",
       "name": "Université de Montréal",
+      "aliases": [
+        "montreal",
+        "udem"
+      ],
       "province": "QC",
       "officialChannels": [
         "Convera",
@@ -208,6 +249,9 @@
     {
       "id": "ubc",
       "name": "University of British Columbia",
+      "aliases": [
+        "britishcolumbia"
+      ],
       "province": "BC",
       "officialChannels": [
         "TransferMate"
@@ -221,6 +265,9 @@
     {
       "id": "sfu",
       "name": "Simon Fraser University",
+      "aliases": [
+        "simonfraser"
+      ],
       "province": "BC",
       "officialChannels": [
         "Flywire"
@@ -234,6 +281,9 @@
     {
       "id": "uvic",
       "name": "University of Victoria",
+      "aliases": [
+        "victoria"
+      ],
       "province": "BC",
       "officialChannels": [
         "Convera"
@@ -247,6 +297,9 @@
     {
       "id": "ualberta",
       "name": "University of Alberta",
+      "aliases": [
+        "alberta"
+      ],
       "province": "AB",
       "officialChannels": [
         "Convera",
@@ -261,6 +314,9 @@
     {
       "id": "ucalgary",
       "name": "University of Calgary",
+      "aliases": [
+        "calgary"
+      ],
       "province": "AB",
       "officialChannels": [
         "Flywire",
@@ -276,6 +332,10 @@
     {
       "id": "usask",
       "name": "University of Saskatchewan",
+      "aliases": [
+        "sask",
+        "saskatchewan"
+      ],
       "province": "SK",
       "officialChannels": [
         "Flywire"
@@ -289,6 +349,9 @@
     {
       "id": "umanitoba",
       "name": "University of Manitoba",
+      "aliases": [
+        "manitoba"
+      ],
       "province": "MB",
       "officialChannels": [
         "PayMyTuition",
@@ -304,6 +367,9 @@
     {
       "id": "dal",
       "name": "Dalhousie University",
+      "aliases": [
+        "dalhousie"
+      ],
       "province": "NS",
       "officialChannels": [
         "Convera"

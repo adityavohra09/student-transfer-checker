@@ -33,6 +33,9 @@
     {
       "id": "nyu",
       "name": "New York University (NYU)",
+      "aliases": [
+        "newyorkuniversity"
+      ],
       "state": "NY",
       "officialChannels": [
         "Flywire",
@@ -59,6 +62,10 @@
     {
       "id": "bu",
       "name": "Boston University",
+      "aliases": [
+        "bostonu",
+        "bostonuniversity"
+      ],
       "state": "MA",
       "officialChannels": [
         "Flywire",
@@ -72,6 +79,9 @@
     {
       "id": "berkeley",
       "name": "UC Berkeley",
+      "aliases": [
+        "ucberkeley"
+      ],
       "state": "CA",
       "officialChannels": [
         "Flywire",
@@ -98,6 +108,10 @@
     {
       "id": "uci",
       "name": "UC Irvine",
+      "aliases": [
+        "ucirvine",
+        "irvine"
+      ],
       "state": "CA",
       "officialChannels": [
         "Flywire",
@@ -124,6 +138,9 @@
     {
       "id": "ucsd",
       "name": "UC San Diego",
+      "aliases": [
+        "sandiego"
+      ],
       "state": "CA",
       "officialChannels": [
         "Flywire",
@@ -138,6 +155,9 @@
     {
       "id": "uw",
       "name": "University of Washington",
+      "aliases": [
+        "washington"
+      ],
       "state": "WA",
       "officialChannels": [
         "Flywire",
@@ -151,6 +171,9 @@
     {
       "id": "osu",
       "name": "Ohio State University",
+      "aliases": [
+        "ohiostate"
+      ],
       "state": "OH",
       "officialChannels": [
         "Flywire",
@@ -203,6 +226,9 @@
     {
       "id": "illinois",
       "name": "University of Illinois Urbana-Champaign",
+      "aliases": [
+        "uiuc"
+      ],
       "state": "IL",
       "officialChannels": [
         "Flywire",
@@ -242,6 +268,9 @@
     {
       "id": "asu",
       "name": "Arizona State University",
+      "aliases": [
+        "arizonastate"
+      ],
       "state": "AZ",
       "officialChannels": [
         "Flywire"
@@ -254,6 +283,9 @@
     {
       "id": "pennstate",
       "name": "Penn State University",
+      "aliases": [
+        "psu"
+      ],
       "state": "PA",
       "officialChannels": [
         "Flywire"
@@ -278,6 +310,9 @@
     {
       "id": "tamu",
       "name": "Texas A&M University",
+      "aliases": [
+        "texasam"
+      ],
       "state": "TX",
       "officialChannels": [
         "Flywire"
@@ -302,6 +337,9 @@
     {
       "id": "unc",
       "name": "University of North Carolina at Chapel Hill",
+      "aliases": [
+        "chapelhill"
+      ],
       "state": "NC",
       "officialChannels": [
         "Flywire"
@@ -326,6 +364,9 @@
     {
       "id": "cmu",
       "name": "Carnegie Mellon University",
+      "aliases": [
+        "carnegiemellon"
+      ],
       "state": "PA",
       "officialChannels": [
         "Flywire"
@@ -338,6 +379,9 @@
     {
       "id": "umich",
       "name": "University of Michigan",
+      "aliases": [
+        "michigan"
+      ],
       "state": "MI",
       "officialChannels": [
         "Flywire"
@@ -350,6 +394,9 @@
     {
       "id": "msu",
       "name": "Michigan State University",
+      "aliases": [
+        "michiganstate"
+      ],
       "state": "MI",
       "officialChannels": [
         "Flywire"
@@ -374,6 +421,9 @@
     {
       "id": "ucsb",
       "name": "UC Santa Barbara",
+      "aliases": [
+        "santabarbara"
+      ],
       "state": "CA",
       "officialChannels": [
         "Flywire"
@@ -422,6 +472,9 @@
     {
       "id": "uconn",
       "name": "University of Connecticut (UConn)",
+      "aliases": [
+        "connecticut"
+      ],
       "state": "CT",
       "officialChannels": [
         "Flywire"
@@ -434,6 +487,9 @@
     {
       "id": "uga",
       "name": "University of Georgia",
+      "aliases": [
+        "georgia"
+      ],
       "state": "GA",
       "officialChannels": [
         "Flywire"
@@ -484,6 +540,9 @@
     {
       "id": "gatech",
       "name": "Georgia Tech",
+      "aliases": [
+        "georgiatech"
+      ],
       "state": "GA",
       "officialChannels": [
         "Flywire",
@@ -521,6 +580,9 @@
     {
       "id": "ucr",
       "name": "UC Riverside",
+      "aliases": [
+        "riverside"
+      ],
       "state": "CA",
       "officialChannels": [
         "Convera"
@@ -545,6 +607,9 @@
     {
       "id": "unm",
       "name": "University of New Mexico",
+      "aliases": [
+        "newmexico"
+      ],
       "state": "NM",
       "officialChannels": [
         "Convera"
@@ -557,6 +622,9 @@
     {
       "id": "upenn",
       "name": "University of Pennsylvania",
+      "aliases": [
+        "penn"
+      ],
       "state": "PA",
       "officialChannels": [
         "PayMyTuition"
@@ -581,6 +649,9 @@
     {
       "id": "utaustin",
       "name": "University of Texas at Austin",
+      "aliases": [
+        "austin"
+      ],
       "state": "TX",
       "officialChannels": [],
       "usBankPayment": null,
@@ -592,6 +663,9 @@
     {
       "id": "westchester",
       "name": "West Chester University of Pennsylvania",
+      "aliases": [
+        "wcupa"
+      ],
       "shortName": "West Chester",
       "state": "PA",
       "officialChannels": [

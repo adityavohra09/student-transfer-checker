@@ -1,6 +1,6 @@
-// One view per school, opened by links like #laurier or #nyu.
+// One view per school, opened by links like #laurier, #ottawa or #nyu.
 import { byId, escapeHtml, link } from '../html.js';
-import { findSchool } from '../schools.js';
+import { findSchool, readSchoolLink } from '../schools.js';
 import { state, setState, onChange } from '../state.js';
 
 export function schoolItem(school) {
@@ -22,6 +22,7 @@ export function setupSchoolPages({ schools, usSchools }) {
     byId('page-title').textContent = school ? `Paying ${school.name} from abroad` : headings[state.dest];
     document.title = school ? `${school.name}: true cost of paying from abroad` : title;
     byId('school').value = state.schoolId;
+    if (school) byId('no-school').hidden = true;
     // Keep the address in step with the search, without adding to the back button.
     const onSearch = !byId('search').hidden;
     if (!school && onSearch && findSchool(all, location.hash.slice(1))) history.replaceState(null, '', location.pathname);
@@ -29,7 +30,9 @@ export function setupSchoolPages({ schools, usSchools }) {
   };
 
   const openLinkedSchool = () => {
-    const school = findSchool(all, location.hash.slice(1));
+    const { school, unknown } = readSchoolLink(all, location.hash, byId);
+    if (unknown) setState({ schoolId: '', quote: null, routes: null }); // never keep showing the last school
+    byId('no-school').hidden = !unknown;
     if (!school) return; // a tab such as #receipt
     setState({ dest: usSchools.includes(school) ? 'USD' : 'CAD', schoolId: school.id, routes: null });
     byId('page-title').focus({ preventScroll: true });

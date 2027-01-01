@@ -109,6 +109,14 @@ class Data(unittest.TestCase):
         self.assertGreaterEqual(bank["markup"]["checked"], "2027-01-01")
         self.assertTrue(bank["markup"]["source"].startswith("https://www.sc.com/np/"))
 
+    def test_no_two_schools_share_a_link(self):
+        links = ["receipt", "methods", "year", "schools", "about", "main", "search", "results"]
+        for school in load("schools.json")["schools"] + load("us-schools.json")["schools"]:
+            links += [school["id"], *school.get("aliases", [])]
+        self.assertEqual(sorted(links), sorted(set(links)))
+        for link in links:
+            self.assertRegex(link, "^[a-z0-9]+$")
+
     def test_every_provider_appears_once(self):
         names = [(p["currency"], p["name"]) for p in load("providers.json")["providers"]]
         self.assertEqual(len(names), len(set(names)))

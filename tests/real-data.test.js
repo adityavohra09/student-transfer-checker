@@ -1,6 +1,7 @@
 // Runs searches on the real data files, to catch problems made-up data would hide.
 import { test, equal, finish } from './check.js';
 import { dataFor } from '../destinations.js';
+import { readSchoolLink } from '../schools.js';
 import { findRoutes, listedCorridors } from '../routes.js';
 import schools from '../data/schools.json' with { type: 'json' };
 import usSchools from '../data/us-schools.json' with { type: 'json' };
@@ -45,6 +46,11 @@ test('West Chester from India and Laurier from Nepal start with a complete price
     equal([routes[0].feeKnown, routes[0].badges.includes('Cheapest')], [true, true]);
     equal(routes.find((r) => r.name === unknownFee)?.feeKnown ?? false, false);
   }
+});
+test('common school names open the right school', () => {
+  const all = [...data.schools, ...data.usSchools];
+  const expected = { ottawa: 'uottawa', calgary: 'ucalgary', toronto: 'uoft', uoft: 'uoft', alberta: 'ualberta', manitoba: 'umanitoba', montreal: 'umontreal', victoria: 'uvic', sask: 'usask', laurier: 'laurier', uiuc: 'illinois', penn: 'upenn' };
+  for (const [name, id] of Object.entries(expected)) equal([name, readSchoolLink(all, `#${name}`, () => false).school?.id], [name, id]);
 });
 
 finish('real-data');

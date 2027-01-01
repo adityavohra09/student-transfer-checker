@@ -5,6 +5,21 @@ export function findSchool(schools, id) {
   return schools.find((school) => school.id === id) ?? null;
 }
 
+// '#U-Ottawa' and '#montréal' become 'uottawa' and 'montreal'.
+function linkName(hash) {
+  let text = hash.slice(1);
+  try { text = decodeURIComponent(text); } catch { /* keep a badly typed link as it is */ }
+  return text.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// Reads a link such as #laurier or #ottawa. isPagePart says whether a name is a tab or another part of the page.
+// unknown is true for a link that leads nowhere.
+export function readSchoolLink(schools, hash, isPagePart) {
+  const name = linkName(hash);
+  const school = schools.find((s) => s.id === name || s.aliases?.includes(name)) ?? null;
+  return { school, unknown: !school && hash.length > 1 && !isPagePart(hash.slice(1)) };
+}
+
 export function wireRule(accepted, fee) {
   if (accepted === null) return 'Not stated by the school';
   if (accepted && fee) return `Accepted, with a ${cad(fee.charge)} charge`;
