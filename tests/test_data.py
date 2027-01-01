@@ -73,8 +73,10 @@ class Data(unittest.TestCase):
             numbers.append(provider["availableToResidents"])
         for provider in data["providers"]:
             self.assertIn(provider["type"], {"bank", "app", "exchange"})
-            self.assertTrue(-0.02 < provider["markup"]["value"] < 0.15, provider["name"])
-            numbers += [provider["markup"]] + ([provider["fee"]] if provider["fee"] else [])
+            self.assertTrue(provider["markup"] or provider.get("usd"), provider["name"])
+            if provider["markup"]:
+                self.assertTrue(-0.02 < provider["markup"]["value"] < 0.15, provider["name"])
+            numbers += [number for number in (provider["markup"], provider["fee"]) if number]
             if "usd" in provider:
                 self.assertTrue(-0.02 < provider["usd"]["value"] < 0.15, provider["name"])
                 numbers += [provider["usd"]] + ([provider["usd"]["fee"]] if provider["usd"].get("fee") else [])
@@ -101,6 +103,12 @@ class Data(unittest.TestCase):
                 counts[provider["currency"]] = counts.get(provider["currency"], 0) + 1
         for currency in ("PHP", "VND", "KES", "KRW", "GHS", "NPR", "CNY", "HKD"):
             self.assertGreaterEqual(counts.get(currency, 0), 1, currency)
+
+    def test_us_bound_students_have_five_options(self):
+        data, live = load("providers.json"), load("live-quotes.json")["usdQuotes"]
+        for currency in ("AED", "INR", "KRW", "GHS", "EUR", "KES"):
+            banks = [p for p in data["providers"] if p["currency"] == currency and "usd" in p]
+            self.assertGreaterEqual(len(banks) + len(live.get(currency, {})), 5, currency)
 
     def test_every_country_with_two_full_prices_can_be_chosen(self):
         data, quotes = load("providers.json"), load("live-quotes.json")["quotes"]

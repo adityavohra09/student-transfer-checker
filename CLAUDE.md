@@ -44,7 +44,7 @@ I'm a first-year business + computer science student. I want this built, not tau
 - **`usBankPayment` in `us-schools.json`:** `true` only if I confirmed the school takes eCheck/ACH from a US bank account (Harvard, Stanford, MIT, Penn State, UT Dallas, Georgia Tech, Michigan State, Boston University, West Chester, University of Washington, Rochester). `null` means not confirmed yet: the route still shows, with a warning, and it is never labelled "Cheapest".
 - A school with no `officialChannels` yet (UT Austin) says its portals are not checked yet.
 - `recheck` on a school says why its page needs another look. It shows up in the price checklist (none today).
-- **`usd` on a provider** in `providers.json` is its US dollar price, the same shape as `markup`, with its own `fee` if that differs. No `usd` means the provider is hidden for US schools and listed as not confirmed. Never reuse a Canadian dollar markup for US dollars.
+- **`usd` on a provider** in `providers.json` is its US dollar price, the same shape as `markup`, with its own `fee` if that differs. No `usd` means the provider is hidden for US schools and listed as not confirmed. Never reuse a Canadian dollar markup for US dollars. `markup: null` is the reverse (CalBank, Fidelity Bank Ghana): the provider only shows for US schools.
 - `usIncomingWire`: what US banks charge to receive a wire (US$15, range US$0 to US$15).
 - The United States is never in the home country list when studying in the US.
 
@@ -94,8 +94,8 @@ Every card has one label:
 `availableToResidents`: a provider only shows if we confirmed that people living in that country can send money with it. Wise is hidden for China because mainland Chinese citizens can't use it.
 
 - **Never guess a number.** If there is no public source, add it to `noPrice` in `providers.json` instead, with the reason. `dest` says which list shows it: none for Canada only, `"USD"` for the US only, `"all"` for both.
-- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG) have `fee: null` and a note saying why.
-- **Korean banks** are measured against their own base rate for the day, because that is how they publish their margin.
+- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG, CalBank, Revolut in France, and the UAE providers except Emirates NBD) have `fee: null` and a note saying why.
+- **Korean banks** are measured against their own base rate for the day, because that is how they publish their margin. NongHyup publishes the margin itself (0.97% for US dollars, 1% for Canadian), halved online.
 
 ## Which countries are listed
 - `listedCorridors()` in `routes.js` decides: a portal price from the last 60 days, OR at least 2 other options with a rate and a fee. Countries come and go by themselves.

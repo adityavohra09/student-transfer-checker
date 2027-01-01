@@ -35,11 +35,17 @@ test('the GIC amount is only offered for Canada', () => {
 test('the gaps list what is missing for the chosen destination', () => {
   const where = { source: 'https://s', checked: '2026-12-31' };
   const providers = {
-    providers: [{ currency: 'INR', name: 'SBI', usd: {} }, { currency: 'INR', name: 'ICICI' }, { currency: 'CNY', name: 'BOC' }],
+    providers: [{ currency: 'INR', name: 'SBI', markup: {}, usd: {} }, { currency: 'INR', name: 'ICICI', markup: {} }, { currency: 'CNY', name: 'BOC', markup: {} }],
     noPrice: [{ currency: 'INR', name: 'HDFC', why: 'No CAD rate.', ...where }, { currency: 'INR', name: 'Axis', why: 'No USD rate.', dest: 'USD', ...where }, { currency: 'INR', name: 'Wise', why: 'Closed.', dest: 'all', ...where }],
   };
   equal(gapList(providers, 'INR', 'CAD').map((g) => g.name), ['HDFC', 'Wise']);
   equal(gapList(providers, 'INR', 'USD').map((g) => [g.name, g.why]), [['Axis', 'No USD rate.'], ['Wise', 'Closed.'], ['ICICI', "We haven't confirmed a US dollar rate yet."]]);
+});
+
+test('a bank with only a US dollar rate is a gap for Canada, not for the US', () => {
+  const providers = { noPrice: [], providers: [{ currency: 'GHS', name: 'CalBank', markup: null, usd: {} }] };
+  equal(gapList(providers, 'GHS', 'USD'), []);
+  equal(gapList(providers, 'GHS', 'CAD').map((g) => [g.name, g.why]), [['CalBank', "We haven't confirmed a Canadian dollar rate yet."]]);
 });
 
 finish('us-page');

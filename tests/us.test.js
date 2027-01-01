@@ -34,6 +34,7 @@ const data = {
     ],
   },
 };
+data.providers.providers.push({ currency: 'INR', name: 'USD only bank', type: 'bank', availableToResidents: yes, markup: null, usd: { value: 0.02, ...from }, fee: null });
 const search = (id, changes = {}, dest = 'USD') => {
   const view = dataFor(data, dest);
   return findRoutes({ ...view, school: view.schools.find((s) => s.id === id), corridor: 'INR', cad: 10000, quote: null, today, ...changes });
@@ -74,7 +75,7 @@ test('a card charged only in US dollars never says cheapest', () => {
 });
 test('only banks with a US dollar rate are priced, with US wire costs', () => {
   const list = search('harvard').filter((r) => r.kind === 'own-account');
-  equal(list.map((r) => r.name), ['Wise', 'Both bank']);
+  equal(list.map((r) => r.name), ['Wise', 'Both bank', 'USD only bank']);
   near(list[1].total, (10000 + 25 + 10) * 93 * 1.01 + 930, 1e-6);
   has(routeCard(list[1], 'INR'), "Your US bank's incoming wire fee (typical)");
   has(routeCard(list[1], 'INR'), 'Usually US$0 to US$16.');
@@ -116,6 +117,12 @@ test('Nigeria is warned about a US account, not a Canadian one', () => {
 test('the US list follows US prices, and never includes the United States', () => {
   equal(listedCorridors(dataFor(data, 'USD'), today).map((c) => c.code), ['INR', 'NGN']);
   equal(listedCorridors(dataFor(data, 'CAD'), today).map((c) => c.code), ['INR']);
+});
+
+test('a bank with only a US dollar rate never shows for Canada', () => {
+  const names = (dest) => dataFor(data, dest).providers.providers.map((p) => p.name);
+  equal(names('CAD'), ['CAD only bank', 'Both bank']);
+  equal(names('USD'), ['Both bank', 'USD only bank']);
 });
 
 finish('us');

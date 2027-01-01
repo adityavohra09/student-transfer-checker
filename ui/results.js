@@ -96,8 +96,9 @@ function showCountryNote() {
 // What we couldn't price for this country: gaps we wrote down, and for the US, banks with only a Canadian dollar rate.
 export function gapList({ noPrice, providers }, currency, dest) {
   const known = noPrice.filter((item) => item.currency === currency && [dest, 'all'].includes(item.dest ?? 'CAD'));
-  const cadOnly = dest === 'USD' ? providers.filter((p) => p.currency === currency && !p.usd).map((p) => p.name) : [];
-  return cadOnly.length ? [...known, { name: cadOnly.join(', '), why: "We haven't confirmed a US dollar rate yet." }] : known;
+  const unpriced = providers.filter((p) => p.currency === currency && !(dest === 'USD' ? p.usd : p.markup)).map((p) => p.name);
+  const dollars = dest === 'USD' ? 'US' : 'Canadian';
+  return unpriced.length ? [...known, { name: unpriced.join(', '), why: `We haven't confirmed a ${dollars} dollar rate yet.` }] : known;
 }
 
 function showGaps(providers) {
