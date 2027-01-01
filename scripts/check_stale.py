@@ -11,6 +11,7 @@ from update_providers import COUNTRIES
 DATA = Path(__file__).parent.parent / "data"
 MAX_AGE = 30
 HIGH_MARKUP = 0.2
+SAME_MARKUP = 0.02
 WEEKLY = {"INR", "CNY"}
 COUNTRY_NAMES = {code: name for name, code in COUNTRIES.items()}
 
@@ -62,11 +63,19 @@ def old_numbers(providers, live, today, dest="CAD"):
     return lines
 
 
-def high_markups(portals):
-    """Portal prices so far above mid-market that a typing mistake is possible."""
+def seen_elsewhere(quote, others):
+    """True if another school shows nearly the same markup for the same option, so it can't be a typing mistake."""
+    same = ("portal", "country", "option")
+    return any(
+        o["school"] != quote["school"] and all(o[key] == quote[key] for key in same) and abs(o["markup"] - quote["markup"]) <= SAME_MARKUP
+        for o in others)
+
+
+def high_markups(portals, others=()):
+    """Portal prices so far above mid-market that a typing mistake is possible. others: every quote, for both destinations."""
     return [
         f"- [ ] **{COUNTRY_NAMES[q['country']]} · {q['portal']}** at {q['school']}: {q['option']} is {q['markup']:.2%} above mid-market, checked {q['date']}"
-        for q in portals["quotes"] if q["markup"] > HIGH_MARKUP
+        for q in portals["quotes"] if q["markup"] > HIGH_MARKUP and not seen_elsewhere(q, others)
     ]
 
 
@@ -90,7 +99,7 @@ def report(providers, live, portals, us_schools, today):
         sections = [
             ("Portal prices that are due (India and China every Monday, other countries on the first Monday of the month). Add new rows to the Google Sheet.", overdue_portals(portals[dest], today)),
             ("Prices more than 30 days old. Check each source, then update `data/providers.json`.", old_numbers(providers, live[quotes], today, dest)),
-            ("Portal prices above 20%. Check them for typing mistakes in the Google Sheet.", high_markups(portals[dest])),
+            ("Portal prices above 20%. Check them for typing mistakes in the Google Sheet.", high_markups(portals[dest], portals["CAD"]["quotes"] + portals["USD"]["quotes"])),
             ("Schools to check again. Then remove `recheck` in `data/us-schools.json`.", [f"- [ ] **{s['name']}**: {s['recheck']} {s['source']}" for s in schools if s.get("recheck")]),
         ]
         parts = [f"{heading}\n\n" + "\n".join(lines) for heading, lines in sections if lines]
