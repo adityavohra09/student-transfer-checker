@@ -121,6 +121,7 @@ details ol { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
 .costs { margin: 0; font-variant-numeric: tabular-nums; }
 .costs > div { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; }
 .costs dd { margin: 0; white-space: nowrap; }
+.costs.options dd { white-space: normal; text-align: right; }
 .costs .missing { color: var(--warn); }
 .costs .sum { border-top: 1px solid var(--line); margin-top: .3rem; padding-top: .5rem; font-weight: 700; }
 .card .upfront { margin-top: .6rem; padding: .6rem .8rem; background: #e9f0f8; border-radius: 8px; font-size: .925rem; }

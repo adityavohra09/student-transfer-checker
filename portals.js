@@ -1,5 +1,6 @@
 // Looks up what a school's payment portal charges, from the prices we check by hand.
 import { daysBetween } from './dates.js';
+import { cad as cadText } from './format.js';
 
 const FRESH_DAYS = 35;
 const MAX_DAYS = 60;
@@ -28,4 +29,25 @@ export function portalPrice({ schoolId, portal, country, portals, today }) {
     checkedAt: own.length ? null : newest.school,
     options,
   };
+}
+
+const CATEGORY_NAMES = { online_banking: 'Online banking', bank_transfer: 'Bank transfer', card: 'Card', in_person: 'In person' };
+
+// Keeps the portal's own name, and adds what kind of payment it is if the name doesn't say so.
+export function optionName({ option, category }) {
+  const kind = CATEGORY_NAMES[category];
+  return !kind || new RegExp(`\\b${kind}`, 'i').test(option) ? option : `${kind} (${option})`;
+}
+
+// What each option costs compared with the first (cheapest) one.
+export function optionLines(options, cad) {
+  const [best] = options;
+  const bestName = CATEGORY_NAMES[best.category]?.toLowerCase() ?? best.option;
+  return options.map((option) => {
+    const extraCad = cad * (option.markup - best.markup);
+    let extra = extraCad < 1 ? 'Same price' : `${cadText(Math.round(extraCad))} more than ${bestName}`;
+    if (option === best) extra = 'Cheapest';
+    if (option.currency !== best.currency) extra = `Charged in ${option.currency}. Your bank's cost of buying ${option.currency} comes on top`;
+    return { name: optionName(option), extra, checked: option.date === best.date ? null : option.date };
+  });
 }

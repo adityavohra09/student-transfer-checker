@@ -1,5 +1,6 @@
 // One result: what it costs, how long it takes and how it works.
 import { escapeHtml, link } from '../html.js';
+import { optionLines, optionName } from '../portals.js';
 import { cad, day, home, percent, rate } from '../format.js';
 
 const METHODS = { school: "Your school's portal", app: 'Transfer app', bank: 'Bank', exchange: 'Exchange house or forex service' };
@@ -65,6 +66,16 @@ function unknownPrice({ name, everChecked }) {
     <p class="ask"><a href="#total" data-ask>Enter your own quote to compare.</a></p>`;
 }
 
+// Every way to pay on this portal, cheapest first.
+function portalOptions({ options, cad: amount }) {
+  if (!options) return '';
+  const rows = optionLines(options, amount).map(({ name, extra, checked }) => {
+    const when = checked ? `<span class="sub">Checked ${day(checked)}</span>` : '';
+    return `<div><dt>${escapeHtml(name)}${when}</dt><dd>${escapeHtml(extra)}</dd></div>`;
+  });
+  return `<div class="breakdown"><h4>Ways to pay on this portal</h4><dl class="costs options">${rows.join('')}</dl></div>`;
+}
+
 // Says plainly when a price was checked at another school.
 function estimateNote({ priceType, name, checkedAt, checked, key }) {
   if (priceType !== 'elsewhere') return '';
@@ -84,7 +95,7 @@ function costLine({ name, amount, sourceName, source: url, note }, currency, ext
 // Mid-market value + markup + fees + taxes = what you pay.
 function breakdown(route, currency) {
   const { markup, fees, taxes } = route.costs;
-  const missing = route.feeKnown ? '' : '<div class="missing"><dt>${route.chargedIn ? `Your bank's cost of buying ${route.chargedIn}` : 'Its own sending fee'}</dt><dd>${route.chargedIn ? 'Not included' : 'Not published'}</dd></div>';
+  const missing = route.feeKnown ? '' : `<div class="missing"><dt>${route.chargedIn ? `Your bank's cost of buying ${route.chargedIn}` : 'Its own sending fee'}</dt><dd>${route.chargedIn ? 'Not included' : 'Not published'}</dd></div>`;
   const lines = [
     costLine({ name: `${cad(route.cad)} at the mid-market rate`, amount: route.cad * route.mid }, currency),
     costLine({ name: fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', amount: markup }, currency),
@@ -121,10 +132,12 @@ export function routeCard(route, currency) {
     </div>
     ${known ? `<div class="card-price">
       <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : `You pay, before ${route.chargedIn ? 'the cost of buying ' + route.chargedIn : 'its own fee'}`}</span> ${home(route.total, currency)}</p>
+      ${route.options ? `<p class="hint">With its cheapest option: ${escapeHtml(optionName(route.options[0]))}</p>` : ''}
       ${saving(route)}
     </div>
     ${route.why ? `<p class="why"><strong>${route.why.startsWith('Same') ? 'Tied:' : "Why it's cheaper:"}</strong> ${escapeHtml(route.why)}</p>` : ''}
-    ${breakdown(route, currency)}` : unknownPrice(route)}
+    ${breakdown(route, currency)}
+    ${portalOptions(route)}` : unknownPrice(route)}
     ${estimateNote(route)}
     <dl class="card-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
     ${warnings.length ? `<ul class="warnings">${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>` : ''}
