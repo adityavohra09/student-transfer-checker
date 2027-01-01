@@ -1,13 +1,13 @@
 # Student Transfer Cost Checker
 
 ## What this is
-A free website that shows international students (and their parents) the true cost of paying Canadian university tuition from abroad: the visible fee plus the hidden exchange-rate markup.
+A free website that shows international students (and their parents) the true cost of paying Canadian or US university tuition from abroad: the visible fee plus the hidden exchange-rate markup.
 
-It works like a hotel booking site. The student searches (amount, country, school, due date, and optionally their own quote), and gets one list, cheapest first: a card for each of the school's payment portals, and a card for every other route. Each card shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
+It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, cheapest first: a card for each of the school's payment portals, and a card for every other route. Each card shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
 
 The main alternative to the school's service is sending money with a transfer app or bank to the student's own Canadian account, then paying the school by online banking bill payment. Every school in `data/schools.json` accepts that. A direct bank wire only appears if `wireAccepted` is true.
 
-The receipt checker, card vs bank, full-year map, school list and "How it works" are secondary tabs. `#laurier` style links open the search with that school filled in.
+The receipt checker, card vs bank, full-year map, school list and "How it works" are secondary tabs. `#laurier` style links open the search with that school filled in, for US schools too (`#nyu`). The receipt checker, card vs bank and full-year map are for Canada only.
 
 Information only, not financial advice. The site never moves money, never logs into anyone's accounts, and never asks for bank details, passwords, student IDs or names.
 
@@ -24,19 +24,31 @@ I'm a first-year business + computer science student. I want this built, not tau
 
 ## Tech stack (keep it simple)
 - Plain HTML, CSS and JavaScript: `index.html`, `style.css`, `app.js`, plus small modules (`math.js`, etc.).
-- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `ui/search.js`, `ui/results.js` and `ui/route-card.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules.
+- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `ui/search.js`, `ui/results.js` and `ui/route-card.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules. `destinations.js` picks the Canadian or the US data, so the two never mix.
 - Data files the page loads:
   - `data/schools.json`: each school's accepted payment channels and rules (from my research, last checked Dec 31, 2026)
-  - `data/rates.json`: mid-market rates (home currency per 1 CAD) for 22 currencies, with date and source
-  - `data/live-quotes.json`: today's real Wise prices at 1,000 / 5,000 / 10,000 / 25,000 CAD, overwritten daily. Other amounts are worked out between those.
-  - `data/portal-quotes.json`: school portal prices (Flywire, Convera, PayMyTuition) I check by hand, copied daily from my Google Sheet. Never edit it by hand: change the sheet. `country` is the home currency code.
+  - `data/us-schools.json`: the same for 47 US schools (see "The United States section")
+  - `data/rates.json`: mid-market rates for 22 currencies, with date and source. `days` is home currency per 1 CAD, `usdDays` is per 1 USD.
+  - `data/live-quotes.json`: today's real Wise prices, overwritten daily. `quotes` has 1,000 / 5,000 / 10,000 / 25,000 CAD, `usdQuotes` has 10,000 / 25,000 / 50,000 USD. Other amounts are worked out between those.
+  - `data/portal-quotes.json`: school portal prices (Flywire, Convera, PayMyTuition) I check by hand, copied daily from my Google Sheet. Never edit it by hand: change the sheet. `country` is the home currency code. The sheet's `dest_currency` column (CAD or USD) decides whether a row goes under `CAD` or `USD` in the file.
   - `data/providers.json`: markups and fees, who can use each provider, typical wire fees, taxes, delivery times, and prices we couldn't find. Every number has a source and a checked date.
 - Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first.
 - Hosting: GitHub Pages (free). The repo is public.
 - Analytics: one privacy-friendly script (GoatCounter or similar), no cookies, no personal data.
 
+## The United States section
+- It works like the Canadian one, with US schools, US dollar prices and mid-market rates per 1 USD. In the shared code, `cad` means "the amount the school receives, in the school's own currency".
+- US portal prices use the same pricing order and age labels as Canada, but only from rows with `dest_currency` = USD. A US school never borrows a Canadian price.
+- The alternative route is sending money to the student's own US bank account, then paying the school by eCheck/ACH.
+- **`usBankPayment` in `us-schools.json`:** `true` only if I confirmed the school takes eCheck/ACH from a US bank account (Harvard, Stanford, MIT, Penn State, UT Dallas, Georgia Tech, Michigan State, Boston University). `null` means not confirmed yet: the route still shows, with a warning, and it is never labelled "Cheapest".
+- A school with no `officialChannels` yet (UT Austin) says its portals are not checked yet.
+- `recheck` on a school says why its page needs another look. It shows up in the price checklist (University of Washington today).
+- **`usd` on a provider** in `providers.json` is its US dollar price, the same shape as `markup`, with its own `fee` if that differs. No `usd` means the provider is hidden for US schools and listed as not confirmed. Never reuse a Canadian dollar markup for US dollars.
+- `usIncomingWire`: what US banks charge to receive a wire (US$15, range US$0 to US$15).
+- The United States is never in the home country list when studying in the US.
+
 ## The core math (must be tested)
-- Mid-market rate `mid` = home currency per 1 CAD at the time of the quote.
+- Mid-market rate `mid` = home currency per 1 CAD (or per 1 USD for US schools) at the time of the quote.
 - A quote says: to deliver `cad` Canadian dollars, the payer pays `total` in home currency, fees included.
 - Fair cost at mid-market = `cad * mid`.
 - Hidden markup % = `total / (cad * mid) - 1`.
@@ -52,7 +64,7 @@ For "send to your own Canadian account, then pay the bill", the total is: mid-ma
 - Live prices are complete totals, so nothing is added to them.
 
 ## School portal prices (checked by hand)
-**My update cycle:** I check every country on all 3 portals, then India and China every week and every other country once a month. I type them into a Google Sheet. Its CSV link is in the repo variable `PORTAL_QUOTES_CSV_URL`, never in the code.
+**My update cycle:** I check India and China every Monday, and every other country on the first Monday of the month, for both Canadian and US schools. I type them into a Google Sheet. Its CSV link is in the repo variable `PORTAL_QUOTES_CSV_URL`, never in the code.
 
 **Pricing order**, for each portal in the school's `officialChannels`:
 1. The user's own quote ("Your quote"). It replaces all portal cards with one.
@@ -80,11 +92,13 @@ Every card has one label:
 
 `availableToResidents`: a provider only shows if we confirmed that people living in that country can send money with it. Wise is hidden for China because mainland Chinese citizens can't use it.
 
-- **Never guess a number.** If there is no public source, add it to `noPrice` in `providers.json` instead.
+- **Never guess a number.** If there is no public source, add it to `noPrice` in `providers.json` instead, with the reason. `dest` says which list shows it: none for Canada only, `"USD"` for the US only, `"all"` for both.
+- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG) have `fee: null` and a note saying why.
+- **Korean banks** are measured against their own base rate for the day, because that is how they publish their margin.
 
 ## Which countries are listed
 - `listedCorridors()` in `routes.js` decides: a portal price from the last 60 days, OR at least 2 other options with a rate and a fee. Countries come and go by themselves.
-- With other routes priced: India, China, Philippines, France, Nepal, Vietnam, United States, South Korea, Ghana, Hong Kong, UAE, Kenya.
+- Studying in Canada, with other routes priced: India, China, Philippines, France, Nepal, Vietnam, United States, South Korea, Ghana, Hong Kong, UAE, Kenya.
 - Portal prices only, so the page says "We haven't priced other routes from [country] yet" (see `noPrice`): Nigeria, Pakistan, Bangladesh, Brazil, Mexico, Colombia, Morocco, Algeria, Ukraine, Cameroon.
 - Never listed, because of sanctions: Iran, Cuba, North Korea, Russia, Syria.
 - If prices go stale, a country that depends on them drops off the list until they update.
@@ -92,10 +106,10 @@ Every card has one label:
 ## What runs by itself
 `.github/workflows/update-data.yml` runs daily at 03:23 UTC:
 1. `update_rates.py`: mid-market rates, cross-checked between two free sources.
-2. `update_portal_quotes.py`: my Google Sheet. It works out each markup itself, skips and logs bad rows, and keeps the newest row for each school, portal, country and option.
-3. `update_quotes.py`: Wise prices. If the repo secret `WISE_API_TOKEN` exists, it also adds every provider in Wise's Comparison API. No code change needed.
-4. `update_providers.py`: Vietcombank's public XML feed, and the World Bank's Remittance Prices Worldwide file when a new edition appears. The 2025 Q3 edition has no prices for sending money to Canada, so it adds nothing for now.
-5. `check_stale.py`: keeps one GitHub issue, "Prices to check by hand": portal checks that are due (India and China after 7 days, others after 30, oldest first), portal prices above 20%, and every other price older than 30 days.
+2. `update_portal_quotes.py`: my Google Sheet, Canadian and US rows. It works out each markup itself, skips and logs bad rows, and keeps the newest row for each school, portal, country and option.
+3. `update_quotes.py`: Wise prices in CAD and USD. If the repo secret `WISE_API_TOKEN` exists, it also adds every provider in Wise's Comparison API. No code change needed.
+4. `update_providers.py`: Vietcombank's public XML feed (CAD and USD), and the World Bank's Remittance Prices Worldwide file when a new edition appears. The 2025 Q3 edition has no prices for sending money to Canada, so it adds nothing for now.
+5. `check_stale.py`: keeps one GitHub issue, "Prices to check by hand", Canada first, then the United States: portal checks that are due (India and China if not checked since this week's Monday, others if not checked since the latest first Monday of a month, oldest first), every other price older than 30 days, portal prices above 20%, and US schools marked `recheck`.
 
 A source that fails keeps its old data and turns the run red. Everything else in `providers.json` is checked by hand, because we haven't confirmed that its terms allow automated use.
 

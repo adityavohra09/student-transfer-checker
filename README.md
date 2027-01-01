@@ -1,6 +1,6 @@
 # Student Transfer Cost Checker
 
-A free website that shows international students the true cost of paying Canadian tuition from abroad: the visible fee plus the exchange-rate markup.
+A free website that shows international students the true cost of paying Canadian or US tuition from abroad: the visible fee plus the exchange-rate markup.
 
 Information only, not financial advice.
 
@@ -26,18 +26,19 @@ for f in tests/test_*.py; do python3 "$f"; done
 
 | File | What it holds | Updated by |
 | --- | --- | --- |
-| `data/rates.json` | Mid-market rates for 22 currencies, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
-| `data/live-quotes.json` | Wise's real prices for India, UAE, the Philippines, Hong Kong, the US and France (China is fetched too, but not shown) | Daily |
-| `data/portal-quotes.json` | Flywire, Convera and PayMyTuition prices we check by hand | Daily, from a Google Sheet (link in the repo variable `PORTAL_QUOTES_CSV_URL`) |
+| `data/rates.json` | Mid-market rates for 22 currencies, per Canadian dollar and per US dollar, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
+| `data/live-quotes.json` | Wise's real prices for India, UAE, the Philippines, Hong Kong, the US and France (China is fetched too, but not shown), in Canadian and US dollars | Daily |
+| `data/portal-quotes.json` | Flywire, Convera and PayMyTuition prices we check by hand, for Canadian and US schools | Daily, from a Google Sheet (link in the repo variable `PORTAL_QUOTES_CSV_URL`) |
 | `data/providers.json` | Markups, fees, wire costs, taxes and delivery times, each with a source and date | Vietcombank daily, the rest by hand |
-| `data/schools.json` | What each school accepts | By hand |
+| `data/schools.json` | What each Canadian school accepts | By hand |
+| `data/us-schools.json` | What each US school accepts | By hand |
 
-The daily job is `.github/workflows/update-data.yml`. It also keeps one GitHub issue, "Prices to check by hand", listing anything older than 30 days.
+The daily job is `.github/workflows/update-data.yml`. It also keeps one GitHub issue, "Prices to check by hand", listing what is due for Canada, then the United States.
 
 ### Check a price by hand
 
 1. Open the `source` link in `data/providers.json` and find the rate at which the bank **sells** Canadian dollars by transfer (often "TT selling").
-2. Set `bankRate`, the same day's `midRate` and `midDate` from `data/rates.json`, `value` (bankRate / midRate - 1) and `checked`.
+2. Set `bankRate`, the same day's `midRate` and `midDate` from `data/rates.json`, `value` (bankRate / midRate - 1) and `checked`. For its US dollar rate, do the same under `usd` with `usdDays`.
 3. Run `python3 tests/test_data.py`, then commit and push.
 
 ### Add a Wise API token
