@@ -66,5 +66,11 @@ class Backfill(unittest.TestCase):
         self.assertFalse(ur.is_complete(days, "2026-01-03"))
 
 
+class DollarRates(unittest.TestCase):
+    def test_home_per_usd_is_home_per_cad_divided_by_usd_per_cad(self):
+        days = {"2026-12-31": {"source": "currency-api", "INR": 65.0, "USD": 0.65}}
+        self.assertEqual(ur.usd_days(days), {"2026-12-31": {"source": "currency-api", "INR": 100.0, "USD": 1.0}})
+
+
 if __name__ == "__main__":
     unittest.main()

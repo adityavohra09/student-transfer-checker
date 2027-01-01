@@ -45,5 +45,29 @@ class ComparisonPoints(unittest.TestCase):
         self.assertAlmostEqual(point["mid"], 0.975 / 0.39, places=4)
 
 
+class DollarQuotes(unittest.TestCase):
+    def test_asks_for_us_dollars_from_every_currency_but_the_us_dollar(self):
+        asked = []
+
+        def fake(currency, amount, target):
+            asked.append((currency, amount, target))
+            return {"cad": amount} if currency == "INR" else None
+        found = uq.collect("USD", fetch=fake)
+        self.assertEqual({target for _, _, target in asked}, {"USD"})
+        self.assertNotIn("USD", {currency for currency, _, _ in asked})
+        self.assertEqual([p["cad"] for p in found["INR"]["Wise"]["points"]], [10000, 25000, 50000])
+        self.assertEqual(found["KES"], {})
+
+    def test_canada_still_asks_for_the_same_amounts(self):
+        asked = []
+        uq.collect("CAD", fetch=lambda *job: asked.append(job))
+        self.assertEqual([a for c, a, t in asked if c == "USD"], [1000, 5000, 10000, 25000])
+
+    def test_a_failed_us_run_keeps_the_old_us_quotes(self):
+        old = {"quotes": {"INR": {"Wise": 1}}, "usdQuotes": {"INR": {"Wise": 2}}}
+        new = uq.combine(old, {"INR": {"Wise": 3}}, {"INR": {}})
+        self.assertEqual((new["quotes"]["INR"]["Wise"], new["usdQuotes"]["INR"]["Wise"]), (3, 2))
+
+
 if __name__ == "__main__":
     unittest.main()

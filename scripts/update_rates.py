@@ -1,4 +1,4 @@
-"""Updates data/rates.json with mid-market rates (home currency per 1 CAD).
+"""Updates data/rates.json with mid-market rates: home currency per 1 CAD ("days") and per 1 USD ("usdDays").
 
   python3 scripts/update_rates.py                  add the latest day
   python3 scripts/update_rates.py --backfill 365   add past days too
@@ -84,12 +84,21 @@ def attempt(fetch):
         return None
 
 
+def usd_days(days):
+    """Home currency per 1 USD, worked out from the CAD rates: home per USD = home per CAD / USD per CAD."""
+    return {
+        day: {"source": entry["source"]} | {code: float(f"{entry[code] / entry['USD']:.6g}") for code in CURRENCIES if code in entry}
+        for day, entry in days.items()
+    }
+
+
 def save(days):
     """One line per day, so changes are easy to read in Git."""
-    lines = ",\n".join(f'    "{day}": {json.dumps(rates)}' for day, rates in days.items())
+    def lines(table):
+        return ",\n".join(f'    "{day}": {json.dumps(rates)}' for day, rates in table.items())
     RATES_FILE.write_text(
-        '{\n  "base": "CAD",\n  "note": "Home currency per 1 CAD, mid-market, one entry per day",\n'
-        f'  "sources": {json.dumps(SOURCES)},\n  "days": {{\n{lines}\n  }}\n}}\n'
+        '{\n  "base": "CAD",\n  "note": "Mid-market, one entry per day. days: home currency per 1 CAD. usdDays: home currency per 1 USD, worked out from days",\n'
+        f'  "sources": {json.dumps(SOURCES)},\n  "days": {{\n{lines(days)}\n  }},\n  "usdDays": {{\n{lines(usd_days(days))}\n  }}\n}}\n'
     )
 
 

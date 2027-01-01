@@ -32,6 +32,14 @@ class Data(unittest.TestCase):
                 self.assertIn(entry["source"], rates["sources"])
                 self.assertTrue(all(entry[code] > 0 for code in CURRENCIES))
 
+    def test_us_dollar_rates_come_from_the_same_days(self):
+        rates = load("rates.json")
+        self.assertEqual(list(rates["usdDays"]), list(rates["days"]))
+        for day, entry in rates["usdDays"].items():
+            cad = rates["days"][day]
+            self.assertEqual(entry["source"], cad["source"])
+            self.assertAlmostEqual(entry["INR"] / (cad["INR"] / cad["USD"]), 1, places=4)
+
     def test_every_provider_number_has_a_source_and_date(self):
         data = load("providers.json")
         numbers = [*data["wireCosts"].values(), *data["taxes"], *data["typicalDays"].values(), *data["noPrice"]]
@@ -79,9 +87,11 @@ class Data(unittest.TestCase):
                 self.assertGreaterEqual(quote["markup"], 0)
 
     def test_daily_quotes_are_complete(self):
-        quotes = load("live-quotes.json")["quotes"]
+        data = load("live-quotes.json")
+        quotes, usd = data["quotes"], data["usdQuotes"]
         self.assertEqual(set(quotes), CURRENCIES)
-        for currency, providers in quotes.items():
+        self.assertEqual(set(usd), CURRENCIES - {"USD"})
+        for currency, providers in [*quotes.items(), *usd.items()]:
             for name, entry in providers.items():
                 with self.subTest(f"{currency} {name}"):
                     self.assertIn(entry["type"], {"bank", "app"})
