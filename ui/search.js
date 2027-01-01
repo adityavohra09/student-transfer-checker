@@ -8,7 +8,7 @@ import { parseAmount } from '../math.js';
 import { rateOn } from '../rates.js';
 import { todayIso } from '../dates.js';
 import { cad, home, day, rate } from '../format.js';
-import { findRoutes, listedCorridors, schoolTotal } from '../routes.js';
+import { findRoutes, listedCorridors, referenceRate, schoolTotal } from '../routes.js';
 import { state, setState } from '../state.js';
 
 export function setupSearch({ schools }, data) {
@@ -32,7 +32,7 @@ export function setupSearch({ schools }, data) {
     byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
     byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
     form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code; });
-    byId('reference').innerHTML = referenceText(data.rates, code, parseAmount(fields.amount.value));
+    byId('reference').innerHTML = referenceText(data, code, parseAmount(fields.amount.value));
   };
   form.addEventListener('input', ({ target }) => {
     const message = byId(`${target.id}-error`);
@@ -123,8 +123,8 @@ function showErrors(form, errors) {
   form.querySelector('[aria-invalid=true]')?.focus();
 }
 
-function referenceText(rates, code, amount) {
-  const reference = rateOn(rates, code, todayIso());
+function referenceText(data, code, amount) {
+  const reference = referenceRate({ ...data, corridor: code, today: todayIso() });
   if (!reference) return `We don't have a recent mid-market rate for ${findCorridor(code).name}.`;
   const { mid, date, source } = reference;
   const fair = amount > 0 ? ` ${cad(amount)} is ${home(amount * mid, code)} before any fees or markup.` : '';

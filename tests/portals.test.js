@@ -105,4 +105,16 @@ test('nothing claims a saving against an unknown or incomplete portal price', ()
   equal([bestSaving(wire), wire.every((r) => r.savingCad === null)], [null, true]);
 });
 
+test('a live price and a portal price are compared at the same mid-market rate', () => {
+  const wise = (date, mid = 64) => ({ INR: { Wise: { type: 'app', sourceName: 'Wise quote', source: 'https://w', points: [{ cad: 10000, total: 10000 * mid * 1.01, fee: 0, mid, date, delivery: null }] } } });
+  const withWise = { ...providers, liveProviders: [{ currency: 'INR', name: 'Wise', availableToResidents: yes }] };
+  const list = compare({ providers: withWise, live: wise(today) });
+  const portal = list.find((r) => r.name === 'Flywire');
+  near(portal.total, 10000 * 64 * 1.02, 1e-6);
+  near(list[0].savingCad, 100, 1e-6); // 2% against 1%, whatever the daily rate file says
+  const old = compare({ providers: withWise, live: wise('2027-01-28') });
+  near(old.find((r) => r.name === 'Flywire').total, 10000 * 65 * 1.02, 1e-6);
+  near(old.find((r) => r.name === 'Wise').savingCad, 100, 1e-6);
+});
+
 finish('portals');

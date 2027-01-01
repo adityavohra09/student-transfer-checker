@@ -140,11 +140,20 @@ function steps(route, school) {
   return [`Send the money with ${route.name} to your own Canadian bank account.${send}`, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
 }
 
+// The mid-market rate every worked-out price uses. A live quote carries its own, newer one, and comparing
+// prices made with two different rates would show savings that aren't real.
+export function referenceRate({ corridor, cad = 10000, rates, live, providers, today }) {
+  const daily = rateOn(rates, corridor, today);
+  const [quote] = livePrices({ corridor, cad, live, providers, today });
+  if (!quote || (daily && quote.checked < daily.date)) return daily;
+  return { mid: quote.mid, date: quote.checked, source: { name: quote.sourceName, url: quote.source } };
+}
+
 // search: { school, schools, corridor, cad, quote: { total, fee } or null, funding: 'own' or 'loan', rates, providers, live, portals, today, dueDate }
 export function findRoutes(search) {
   const { school, corridor, cad, rates, providers, today, dueDate, funding = 'own' } = search;
-  const reference = rateOn(rates, corridor, today);
-  if (!reference) return [];
+  const reference = referenceRate(search);
+  if (!reference || !rateOn(rates, 'USD', today)) return [];
 
   const live = livePrices(search);
   const others = (kind) => {
@@ -185,6 +194,11 @@ function schoolBase(routes) {
   return portals.sort((a, b) => a.total - b.total)[0] ?? null;
 }
 
+// A portal price is a markup, so compare markups. A typed quote is a real total, so compare totals.
+function savingOver(own, route) {
+  return own.options ? route.cad * (own.markup - route.markup) : (own.total - route.total) / own.mid;
+}
+
 function addBadges(routes) {
   const own = schoolBase(routes);
   const priced = routes.filter(canWin);
@@ -201,7 +215,7 @@ function addBadges(routes) {
     return {
       ...route, badges,
       why: badges.includes('Cheapest') ? whyCheaper(route, routes) : null,
-      savingCad: comparable ? (own.total - route.total) / own.mid : null,
+      savingCad: comparable ? savingOver(own, route) : null,
       roughSaving: estimated || ['published', 'estimate'].includes(route.priceType),
       estimateKey: comparable && own.priceType === 'elsewhere' ? own.key : null,
     };
