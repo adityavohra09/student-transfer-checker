@@ -45,6 +45,9 @@ def update_vietcombank(providers, mid, mid_date, xml=None):
     """mid is dong per 1 CAD and per 1 USD."""
     day, sell = read_vietcombank(xml or get_bytes(VIETCOMBANK_URL))
     entry = next(p for p in providers if p["name"] == "Vietcombank")
+    for code in sell:
+        if sell[code] < mid[code]:
+            raise ValueError(f"the {code} selling rate {sell[code]} is below the market rate {mid[code]}")
     for key, code in (("markup", "CAD"), ("usd", "USD")):
         entry[key] |= {"value": round(sell[code] / mid[code] - 1, 4), "bankRate": sell[code], "midRate": mid[code], "midDate": mid_date, "checked": day}
 
@@ -69,6 +72,8 @@ def world_bank_providers(rows):
     """Uses the World Bank's US$500 example, the larger of its two sizes."""
     entries = []
     for row in rows:
+        if float(row["cc2 fx margin"]) < 0:
+            continue
         source = {"sourceName": "World Bank Remittance Prices Worldwide", "source": WORLD_BANK_PAGE, "checked": world_bank_date(row["date"])}
         entries.append({
             "currency": COUNTRIES[row["source_name"]],

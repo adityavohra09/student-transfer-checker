@@ -75,10 +75,10 @@ class Data(unittest.TestCase):
             self.assertIn(provider["type"], {"bank", "app", "exchange"})
             self.assertTrue(provider["markup"] or provider.get("usd"), provider["name"])
             if provider["markup"]:
-                self.assertTrue(-0.02 < provider["markup"]["value"] < 0.15, provider["name"])
+                self.assertTrue(provider["markup"]["value"] < 0.15, provider["name"])
             numbers += [number for number in (provider["markup"], provider["fee"]) if number]
             if "usd" in provider:
-                self.assertTrue(-0.02 < provider["usd"]["value"] < 0.15, provider["name"])
+                self.assertTrue(provider["usd"]["value"] < 0.15, provider["name"])
                 numbers += [provider["usd"]] + ([provider["usd"]["fee"]] if provider["usd"].get("fee") else [])
         for number in numbers:
             with self.subTest(number):
@@ -91,6 +91,13 @@ class Data(unittest.TestCase):
             for number in (provider["markup"], provider.get("usd")):
                 if number and "midRate" in number:
                     self.assertAlmostEqual(number["bankRate"] / number["midRate"] - 1, number["value"], delta=0.00011, msg=provider["name"])
+
+    def test_no_markup_is_below_zero(self):
+        """A bank never sells dollars below the market rate, so a negative markup is a wrong rate, such as the buying one."""
+        for provider in load("providers.json")["providers"]:
+            for key in ("markup", "usd"):
+                if provider.get(key):
+                    self.assertGreaterEqual(provider[key]["value"], 0, f"{provider['name']} {key}")
 
     def test_every_provider_appears_once(self):
         names = [(p["currency"], p["name"]) for p in load("providers.json")["providers"]]

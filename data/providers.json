@@ -1168,30 +1168,30 @@
         "value": true,
         "note": "A bank in this country, quoting its own customers.",
         "sourceName": "Everest Bank forex rates",
-        "source": "https://everestbankltd.com/forex/",
-        "checked": "2026-12-31"
+        "source": "https://everestbankltd.com/supports/interest-and-rates/forex/",
+        "checked": "2027-01-01"
       },
       "markup": {
-        "value": 0.0041,
-        "bankRate": 104.39,
-        "midRate": 103.966,
-        "midDate": "2026-12-30",
+        "value": 0.0014,
+        "bankRate": 103.78,
+        "midRate": 103.635823,
+        "midDate": "2027-01-01",
         "midSource": "currency-api",
         "sourceName": "Everest Bank forex rates",
-        "source": "https://everestbankltd.com/forex/",
-        "checked": "2026-12-31",
+        "source": "https://everestbankltd.com/supports/interest-and-rates/forex/",
+        "checked": "2027-01-01",
         "note": "Its fee is 0.25% (at least NPR 350) plus a SWIFT charge it doesn't state, so we leave the fee out."
       },
       "fee": null,
       "usd": {
-        "value": -0.0025,
-        "bankRate": 149.85,
-        "midRate": 150.219,
-        "midDate": "2026-12-31",
+        "value": 0.0011,
+        "bankRate": 150.1,
+        "midRate": 149.939351,
+        "midDate": "2027-01-01",
         "midSource": "currency-api",
         "sourceName": "Everest Bank forex rates",
-        "source": "https://everestbankltd.com/forex/",
-        "checked": "2026-12-31"
+        "source": "https://everestbankltd.com/supports/interest-and-rates/forex/",
+        "checked": "2027-01-01"
       }
     },
     {

@@ -103,17 +103,23 @@ function costLine({ name, amount, sourceName, source: url, note }, currency, ext
   return `<div><dt>${escapeHtml(name)}${from}</dt><dd>${home(amount, currency)}</dd></div>`;
 }
 
+// Whole numbers only. A price can sit a hair under our mid-market rate, which is not a negative cost.
+function markupLine(name, amount, currency) {
+  const better = Math.round(amount) < 0 ? '<span class="sub">Slightly better than the mid-market rate</span>' : '';
+  return `<div><dt>${name}${better}</dt><dd>${home(Math.max(Math.round(amount), 0), currency)}</dd></div>`;
+}
+
 // Mid-market value + markup + fees + taxes = what you pay.
 function breakdown(route, currency) {
   const { markup, fees, taxes } = route.costs;
   const missing = route.feeKnown ? '' : `<div class="missing"><dt>${route.chargedIn ? `Your bank's cost of buying ${route.chargedIn}` : 'Its own sending fee'}</dt><dd>${route.chargedIn ? 'Not included' : 'Not published'}</dd></div>`;
   const lines = [
     costLine({ name: `${money(route.cad, route.dest)} at the mid-market rate`, amount: route.cad * route.mid }, currency),
-    costLine({ name: fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', amount: markup }, currency),
+    markupLine(fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', markup, currency),
     ...(fees ?? []).map((line) => costLine({ ...line, note: line.cad || line.usd ? '' : undefined }, currency, range(line, route.dest))),
     missing,
     ...taxes.map((line) => costLine(line, currency)),
-    `<div class="sum"><dt>${route.feeKnown ? 'Total' : 'Total so far'}<span class="sub">${percent(route.markup)} above mid-market</span></dt><dd>${home(route.total, currency)}</dd></div>`,
+    `<div class="sum"><dt>${route.feeKnown ? 'Total' : 'Total so far'}<span class="sub">${percent(Math.max(route.markup, 0))} above mid-market</span></dt><dd>${home(route.total, currency)}</dd></div>`,
   ];
   const { upfront } = route;
   const later = upfront?.amount > 0 && route.priceType !== 'yours'

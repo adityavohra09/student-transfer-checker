@@ -23,6 +23,12 @@ class Vietcombank(unittest.TestCase):
         self.assertEqual(bank["markup"], {"source": "https://a", "value": 0.0173, "bankRate": 18312.24, "midRate": 18000, "midDate": "2026-12-30", "checked": "2026-12-31"})
         self.assertEqual((bank["usd"]["value"], bank["usd"]["bankRate"]), (0.0092, 26240.0))
 
+    def test_keeps_the_old_price_if_the_new_one_is_below_the_market_rate(self):
+        bank = {"name": "Vietcombank", "markup": {"value": 0.01}, "usd": {"value": 0.01}}
+        with self.assertRaises(ValueError):
+            up.update_vietcombank([bank], {"CAD": 18000, "USD": 26500}, "2026-12-30", XML)
+        self.assertEqual((bank["markup"], bank["usd"]), ({"value": 0.01}, {"value": 0.01}))
+
 
 class WorldBank(unittest.TestCase):
     row = {"period": "2026_1Q", "source_name": "India", "destination_name": "Canada", "firm": "Big Bank", "firm_type": "Bank",
@@ -31,6 +37,9 @@ class WorldBank(unittest.TestCase):
     def test_only_corridors_into_canada_from_our_countries(self):
         rows = [self.row, self.row | {"destination_name": "Nepal"}, self.row | {"source_name": "Germany"}]
         self.assertEqual([r["firm"] for r in up.world_bank_rows(rows)], ["Big Bank"])
+
+    def test_leaves_out_a_markup_below_zero(self):
+        self.assertEqual(up.world_bank_providers([self.row | {"cc2 fx margin": "-0.4"}]), [])
 
     def test_becomes_a_provider_that_names_the_world_bank(self):
         [entry] = up.world_bank_providers([self.row])

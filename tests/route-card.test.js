@@ -68,6 +68,11 @@ test('a portal card keeps its measured markup apart from the tax, and names a ta
   has(card({ separate: true }), 'May be added: about INR 19,792 Study fee.');
   has(card({ separate: true }), 'Not included above.');
 });
+test('the markup line is a whole number and never negative', () => {
+  const line = (total) => routeCard(cards({ quote: { total, fee: null } }).find((r) => r.kind === 'school'), 'INR').match(/Exchange-rate markup and fees.*?<dd>(.*?)<\/dd>/)[1];
+  equal([line(650040.4), line(649000), line(660000)], ['INR 40', 'INR 0', 'INR 10,000']);
+  has(routeCard(cards({ quote: { total: 649000, fee: null } }).find((r) => r.kind === 'school'), 'INR'), 'Slightly better than the mid-market rate');
+});
 test('India portal cards warn about taxes the bank adds', () => {
   const list = cards();
   const note = 'GST and TCS may be added by the bank later. Not included above.';
