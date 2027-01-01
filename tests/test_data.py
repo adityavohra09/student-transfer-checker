@@ -24,6 +24,31 @@ class Data(unittest.TestCase):
                 # A school id is also a page link, so it can't match a section of the page.
                 self.assertNotIn(f'id="{school["id"]}"', page)
 
+    def test_us_schools_are_complete(self):
+        schools = load("us-schools.json")["schools"]
+        self.assertEqual(len(schools), 47)
+        ids = [s["id"] for s in schools + load("schools.json")["schools"]]
+        self.assertEqual(len(set(ids)), len(ids), "a link like #nyu must open one school only")
+        page = (DATA.parent / "index.html").read_text()
+        for school in schools:
+            with self.subTest(school["id"]):
+                self.assertEqual(school["lastChecked"], "2026-12-31")
+                self.assertTrue(school["source"].startswith("https://"))
+                self.assertLessEqual(set(school["officialChannels"]), {"Flywire", "Convera", "PayMyTuition", "TransferMate"})
+                self.assertTrue(school["officialChannels"] or school["directWire"])
+                self.assertNotIn(f'id="{school["id"]}"', page)
+
+    def test_us_bank_payment_is_only_true_where_it_was_confirmed(self):
+        schools = load("us-schools.json")["schools"]
+        self.assertEqual({s["id"] for s in schools if s["usBankPayment"]}, {"harvard", "stanford", "mit", "pennstate", "utdallas", "gatech", "msu", "bu"})
+        self.assertTrue(all(s["usBankPayment"] in (True, None) for s in schools))
+
+    def test_the_old_cibc_service_is_noted_but_never_a_channel(self):
+        schools = {s["id"]: s for s in load("us-schools.json")["schools"]}
+        for name in ("purdue", "gatech", "northeastern"):
+            self.assertIn("discontinued", schools[name]["notes"])
+        self.assertTrue(schools["uw"]["recheck"])
+
     def test_rates_cover_every_currency_every_day(self):
         rates = load("rates.json")
         for day, entry in rates["days"].items():

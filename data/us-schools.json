@@ -1,0 +1,594 @@
+{
+  "lastChecked": "2026-12-31",
+  "note": "US schools. usBankPayment: true = takes eCheck/ACH from a US bank account, null = not confirmed yet. recheck: why the page needs another look. CIBC International Student Pay is left out on purpose: the Purdue, Georgia Tech and Northeastern pages still list it, but CIBC has discontinued it.",
+  "schools": [
+    {
+      "id": "columbia",
+      "name": "Columbia University",
+      "state": "NY",
+      "officialChannels": [
+        "Flywire",
+        "PayMyTuition",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://sfs.columbia.edu/content/pay-by-wire-transfer",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "indiana",
+      "name": "Indiana University Bloomington",
+      "state": "IN",
+      "officialChannels": [
+        "Flywire",
+        "PayMyTuition",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://studentcentral.indiana.edu/pay-for-college/pay-bill/payment-options/foreign-currency.html",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "nyu",
+      "name": "New York University (NYU)",
+      "state": "NY",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.stern.nyu.edu/programs-admissions/masters-programs/masters-programs-experienced-professionals/tuition-and-financial-aid-information/payment-methods",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "usc",
+      "name": "University of Southern California (USC)",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://sfs.usc.edu/?p=57",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "bu",
+      "name": "Boston University",
+      "state": "MA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": true,
+      "source": "https://www.bu.edu/studentfinancials/your-bill/payment-options",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "berkeley",
+      "name": "UC Berkeley",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://studentbilling.berkeley.edu/faq/international-payments",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "ucla",
+      "name": "UCLA",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://admission.ucla.edu/admitted-students/pay-tuition-fees",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "uci",
+      "name": "UC Irvine",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://fs.uci.edu/payments/international-payments.php",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "ucdavis",
+      "name": "UC Davis",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://afs.ucdavis.edu/student-resources/cashier/flywire",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "ucsd",
+      "name": "UC San Diego",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire",
+        "Convera",
+        "TransferMate"
+      ],
+      "usBankPayment": null,
+      "source": "https://sfs.ucsd.edu/student-accounts/how-to-pay-your-bill/international-payment-options.html",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "uw",
+      "name": "University of Washington",
+      "state": "WA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://finance.uw.edu/sfs/tuition-fees/pay-tuition-fees",
+      "lastChecked": "2026-12-31",
+      "notes": "",
+      "recheck": "The school's page may be out of date."
+    },
+    {
+      "id": "osu",
+      "name": "Ohio State University",
+      "state": "OH",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://busfin.osu.edu/bursar/pay-tuition-and-fees/how-make-international-payments",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "duke",
+      "name": "Duke University",
+      "state": "NC",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://finance.duke.edu/bursar/Payments/international/",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "stanford",
+      "name": "Stanford University",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": true,
+      "source": "https://studentservices.stanford.edu/my-finances/understand-your-student-bill-and-payment-system/make-payment/how-make-international",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "denver",
+      "name": "University of Denver",
+      "state": "CO",
+      "officialChannels": [
+        "Flywire",
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.du.edu/student-billing/international-payments",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "illinois",
+      "name": "University of Illinois Urbana-Champaign",
+      "state": "IL",
+      "officialChannels": [
+        "Flywire",
+        "PayMyTuition"
+      ],
+      "usBankPayment": null,
+      "source": "https://paymybill.uillinois.edu/payments/internationalpayments",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "texastech",
+      "name": "Texas Tech University",
+      "state": "TX",
+      "officialChannels": [
+        "Convera",
+        "PayMyTuition"
+      ],
+      "usBankPayment": null,
+      "source": "https://help.sbs.ttu.edu/TDClient/209/Portal/KB/Article/13884/International-Payment",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "houston",
+      "name": "University of Houston",
+      "state": "TX",
+      "officialChannels": [
+        "Convera",
+        "PayMyTuition"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.uh.edu/one-stop/financial/payment/method-payment/wire-transfer/index.php",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "asu",
+      "name": "Arizona State University",
+      "state": "AZ",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://tuition.asu.edu/billing-finances/pay-options",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "pennstate",
+      "name": "Penn State University",
+      "state": "PA",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": true,
+      "source": "https://bursar.psu.edu/payment-options",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "rutgers",
+      "name": "Rutgers University",
+      "state": "NJ",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://finance.rutgers.edu/node/245",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "tamu",
+      "name": "Texas A&M University",
+      "state": "TX",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://sbs.tamu.edu/billing-payments/payment-methods/",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "utdallas",
+      "name": "University of Texas at Dallas",
+      "state": "TX",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": true,
+      "source": "https://bursar.utdallas.edu/bursar/payments-refunds/payment-options",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "unc",
+      "name": "University of North Carolina at Chapel Hill",
+      "state": "NC",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://cashier.unc.edu/payment-options/wire/",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "cornell",
+      "name": "Cornell University",
+      "state": "NY",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://bursar.cornell.edu/students-parents/paying-your-bill/wire-transfer",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "cmu",
+      "name": "Carnegie Mellon University",
+      "state": "PA",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.cmu.edu/sfs/billing/payments/flywire",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "umich",
+      "name": "University of Michigan",
+      "state": "MI",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://finance.umich.edu/node/1505",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "msu",
+      "name": "Michigan State University",
+      "state": "MI",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": true,
+      "source": "https://ctlr.msu.edu/student-accounts/methods-of-payment",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "dartmouth",
+      "name": "Dartmouth College",
+      "state": "NH",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.dartmouth.edu/finance/tuition/billing_paying_tuition/international_payments.php",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "ucsb",
+      "name": "UC Santa Barbara",
+      "state": "CA",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://bfs.ucsb.edu/barc/international-payments",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "buffalo",
+      "name": "University at Buffalo",
+      "state": "NY",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.buffalo.edu/studentaccounts/payments/international-payments.html",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "rochester",
+      "name": "University of Rochester",
+      "state": "NY",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://rochester.edu/adminfinance/bursar/?p=1636",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "cincinnati",
+      "name": "University of Cincinnati",
+      "state": "OH",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.uc.edu/about/bursar/pay-bill/international.html",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "uconn",
+      "name": "University of Connecticut (UConn)",
+      "state": "CT",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://bursar.uconn.edu/departments/cash-operations/student-payments/flywire",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "uga",
+      "name": "University of Georgia",
+      "state": "GA",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://busfin.uga.edu/finance-division/bursar/students-parents/bursar-payments/international_payments/",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "colorado",
+      "name": "University of Colorado Boulder",
+      "state": "CO",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.colorado.edu/isss/2022/06/10/make-secure-payments-through-flywire",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "mit",
+      "name": "Massachusetts Institute of Technology (MIT)",
+      "state": "MA",
+      "officialChannels": [
+        "Flywire",
+        "TransferMate"
+      ],
+      "usBankPayment": true,
+      "source": "https://sfs.mit.edu/how-to-pay/paying-your-bill/payment-options",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "purdue",
+      "name": "Purdue University",
+      "state": "IN",
+      "officialChannels": [
+        "Flywire",
+        "TransferMate"
+      ],
+      "usBankPayment": null,
+      "source": "https://www.purdue.edu/treasurer/finance/bursar-office/payment/wire-transfers",
+      "lastChecked": "2026-12-31",
+      "notes": "This page also lists CIBC International Student Pay, which CIBC has discontinued. Don't use it."
+    },
+    {
+      "id": "gatech",
+      "name": "Georgia Tech",
+      "state": "GA",
+      "officialChannels": [
+        "Flywire",
+        "TransferMate"
+      ],
+      "usBankPayment": true,
+      "source": "https://s1.bursar.gatech.edu/node/50",
+      "lastChecked": "2026-12-31",
+      "notes": "This page also lists CIBC International Student Pay, which CIBC has discontinued. Don't use it."
+    },
+    {
+      "id": "northeastern",
+      "name": "Northeastern University",
+      "state": "MA",
+      "officialChannels": [
+        "Flywire"
+      ],
+      "usBankPayment": null,
+      "source": "https://studentfinance.northeastern.edu/billing-payments/payment-partners/",
+      "lastChecked": "2026-12-31",
+      "notes": "This page also lists CIBC International Student Pay, which CIBC has discontinued. Don't use it."
+    },
+    {
+      "id": "harvard",
+      "name": "Harvard University",
+      "state": "MA",
+      "officialChannels": [
+        "Convera"
+      ],
+      "usBankPayment": true,
+      "source": "https://sfs.harvard.edu/faq/making-payment",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "ucr",
+      "name": "UC Riverside",
+      "state": "CA",
+      "officialChannels": [
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://sbs.ucr.edu/student-services",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "nebraska",
+      "name": "University of Nebraska-Lincoln",
+      "state": "NE",
+      "officialChannels": [
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://bursar.unl.edu/student/international-payments/",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "unm",
+      "name": "University of New Mexico",
+      "state": "NM",
+      "officialChannels": [
+        "Convera"
+      ],
+      "usBankPayment": null,
+      "source": "https://bursar.unm.edu/payments/international-payments.html",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "upenn",
+      "name": "University of Pennsylvania",
+      "state": "PA",
+      "officialChannels": [
+        "PayMyTuition"
+      ],
+      "usBankPayment": null,
+      "source": "https://srfs.upenn.edu/billing-payment/financing-and-payment-plans/international-payment-plan",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "louisville",
+      "name": "University of Louisville",
+      "state": "KY",
+      "officialChannels": [
+        "PayMyTuition"
+      ],
+      "usBankPayment": null,
+      "source": "https://louisville.edu/bursar/payment/online-international-payments",
+      "lastChecked": "2026-12-31",
+      "notes": ""
+    },
+    {
+      "id": "utaustin",
+      "name": "University of Texas at Austin",
+      "state": "TX",
+      "officialChannels": [],
+      "usBankPayment": null,
+      "source": "https://global.utexas.edu/engagement-strategy/financial-business-services/international-wires",
+      "lastChecked": "2026-12-31",
+      "notes": "No payment portal. International payments go by wire through Texas Global.",
+      "directWire": "International wire through Texas Global"
+    }
+  ]
+}
