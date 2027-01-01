@@ -1,14 +1,16 @@
 // Builds the search results: every way to get the money to the school, with its price and timing.
 import { rateOn } from './rates.js';
-import { cad as cadText, percent } from './format.js';
+import { money, percent } from './format.js';
 import { looksWrong, markup } from './math.js';
 import { hasPortalPrice, portalPrice } from './portals.js';
 import { priceTransfer, upfrontTax } from './costs.js';
 import { daysBetween } from './dates.js';
 import { arrivalWindow, businessDaysBetween, deadlineStatus } from './deadline.js';
 import { CORRIDORS, findCorridor } from './corridors.js';
+import { DESTINATIONS, forDestination } from './destinations.js';
 
 const MAX_PRICE_AGE = 30;
+const CHECK_ACH = 'Check that your school accepts eCheck/ACH from a US bank account before using this route.';
 const NO_PORTALS = { quotes: [], notOffered: [] };
 
 // Turns a quoted rate and fee into a total. People type rates both ways round
@@ -43,11 +45,12 @@ function schoolRoutes({ school, schools = [], corridor, cad, quote, providers, p
     const days = known.length === names.length
       ? { min: Math.min(...known.map((d) => d.min)), max: Math.max(...known.map((d) => d.max)) }
       : null;
-    return { kind: 'school', method: 'school', name: names.join(' or '), days, daysSources: known, feeKnown: true, mid: reference.mid };
+    return { kind: 'school', method: 'school', direct: !school.officialChannels.length, name: names.join(' or '), days, daysSources: known, feeKnown: true, mid: reference.mid };
   };
-  if (quote) return [{ ...card(school.officialChannels), total: quote.total, fee: quote.fee, priceType: 'yours', sourceName: 'the quote you typed in' }];
+  const channels = school.officialChannels.length ? school.officialChannels : [school.directWire]; // one US school only takes wires
+  if (quote) return [{ ...card(channels), total: quote.total, fee: quote.fee, priceType: 'yours', sourceName: 'the quote you typed in' }];
 
-  return school.officialChannels.flatMap((portal) => {
+  return channels.flatMap((portal) => {
     const price = portalPrice({ schoolId: school.id, portal, country: corridor, portals, today });
     if (price.status === 'not offered') return [];
     // Payment services don't publish a price or a range, so we don't guess one.
@@ -74,8 +77,9 @@ const otherPrices = ({ providers, live }, code, today) => [
 
 // The countries we can show: a portal price from the last 60 days, or at least two full prices for other routes.
 // Runs on the current data, so a country comes and goes by itself.
-export function listedCorridors({ providers, live, portals }, today) {
+export function listedCorridors({ providers, live, portals, dest = 'CAD' }, today) {
   return CORRIDORS.filter(({ code }) => {
+    if (code === dest) return false;
     const full = otherPrices({ providers, live }, code, today).filter((price) => price.feeKnown);
     return new Set(full.map((price) => price.name)).size >= 2 || hasPortalPrice(portals, code, today);
   });
@@ -129,15 +133,19 @@ function splitTotal({ total, fee, mid }, cad) {
   return fee === null ? { markup: above, fees: null, taxes: [] } : { markup: above - fee, fees: [{ name: 'Its fee', amount: fee }], taxes: [] };
 }
 
-function steps(route, school) {
+function steps(route, school, dest) {
+  const { account, dollars } = DESTINATIONS[dest];
+  if (route.direct) return [`Get the wire instructions from ${school.name}.`, `Ask your bank to send the wire in ${dollars}, with your student details as the school asks.`];
   if (route.kind === 'school') {
     return [`Start the payment from ${school.name}'s payment page.`, `Pay ${route.name} in your own currency.`, 'They convert it and pay the school for you.'];
   }
   if (route.kind === 'wire') {
-    return [`Ask ${route.name} for a wire in Canadian dollars to the school's account.`, 'Put your student number in the message, as the school asks.'];
+    return [`Ask ${route.name} for a wire in ${dollars} to the school's account.`, 'Put your student number in the message, as the school asks.'];
   }
-  const send = route.sendCad > route.cad ? ` Send about ${cadText(Math.ceil(route.sendCad))}, so ${cadText(route.cad)} is left after the banks take their fees.` : '';
-  return [`Send the money with ${route.name} to your own Canadian bank account.${send}`, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
+  const send = route.sendCad > route.cad ? ` Send about ${money(Math.ceil(route.sendCad), dest)}, so ${money(route.cad, dest)} is left after the banks take their fees.` : '';
+  const first = `Send the money with ${route.name} to your own ${account} bank account.${send}`;
+  if (dest === 'USD') return [first, `When it lands, open ${school.name}'s payment page and choose eCheck/ACH.`, 'Pay from your US bank account. The school gets it in 1 to 3 business days.'];
+  return [first, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
 }
 
 // The mid-market rate every worked-out price uses. A live quote carries its own, newer one, and comparing
@@ -149,9 +157,9 @@ export function referenceRate({ corridor, cad = 10000, rates, live, providers, t
   return { mid: quote.mid, date: quote.checked, source: { name: quote.sourceName, url: quote.source } };
 }
 
-// search: { school, schools, corridor, cad, quote: { total, fee } or null, funding: 'own' or 'loan', rates, providers, live, portals, today, dueDate }
+// search: { dest: 'CAD' or 'USD', school, schools, corridor, cad, quote: { total, fee } or null, funding: 'own' or 'loan', rates, providers, live, portals, today, dueDate }
 export function findRoutes(search) {
-  const { school, corridor, cad, rates, providers, today, dueDate, funding = 'own' } = search;
+  const { dest = 'CAD', school, corridor, cad, rates, providers, today, dueDate, funding = 'own' } = search;
   const reference = referenceRate(search);
   if (!reference || !rateOn(rates, 'USD', today)) return [];
 
@@ -161,7 +169,7 @@ export function findRoutes(search) {
     return [...live, ...publishedPrices(search, reference, kind).filter((p) => !isLive(p))].map((price) => ({ ...price, kind }));
   };
   const routes = schoolRoutes(search, reference);
-  if (school.acceptsCanadianBillPayment) routes.push(...others('own-account'));
+  if (dest === 'USD' ? school.usBankPayment !== false : school.acceptsCanadianBillPayment) routes.push(...others('own-account'));
   if (school.wireAccepted) routes.push(...others('wire').filter((p) => p.method === 'bank'));
 
   const { rule, ownAccountWarning, portalNote } = findCorridor(corridor);
@@ -169,18 +177,25 @@ export function findRoutes(search) {
   const complete = routes.map((route) => {
     const share = route.total === null ? null : markup(route.total, cad, route.mid);
     const arrival = arrivalWindow(route, today, school.allowDays);
-    const uncertain = route.kind === 'own-account' && Boolean(ownAccountWarning);
+    const own = route.kind === 'own-account';
+    const uncertain = own && Boolean(ownAccountWarning);
+    const unconfirmed = own && dest === 'USD' && school.usBankPayment !== true;
     return {
       ...route,
       key: `${route.kind}-${route.name}`,
-      cad, reference, arrival, uncertain, portalNote,
+      dest, cad, reference, arrival, uncertain, unconfirmed, portalNote,
       costs: route.costs ?? splitTotal(route, cad),
       upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged ?? route.total, funding) } : null,
       markup: share,
       suspicious: share !== null && !route.options && looksWrong(share), // a portal price was checked by hand
       status: dueDate ? deadlineStatus(arrival, dueDate) : null,
-      warnings: [...(uncertain ? [ownAccountWarning] : []), ...(rule ? [rule.short] : [])],
-      steps: steps(route, school),
+      warnings: [
+        ...(unconfirmed ? [CHECK_ACH] : []),
+        ...(own && dest === 'USD' ? ['You need your own US bank account for this route.'] : []),
+        ...(uncertain ? [forDestination(ownAccountWarning, dest)] : []),
+        ...(rule ? [rule.short] : []),
+      ],
+      steps: steps(route, school, dest),
     };
   });
   return sortRoutes(addBadges(complete), 'price');
@@ -209,7 +224,7 @@ function addBadges(routes) {
     const comparable = own && route.kind !== 'school' && !own.suspicious && !route.suspicious;
     const estimated = comparable && own.options && own.priceType !== 'checked';
     const badges = [];
-    if (canWin(route) && route.total === lowest) badges.push('Cheapest');
+    if (canWin(route) && route.total === lowest && !route.unconfirmed) badges.push('Cheapest');
     if (timed.includes(route) && route.arrival.latest === soonest) badges.push('Fastest');
     if (route.status === 'in time') badges.push('Arrives in time');
     return {
@@ -258,11 +273,13 @@ export function filterRoutes(routes, { method = 'all', inTime = false }) {
   return routes.filter((r) => (method === 'all' || r.method === method) && (!inTime || r.status === 'in time'));
 }
 
-// How much the best complete, allowed alternative saves over the school's portal, in CAD. Null if none does.
+// How much the best complete, allowed alternative saves over the school's portal, in the school's currency. Null if none does.
 export function bestSaving(routes) {
   const savings = routes.filter((r) => canWin(r) && r.savingCad > 0).map((r) => r.savingCad);
   return savings.length ? Math.max(...savings) : null;
 }
+
+const IF_ACH = ', if your school takes eCheck/ACH';
 
 export function headline(routes) {
   const own = schoolBase(routes);
@@ -270,12 +287,14 @@ export function headline(routes) {
   if (own?.suspicious) return "Check the numbers in your school's quote";
   if (!own) {
     const best = routes.find((r) => r.badges.includes('Cheapest'));
+    const lowest = routes.find(canWin); // routes are sorted by price
+    if (!best && lowest?.unconfirmed) return `${lowest.name} has the lowest price we found${IF_ACH}`;
     return best ? `${best.name} is the cheapest option we found` : "We don't have a full price to compare yet";
   }
   const saving = bestSaving(routes);
   if (saving) {
     const best = routes.find((r) => r.savingCad === saving);
-    return `Save ${best.roughSaving ? 'about ' : ''}${cadText(Math.round(saving))} with ${best.name}`;
+    return `Save ${best.roughSaving ? 'about ' : ''}${money(Math.round(saving), best.dest)} with ${best.name}${best.unconfirmed ? IF_ACH : ''}`;
   }
   if (!others.length) return "We only have your school's portal prices for this country";
   const maybe = routes.find((r) => !r.feeKnown && !r.uncertain && r.savingCad > 0);

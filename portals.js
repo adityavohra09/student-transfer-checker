@@ -1,6 +1,6 @@
 // Looks up what a school's payment portal charges, from the prices we check by hand.
 import { daysBetween } from './dates.js';
-import { cad as cadText } from './format.js';
+import { money } from './format.js';
 
 const FRESH_DAYS = 35;
 const MAX_DAYS = 60;
@@ -44,12 +44,12 @@ export function optionName({ option, category }) {
 }
 
 // What each option costs compared with the first (cheapest) one.
-export function optionLines(options, cad) {
+export function optionLines(options, cad, dest = 'CAD') {
   const [best] = options;
   const bestName = CATEGORY_NAMES[best.category]?.toLowerCase() ?? best.option;
   return options.map((option) => {
     const extraCad = cad * (option.markup - best.markup);
-    let extra = extraCad < 1 ? 'Same price' : `${cadText(Math.round(extraCad))} more than ${bestName}`;
+    let extra = extraCad < 1 ? 'Same price' : `${money(Math.round(extraCad), dest)} more than ${bestName}`;
     if (option === best) extra = 'Cheapest';
     if (option.currency !== best.currency) extra = `Charged in ${option.currency}. Your bank's cost of buying ${option.currency} comes on top`;
     return { name: optionName(option), extra, checked: option.date === best.date ? null : option.date };

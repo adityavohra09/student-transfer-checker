@@ -1,10 +1,12 @@
 // Turns numbers and dates into text.
-export function cad(amount) {
+export function money(amount, dest) {
   const size = Math.abs(amount);
   const digits = size < 100 && !Number.isInteger(size) ? 2 : 0;
   const text = size.toLocaleString('en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  return `${amount < 0 && Number(size.toFixed(digits)) > 0 ? '-' : ''}CA$${text}`;
+  return `${amount < 0 && Number(size.toFixed(digits)) > 0 ? '-' : ''}${dest === 'USD' ? 'US' : 'CA'}$${text}`;
 }
+
+export const cad = (amount) => money(amount, 'CAD');
 
 export function home(amount, currency) {
   const digits = amount < 100 ? 2 : 0;

@@ -51,6 +51,16 @@
       "checked": "2026-12-31"
     }
   },
+  "usIncomingWire": {
+    "cad": 15,
+    "min": 0,
+    "max": 15,
+    "name": "Your US bank's incoming wire fee (typical)",
+    "note": "In US dollars. What US banks charge to receive an international wire: Chase US$15, Wells Fargo nothing.",
+    "sourceName": "Wise's guide to receiving an international wire in the US",
+    "source": "https://wise.com/us/blog/how-to-receive-international-wire",
+    "checked": "2026-12-31"
+  },
   "taxes": [
     {
       "currency": "INR",
