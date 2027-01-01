@@ -80,6 +80,7 @@ export function setupSchoolPages({ schools, usSchools }) {
     if (unknown) setState({ schoolId: '', quote: null, routes: null }); // never keep showing the last school
     byId('no-school').hidden = !unknown;
     if (!school) return; // a tab such as #receipt
+    if (state.routes && school.id === state.schoolId) return; // the back and forward buttons keep the results
     setState({ dest: usSchools.includes(school) ? 'USD' : 'CAD', schoolId: school.id, routes: null });
     byId('page-title').focus({ preventScroll: true });
   };
