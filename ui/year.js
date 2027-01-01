@@ -66,15 +66,25 @@ function result(form) {
   }
   const plan = Object.fromEntries(AMOUNTS.map((name) => [name, values[name] ?? 0]));
   const share = (value) => (value === null ? null : value / 100);
-  const map = yearMap(plan, share(values.markup) ?? 0, share(values.alternative));
   if (!plan.tuition) return '<p class="empty">Enter your yearly tuition to start.</p>';
+  return yearAnswer(plan, share(values.markup), share(values.alternative));
+}
 
-  const lines = map.lines.filter((l) => l.cad).map((l) => `<dt>${l.label}</dt><dd>${cad(l.cad)}</dd>`).join('');
-  const total = `<dl class="facts">${lines}<dt>Total sent to Canada</dt><dd><strong>${cad(map.totalCad)}</strong></dd></dl>`;
-  if (values.markup === null) return `${total}<p class="empty">Compare your options first, or type a percentage, to see what the transfers cost.</p>`;
-  const compared = map.saving > 0
-    ? `<p>With the best alternative (${percent(share(values.alternative))}) it would be ${cad(map.lostWithAlternative)}. That keeps ${cad(map.saving)} with you.</p>`
+const COLOURS = { 'Proof of funds / GIC': 'slate', Rent: 'pale', 'Monthly money': 'blue' }; // tuition is black
+
+// markup and alternative are shares, such as 0.015, or null when we don't know them.
+export function yearAnswer(plan, markup, alternative) {
+  const map = yearMap(plan, markup ?? 0, alternative);
+  const lines = map.lines.filter((line) => line.cad);
+  const title = markup === null
+    ? `<p class="big">You will send ${cad(map.totalCad)} to Canada this year.</p><p>Compare your options first, or type a percentage, to see what the transfers cost.</p>`
+    : `<p class="big">The exchange markup takes about <span class="accent">${cad(map.lost)}</span> of your year.</p>`;
+  const compared = markup !== null && map.saving > 0
+    ? `<p>With the best alternative (${percent(alternative)}) it's ${cad(map.lostWithAlternative)}. You keep ${cad(map.saving)}.</p>`
     : '';
-  return `<p class="big bad">${cad(map.lost)} lost to fees and exchange rates this year.</p>${compared}${total}
-    <p class="hint">An estimate: it assumes every transfer costs the same percentage.</p>`;
+  return `<div class="res lift">${title}${compared}
+    <div class="bar tall" aria-hidden="true">${lines.map((line) => `<i class="${COLOURS[line.label] ?? ''}" style="width: ${(line.cad / map.totalCad) * 100}%"></i>`).join('')}</div>
+    <dl class="facts">${lines.map((line) => `<dt><i class="${COLOURS[line.label] ?? ''}"></i>${line.label}</dt><dd>${cad(line.cad)}</dd>`).join('')}
+      <dt class="strong">Sent this year</dt><dd class="strong">${cad(map.totalCad)}</dd></dl>
+    ${markup === null ? '' : '<p class="hint">An estimate: it assumes every transfer costs the same percentage.</p>'}</div>`;
 }

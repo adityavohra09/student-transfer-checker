@@ -20,6 +20,16 @@ export function readSchoolLink(schools, hash, isPagePart) {
   return { school, unknown: !school && hash.length > 1 && !isPagePart(hash.slice(1)) };
 }
 
+const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Finds schools by name, short name, common name (the aliases), province or state.
+export function searchSchools(schools, words) {
+  const wanted = plain(words.trim());
+  const packed = wanted.replace(/[^a-z0-9]/g, '');
+  return schools.filter((s) => plain(`${s.name} ${s.shortName ?? ''} ${s.province ?? s.state ?? ''}`).includes(wanted)
+    || (packed && [s.id, ...(s.aliases ?? [])].some((name) => name.includes(packed))));
+}
+
 export function wireRule(accepted, fee) {
   if (accepted === null) return 'Not stated by the school';
   if (accepted && fee) return `Accepted, with a ${cad(fee.charge)} charge`;

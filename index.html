@@ -184,66 +184,122 @@
     </div>
 
     <div class="wrap">
-    <section id="methods" class="panel-page" aria-labelledby="methods-title" hidden>
+    <section id="methods" class="tab-page" aria-labelledby="methods-title" hidden>
       <h2 id="methods-title" tabindex="-1">Bank transfer or credit card?</h2>
-      <p>Schools that take credit cards often add a percentage fee, and a card from outside Canada can add another on top. Paying a bill from a Canadian bank account avoids both.</p>
-      <div class="field">
-        <label for="foreign-fee">Your card's foreign-transaction fee, in % (optional)</label>
-        <input id="foreign-fee" type="text" inputmode="decimal" autocomplete="off" aria-describedby="foreign-hint foreign-error">
-        <p id="foreign-hint" class="hint">Leave this empty for a Canadian card. Your bank lists the fee in the card's terms.</p>
-        <p id="foreign-error" class="error"></p>
+      <p class="lead">Schools that take credit cards often add a percentage fee, and a card from outside Canada can add another on top. Paying a bill from a Canadian bank account avoids both.</p>
+      <div class="columns-2">
+        <div>
+          <div class="group">
+            <div class="field wide">
+              <label for="card-school">School</label>
+              <select id="card-school"></select>
+            </div>
+            <div class="field">
+              <label for="card-amount">Amount (CAD)</label>
+              <input id="card-amount" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="card-amount-error">
+              <p id="card-amount-error" class="error"></p>
+            </div>
+            <div class="field">
+              <label for="foreign-fee">Your card's foreign-transaction fee, in % (optional)</label>
+              <input id="foreign-fee" type="text" inputmode="decimal" autocomplete="off" aria-describedby="foreign-hint foreign-error">
+              <p id="foreign-error" class="error"></p>
+            </div>
+          </div>
+          <p id="foreign-hint" class="hint below-group">Leave the fee empty for a Canadian card. Your bank lists the fee in the card's terms.</p>
+        </div>
+        <div id="methods-result" aria-live="polite"></div>
       </div>
-      <div id="methods-result" class="result" aria-live="polite"></div>
     </section>
-    <section id="receipt" class="panel-page" aria-labelledby="receipt-title" hidden>
-      <h2 id="receipt-title" tabindex="-1">Already paid? Check your receipt</h2>
-      <p>Enter what you paid and what arrived. We compare it with the mid-market rate on the day you paid.</p>
-      <form id="receipt-form" novalidate>
-        <div id="receipt-fields" class="grid"></div>
-        <div class="actions"><button type="submit">Check my receipt</button></div>
-      </form>
-      <div id="receipt-result" class="result" aria-live="polite" hidden></div>
+    <section id="receipt" class="tab-page" aria-labelledby="receipt-title" hidden>
+      <h2 id="receipt-title" tabindex="-1">Already paid? Check your receipt.</h2>
+      <p class="lead">Enter what you paid and what arrived. We compare it with the mid-market rate on the day you paid.</p>
+      <div class="columns-2">
+        <form id="receipt-form" novalidate>
+          <div id="receipt-fields" class="group"></div>
+          <button type="submit" class="pill press">Check my receipt</button>
+        </form>
+        <div id="receipt-result" aria-live="polite" hidden></div>
+      </div>
     </section>
-    <section id="year" class="panel-page" aria-labelledby="year-title" hidden>
+    <section id="year" class="tab-page" aria-labelledby="year-title" hidden>
       <h2 id="year-title" tabindex="-1">Your full-year money map</h2>
-      <p>Tuition is only part of what you send. Add up the year to see how much a small percentage takes in total.</p>
-      <form id="year-form" novalidate>
-        <div id="year-fields" class="grid three"></div>
-      </form>
-      <div id="year-result" class="result" aria-live="polite"></div>
+      <p class="lead">Tuition is only part of what you send. Add up the year to see how much a small percentage takes in total.</p>
+      <div class="columns-2">
+        <form id="year-form" novalidate>
+          <div id="year-fields" class="group"></div>
+        </form>
+        <div id="year-result" aria-live="polite"></div>
+      </div>
     </section>
-    <section id="schools" class="panel-page" aria-labelledby="schools-title" hidden>
+    <section id="schools" class="tab-page" aria-labelledby="schools-title" hidden>
       <h2 id="schools-title" tabindex="-1">Payment rules by school</h2>
-      <p>Pick a school to see its official payment channels and check a quote. Each school has its own link you can share.</p>
-      <h3>Canada</h3>
-      <ul id="school-list" class="school-list"></ul>
-      <h3>United States</h3>
-      <ul id="us-school-list" class="school-list"></ul>
+      <p class="lead">Pick a school to see its official payment channels and check a quote. Each school has its own link you can share.</p>
+      <form id="school-finder">
+        <div class="seg school-seg" role="group" aria-label="Country">
+          <span class="thumb" aria-hidden="true"></span>
+          <label><input type="radio" name="list" value="CAD" checked><span>Canada&nbsp;·&nbsp;<span id="ca-count"></span></span></label>
+          <label><input type="radio" name="list" value="USD"><span>United States&nbsp;·&nbsp;<span id="us-count"></span></span></label>
+        </div>
+        <div class="find">
+          <label for="school-words">Search schools</label>
+          <div class="find-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="school-words" name="words" type="search" autocomplete="off" placeholder="ottawa, UofT, McGill"></div>
+        </div>
+      </form>
+      <div id="ca-head" class="school-head" aria-hidden="true"><span>School</span><span>Official portals</span><span>Bank bill payment</span><span>Credit card</span><span>Direct wire</span><span></span></div>
+      <div id="us-head" class="school-head us" aria-hidden="true" hidden><span>School</span><span>Official portals</span><span>eCheck/ACH</span><span>Source</span><span></span></div>
+      <ul id="school-list" class="group school-list"></ul>
+      <p id="no-match" class="empty find" role="status"></p>
     </section>
-    <section id="about" class="panel-page" aria-labelledby="about-title" hidden>
-      <h2 id="about-title" tabindex="-1">How this works</h2>
-      <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian or US dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
-      <h3>Where the prices come from</h3>
-      <ul>
-        <li><strong>Live:</strong> a real price fetched today. From the next day it says <strong>Price from [date]</strong>, and after 30 days we drop it.</li>
-        <li><strong>Bank's published rate (indicative):</strong> today's mid-market rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</li>
-        <li><strong>Estimate:</strong> the same, but the rate was reported by someone else, such as a comparison site.</li>
-        <li><strong>Checked by hand:</strong> your school's portal price. We look it up ourselves for 10,000 Canadian or US dollars, save the markup over the mid-market rate, and apply it to your amount and today's rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</li>
-        <li><strong>Estimate for your school:</strong> if we haven't checked your school, we use the newest price from another school on the same portal. Your school's rate may differ.</li>
-        <li><strong>Your quote:</strong> the price you typed in. It replaces our portal prices, so the comparison is exact.</li>
-        <li>"Save" always compares with the <strong>cheapest</strong> way to pay on your school's portal. If we have no portal price and no quote from you, we show "Price unknown" and no saving.</li>
-        <li>We only list a provider if we could confirm that people living in that country can send with it.</li>
-      </ul>
-      <h3>What we add up</h3>
-      <p>For a bank wire to your own Canadian account: the exchange-rate markup, the bank's sending fee, a typical US$25 taken by banks in the middle, a typical CA$15 your Canadian bank charges to receive it, and taxes such as Nepal's 3% Education Service Fee. Every route gets the same taxes, including your school's portal. When we can't tell whether every route charges a tax (India's GST, the Philippines' stamp tax), we leave it out of every total and show it as "may be added". The two typical amounts are marked on each card with their range and source. Live prices already include the service's own fee.</p>
-      <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every Canadian school listed here accepts bill payment from a Canadian bank.</p>
-      <h3>If you study in the United States</h3>
-      <p>It works the same way in US dollars. The main alternative is to send money to <strong>your own US bank account</strong>, then pay your school by eCheck/ACH. We have confirmed that only some US schools accept this. For the others, the card asks you to check first, and we never call that route "Cheapest". For a bank wire we add a typical US$15 that US banks charge to receive it. The receipt, card and full-year tools are for Canada only.</p>
-      <p id="savings" class="note good" hidden></p>
-      <h3>Watch out for "tuition discounts"</h3>
-      <p>If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools flag these offers as scams: the payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</p>
-      <h3>Your privacy</h3>
-      <p>The numbers you type stay in this browser tab and disappear when you close it. <span id="privacy-analytics">This site has no analytics or cookies.</span></p>
+    <section id="about" class="tab-page with-toc" aria-labelledby="about-title" hidden>
+      <nav class="toc" aria-label="On this page">
+        <b>On this page</b>
+        <a href="#about-rate">The real rate</a>
+        <a href="#about-prices">Where the prices come from</a>
+        <a href="#about-sum">What we add up</a>
+        <a href="#about-us">If you study in the United States</a>
+        <a href="#about-scams">Watch out for "tuition discounts"</a>
+        <a href="#about-privacy">Your privacy</a>
+      </nav>
+      <div class="tab-main">
+        <h2 id="about-title" tabindex="-1">How it works</h2>
+        <p class="lead">How we work out the true cost of every route, and where each number comes from.</p>
+        <section aria-labelledby="about-rate">
+          <h3 id="about-rate" tabindex="-1">The real rate</h3>
+          <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian or US dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
+          <div id="example"></div>
+        </section>
+        <section aria-labelledby="about-prices">
+          <h3 id="about-prices" tabindex="-1">Where the prices come from</h3>
+          <dl class="group terms">
+            <div><dt>Live</dt><dd>A real price fetched today. From the next day it says <strong>Price from [date]</strong>, and after 30 days we drop it.</dd></div>
+            <div><dt>Bank's published rate (indicative)</dt><dd>Today's mid-market rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</dd></div>
+            <div><dt>Estimate</dt><dd>The same, but the rate was reported by someone else, such as a comparison site.</dd></div>
+            <div><dt>Checked by hand</dt><dd>Your school's portal price. We look it up ourselves for 10,000 Canadian or US dollars, save the markup over the mid-market rate, and apply it to your amount and today's rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</dd></div>
+            <div><dt>Estimate for your school</dt><dd>If we haven't checked your school, we use the newest price from another school on the same portal. Your school's rate may differ.</dd></div>
+            <div><dt>Your quote</dt><dd>The price you typed in. It replaces our portal prices, so the comparison is exact.</dd></div>
+          </dl>
+          <p>"Save" always compares with the <strong>cheapest</strong> way to pay on your school's portal. If we have no portal price and no quote from you, we show "Price unknown" and no saving.</p>
+          <p>We only list a provider if we could confirm that people living in that country can send with it.</p>
+        </section>
+        <section aria-labelledby="about-sum">
+          <h3 id="about-sum" tabindex="-1">What we add up</h3>
+          <p>For a bank wire to your own Canadian account: the exchange-rate markup, the bank's sending fee, a typical US$25 taken by banks in the middle, a typical CA$15 your Canadian bank charges to receive it, and taxes such as Nepal's 3% Education Service Fee. Every route gets the same taxes, including your school's portal. When we can't tell whether every route charges a tax (India's GST, the Philippines' stamp tax), we leave it out of every total and show it as "may be added". The two typical amounts are marked on each card with their range and source. Live prices already include the service's own fee.</p>
+          <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every Canadian school listed here accepts bill payment from a Canadian bank.</p>
+        </section>
+        <section aria-labelledby="about-us">
+          <h3 id="about-us" tabindex="-1">If you study in the United States</h3>
+          <p>It works the same way in US dollars. The main alternative is to send money to <strong>your own US bank account</strong>, then pay your school by eCheck/ACH. We have confirmed that only some US schools accept this. For the others, the card asks you to check first, and we never call that route "Cheapest". For a bank wire we add a typical US$15 that US banks charge to receive it. The receipt, card and full-year tools are for Canada only.</p>
+          <p id="savings" class="note good" hidden></p>
+        </section>
+        <section aria-labelledby="about-scams">
+          <h3 id="about-scams" tabindex="-1">Watch out for "tuition discounts"</h3>
+          <p class="note">If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools flag these offers as scams: the payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</p>
+        </section>
+        <section aria-labelledby="about-privacy">
+          <h3 id="about-privacy" tabindex="-1">Your privacy</h3>
+          <p>The numbers you type stay in this browser tab and disappear when you close it. <span id="privacy-analytics">This site has no analytics or cookies.</span></p>
+        </section>
+      </div>
     </section>
     </div>
   </main>

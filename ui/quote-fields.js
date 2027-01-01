@@ -5,9 +5,12 @@ import { todayIso } from '../dates.js';
 
 export function field({ prefix, name, label, hint = '', type = 'text', attributes = '' }) {
   const id = `${prefix}-${name}`;
+  const input = `<input id="${id}" name="${name}" type="${type}" autocomplete="off" aria-describedby="${id}-hint ${id}-error" ${attributes}>`;
+  // An empty date or time says what to do, instead of the browser's own placeholder.
+  const empty = { date: 'Choose date', time: 'Add' }[type];
   return `<div class="field">
     <label for="${id}">${label}</label>
-    <input id="${id}" name="${name}" type="${type}" autocomplete="off" aria-describedby="${id}-hint ${id}-error" ${attributes}>
+    ${empty ? `<span class="due-box unset" data-empty="${empty}">${input}</span>` : input}
     <p id="${id}-hint" class="hint">${hint}</p>
     <p id="${id}-error" class="error"></p>
   </div>`;
@@ -50,6 +53,7 @@ export function clearErrorsOnInput(form) {
     const message = form.querySelector(`#${target.id}-error`);
     if (message) message.textContent = '';
     target.removeAttribute('aria-invalid');
+    target.closest('.due-box')?.classList.toggle('unset', !target.value);
   });
 }
 

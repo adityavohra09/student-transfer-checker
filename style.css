@@ -315,10 +315,9 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .facts i.blue { background: var(--accent); }
 .facts i.pale { background: #a9b8ff; }
 .facts i.slate { background: var(--slate); }
-.facts.words { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .next { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--card); font-size: 15px; }
 .res .hint { margin-top: 12px; }
-.panel-note .facts { margin-bottom: 12px; }
+.panel-note .facts { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); margin-bottom: 12px; }
 
 /* Schools */
 .school-seg { max-width: 360px; margin-top: 20px; }
@@ -439,7 +438,7 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
   .row .pay { font-size: 15px; }
 
   .srow, .school-head { display: grid; grid-template-columns: 260px minmax(0, 1fr) 140px 170px 150px 9px; gap: 18px; align-items: center; padding: 10px 20px; }
-  .us .srow, .us + .none, .school-head.us { grid-template-columns: 340px minmax(0, 1fr) 140px 110px 9px; }
+  .us .srow, .school-head.us { grid-template-columns: 340px minmax(0, 1fr) 140px 110px 9px; }
   .school-head { margin-top: 22px; padding-bottom: 8px; font-size: 13px; color: var(--sec); }
   .school-head + .school-list { margin-top: 0; }
   .srow { min-height: 68px; font-size: 14px; }
