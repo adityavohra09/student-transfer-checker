@@ -99,6 +99,16 @@ class Data(unittest.TestCase):
                 if provider.get(key):
                     self.assertGreaterEqual(provider[key]["value"], 0, f"{provider['name']} {key}")
 
+    def test_lulu_has_no_price_because_we_could_not_confirm_one(self):
+        data = load("providers.json")
+        self.assertNotIn("LuLu Exchange", {p["name"] for p in data["providers"]})
+        self.assertEqual([n["dest"] for n in data["noPrice"] if n["name"] == "LuLu Exchange"], ["all"])
+
+    def test_standard_chartered_nepal_uses_its_own_selling_rates(self):
+        bank = next(p for p in load("providers.json")["providers"] if p["name"] == "Standard Chartered Nepal")
+        self.assertGreaterEqual(bank["markup"]["checked"], "2027-01-01")
+        self.assertTrue(bank["markup"]["source"].startswith("https://www.sc.com/np/"))
+
     def test_every_provider_appears_once(self):
         names = [(p["currency"], p["name"]) for p in load("providers.json")["providers"]]
         self.assertEqual(len(names), len(set(names)))
@@ -146,8 +156,8 @@ class Data(unittest.TestCase):
 
     def test_only_uae_providers_without_their_own_figures_are_reported_or_miss_a_fee(self):
         uae = [p for p in load("providers.json")["providers"] if p["currency"] == "AED"]
-        self.assertEqual({p["name"] for p in uae if not p["fee"]}, {"LuLu Exchange", "Lari Exchange"})
-        still_reported = {"Emirates NBD", "Emirates Islamic", "Al Ansari Exchange", "LuLu Exchange", "Lari Exchange"}
+        self.assertEqual({p["name"] for p in uae if not p["fee"]}, {"Lari Exchange"})
+        still_reported = {"Emirates NBD", "Emirates Islamic", "Al Ansari Exchange", "Lari Exchange"}
         for dest in ("markup", "usd"):
             self.assertEqual({p["name"] for p in uae if p[dest].get("reported")}, still_reported, dest)
 

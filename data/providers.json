@@ -1245,29 +1245,29 @@
         "note": "A bank in this country, quoting its own customers.",
         "sourceName": "Standard Chartered Nepal counter rates",
         "source": "https://www.sc.com/np/forex-solutions/",
-        "checked": "2026-12-31"
+        "checked": "2027-01-01"
       },
       "markup": {
-        "value": 0.0001,
-        "bankRate": 104.2,
-        "midRate": 104.191,
-        "midDate": "2026-12-31",
+        "value": 0.0003,
+        "bankRate": 103.67,
+        "midRate": 103.635823,
+        "midDate": "2027-01-01",
         "midSource": "currency-api",
         "sourceName": "Standard Chartered Nepal counter rates",
         "source": "https://www.sc.com/np/forex-solutions/",
-        "checked": "2026-12-31",
-        "note": "We couldn't find its transfer fee, so we leave it out."
+        "checked": "2027-01-01",
+        "note": "Its counter selling rate on the morning of Jan 1, 2027. Banks in Nepal sell close to the market rate. We couldn't find its transfer fee, so we leave it out."
       },
       "usd": {
-        "value": 0.0012,
-        "bankRate": 150.4,
-        "midRate": 150.219,
-        "midDate": "2026-12-31",
+        "value": 0.0011,
+        "bankRate": 150.1,
+        "midRate": 149.939351,
+        "midDate": "2027-01-01",
         "midSource": "currency-api",
         "sourceName": "Standard Chartered Nepal counter rates",
         "source": "https://www.sc.com/np/forex-solutions/",
-        "checked": "2026-12-31",
-        "note": "We couldn't find its transfer fee, so we leave it out."
+        "checked": "2027-01-01",
+        "note": "Its counter selling rate on the morning of Jan 1, 2027. Banks in Nepal sell close to the market rate. We couldn't find its transfer fee, so we leave it out."
       },
       "fee": null
     },
@@ -2963,43 +2963,6 @@
         "reported": true,
         "note": "Rate reported by Masarif, not by the company itself. Lari only publishes a starting fee, AED 10, so we leave its fee out."
       }
-    },
-    {
-      "currency": "AED",
-      "name": "LuLu Exchange",
-      "type": "exchange",
-      "availableToResidents": {
-        "value": true,
-        "note": "A licensed money changer serving people in this country.",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31"
-      },
-      "markup": {
-        "value": 0.0762,
-        "bankRate": 2.73973,
-        "midRate": 2.545656,
-        "midDate": "2026-12-31",
-        "midSource": "Wise quote",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself. LuLu only publishes a fee range, AED 0 to \"AED 180 or more\", so we leave its fee out."
-      },
-      "fee": null,
-      "usd": {
-        "value": 0.0003,
-        "bankRate": 3.67377,
-        "midRate": 3.6725,
-        "midDate": "2026-12-31",
-        "midSource": "currency-api",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/usd",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself. LuLu only publishes a fee range, AED 0 to \"AED 180 or more\", so we leave its fee out."
-      }
     }
   ],
   "noPrice": [
@@ -3146,6 +3109,14 @@
       "why": "Both send from the UAE to Canada, but their pages show no fixed price.",
       "source": "https://www.remitly.com/ae/en/canada",
       "checked": "2026-12-31"
+    },
+    {
+      "currency": "AED",
+      "name": "LuLu Exchange",
+      "why": "Its site has no Canadian dollar rate table, its US dollar rate showed 0, and a comparison site's figure looked wrong.",
+      "source": "https://luluexchange.com/",
+      "checked": "2027-01-01",
+      "dest": "all"
     },
     {
       "currency": "NPR",
