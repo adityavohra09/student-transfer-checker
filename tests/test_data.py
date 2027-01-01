@@ -57,6 +57,12 @@ class Data(unittest.TestCase):
         for code in {currency for currency, _ in names if len([n for n in names if n[0] == currency]) >= 2}:
             self.assertIn(f"code: '{code}'", corridors)
 
+    def test_ubc_stays_even_though_transfermate_is_not_checked(self):
+        ubc = next(s for s in load("schools.json")["schools"] if s["id"] == "ubc")
+        self.assertEqual(ubc["officialChannels"], ["TransferMate"])
+        self.assertTrue(ubc["acceptsCanadianBillPayment"])
+        self.assertNotIn("TransferMate", {q["portal"] for q in load("portal-quotes.json")["quotes"]})
+
     def test_portal_prices_are_complete(self):
         data = load("portal-quotes.json")
         schools = {s["id"]: s["officialChannels"] for s in load("schools.json")["schools"]}
