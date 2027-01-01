@@ -5,6 +5,10 @@ import { cad as cadText } from './format.js';
 const FRESH_DAYS = 35;
 const MAX_DAYS = 60;
 
+export function hasPortalPrice({ quotes }, country, today) {
+  return quotes.some((row) => row.country === country && daysBetween(row.date, today) <= MAX_DAYS);
+}
+
 const stamp = (row) => `${row.date} ${row.time}`;
 
 // Uses this school's own prices, or else the newest ones from another school on the same portal.

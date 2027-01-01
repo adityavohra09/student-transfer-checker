@@ -78,6 +78,7 @@ p { margin: 0 0 .75rem; max-width: 68ch; }
 #results { padding-top: 1.75rem; scroll-margin-top: 0; }
 #results h2 { font-size: 1.6rem; margin-bottom: .3rem; }
 #results-summary { color: var(--muted); }
+#only-portals { margin: 0 0 .75rem; }
 .bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; background: var(--page); padding: .6rem 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
 .bar label { display: flex; align-items: center; gap: .4rem; color: var(--muted); }
 .bar select { width: auto; min-height: 2.5rem; padding: .3rem .5rem; color: var(--ink); }

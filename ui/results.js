@@ -4,13 +4,14 @@ import { cad, day } from '../format.js';
 import { todayIso } from '../dates.js';
 import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
-import { filterRoutes, headline, sortRoutes } from '../routes.js';
+import { filterRoutes, headline, onlyPortals, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
 import { state, onChange } from '../state.js';
 import { routeCard } from './route-card.js';
 import { schoolCard } from './school-card.js';
 
-export function setupResults({ schools, lastChecked }, { providers, rates }) {
+export function setupResults({ schools, lastChecked }, data) {
+  const { providers, rates } = data;
   const bar = byId('result-bar');
   const showCards = () => {
     const chosen = filterRoutes(state.routes, { method: bar.elements.method.value, inTime: bar.elements.inTime.checked });
@@ -46,6 +47,7 @@ export function setupResults({ schools, lastChecked }, { providers, rates }) {
     byId('results').hidden = !state.routes;
     if (!state.routes) return;
 
+    showOnlyPortals(data);
     bar.hidden = !state.routes.length;
     byId('cards').hidden = !state.routes.length;
     if (!state.routes.length) {
@@ -68,6 +70,14 @@ export function setupResults({ schools, lastChecked }, { providers, rates }) {
   };
   onChange(show);
   show();
+}
+
+// Above the results, for a country where the school's portal is all we could price.
+function showOnlyPortals(data) {
+  const { code, country, ownAccountWarning = '' } = findCorridor(state.corridor);
+  const box = byId('only-portals');
+  box.hidden = !onlyPortals(data, code, todayIso());
+  box.textContent = `We haven't priced other routes from ${country} yet. ${ownAccountWarning}`.trim();
 }
 
 function showCountryNote() {

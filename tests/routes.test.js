@@ -1,5 +1,5 @@
 import { test, equal, near, finish } from './check.js';
-import { schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline, listedCorridors } from '../routes.js';
+import { schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline, listedCorridors, onlyPortals } from '../routes.js';
 
 const today = '2026-12-31';
 const rates = { sources: { x: { name: 'X', url: 'https://x' } }, days: { '2026-12-31': { source: 'x', INR: 65, NGN: 965, USD: 0.5 } } };
@@ -141,10 +141,20 @@ test('each route explains itself in 2 or 3 steps', () => {
 });
 
 test('a country is listed only with two full prices besides the school', () => {
-  const codes = (changes) => listedCorridors({ ...providers, ...changes }, live, today).map((c) => c.code);
+  const none = { quotes: [], notOffered: [] };
+  const codes = (changes) => listedCorridors({ providers: { ...providers, ...changes }, live, portals: none }, today).map((c) => c.code);
   equal(codes({}), ['INR']); // Wise and ICICI. SBI has no fee, and Nigeria has one price.
   equal(codes({ liveProviders: [] }), []);
-  equal(listedCorridors(providers, live, '2027-03-01').length, 0); // the daily price is too old
+  equal(listedCorridors({ providers, live, portals: none }, '2027-03-01').length, 0); // the daily price is too old
+});
+test('a country with a portal price from the last 60 days is listed too', () => {
+  const portals = { quotes: [{ country: 'NGN', date: today }, { country: 'KES', date: '2026-11-01' }, { country: 'IRR', date: today }], notOffered: [{ country: 'UAH', date: today }] };
+  const codes = (day) => listedCorridors({ providers, live, portals }, day).map((c) => c.code);
+  equal(codes('2026-12-31'), ['INR', 'NGN', 'KES']);
+  equal(codes('2027-02-28'), ['NGN']);
+});
+test('a country with no other priced route says so', () => {
+  equal([onlyPortals({ providers, live }, 'KES', today), onlyPortals({ providers, live }, 'INR', today)], [true, false]);
 });
 test('the cheapest card says why it is cheaper', () => {
   equal(named(routes(), 'Wise').why, "It costs 0.77% above the mid-market rate, against 3.00% for your school's portal.");

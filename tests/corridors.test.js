@@ -16,4 +16,8 @@ test('sanctioned countries are never listed', () => {
   for (const name of ['Iran', 'Cuba', 'North Korea', 'Russia', 'Syria']) equal(CORRIDORS.some((c) => c.country === name), false);
 });
 
+test('India portal prices say what may be added later', () => {
+  equal(CORRIDORS.find((c) => c.code === 'INR').portalNote, 'GST and TCS may be added by the bank later. Not included above.');
+});
+
 finish('corridors');

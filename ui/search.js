@@ -15,7 +15,7 @@ export function setupSearch({ schools }, data) {
   const form = byId('search-form');
   const fields = form.elements;
 
-  fields.corridor.innerHTML = listedCorridors(data.providers, data.live, todayIso())
+  fields.corridor.innerHTML = listedCorridors(data, todayIso())
     .map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`)
     .join('');
   fields.school.innerHTML += [...schools]

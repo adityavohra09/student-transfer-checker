@@ -11,11 +11,12 @@ import { state, onChange } from '../state.js';
 import { todayIso } from '../dates.js';
 import { field, providerField, fillProviders, showErrors, clearErrorsOnInput, readQuote } from './quote-fields.js';
 
-export function setupReceipt({ rates, providers, live }) {
+export function setupReceipt(data) {
+  const { rates } = data;
   const form = byId('receipt-form');
   byId('receipt-fields').innerHTML = [
     `<div class="field"><label for="receipt-currency">Paid from</label>
-      <select id="receipt-currency" name="currency">${listedCorridors(providers, live, todayIso()).map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('')}</select></div>`,
+      <select id="receipt-currency" name="currency">${listedCorridors(data, todayIso()).map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('')}</select></div>`,
     providerField('receipt', 'Who did you pay through?'),
     field({ prefix: 'receipt', name: 'total', label: 'Total you paid, fees included (<span id="receipt-code"></span>)', attributes: 'inputmode="decimal"' }),
     field({ prefix: 'receipt', name: 'cad', label: 'Amount that arrived, in Canadian dollars', attributes: 'inputmode="decimal"' }),

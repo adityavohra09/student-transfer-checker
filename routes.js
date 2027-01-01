@@ -2,7 +2,7 @@
 import { rateOn } from './rates.js';
 import { cad as cadText, percent } from './format.js';
 import { looksWrong, markup } from './math.js';
-import { portalPrice } from './portals.js';
+import { hasPortalPrice, portalPrice } from './portals.js';
 import { priceTransfer, upfrontTax } from './costs.js';
 import { daysBetween } from './dates.js';
 import { arrivalWindow, businessDaysBetween, deadlineStatus } from './deadline.js';
@@ -67,16 +67,23 @@ function schoolRoutes({ school, schools = [], corridor, cad, quote, providers, p
 // Only show a provider once we've confirmed that people living in the country can send with it.
 const usable = (provider) => provider?.availableToResidents?.value === true;
 
-// The countries we can compare fairly: at least two full prices besides the school's own service.
-// Runs on the current data, so a country comes back by itself when we add its second price.
-export function listedCorridors(providers, live, today) {
+const otherPrices = ({ providers, live }, code, today) => [
+  ...livePrices({ corridor: code, cad: 10000, live, providers, today }),
+  ...providers.providers.filter((p) => p.currency === code && usable(p)).map((p) => ({ name: p.name, feeKnown: Boolean(p.fee) })),
+];
+
+// The countries we can show: a portal price from the last 60 days, or at least two full prices for other routes.
+// Runs on the current data, so a country comes and goes by itself.
+export function listedCorridors({ providers, live, portals }, today) {
   return CORRIDORS.filter(({ code }) => {
-    const names = [
-      ...livePrices({ corridor: code, cad: 10000, live, providers, today }),
-      ...providers.providers.filter((p) => p.currency === code && p.fee && usable(p)),
-    ].map((price) => price.name);
-    return new Set(names).size >= 2;
+    const full = otherPrices({ providers, live }, code, today).filter((price) => price.feeKnown);
+    return new Set(full.map((price) => price.name)).size >= 2 || hasPortalPrice(portals, code, today);
   });
+}
+
+// True for a country that is only listed because of its portal prices.
+export function onlyPortals(data, code, today) {
+  return !otherPrices(data, code, today).length;
 }
 
 function livePrices({ corridor, cad, live, providers, today }) {
