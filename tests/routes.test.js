@@ -119,9 +119,9 @@ test('the headline names the best route, or says why there is none', () => {
   equal(headline(routes()), 'Save CA$223 with Wise');
   equal(headline(routes({ quote: null })), 'Wise is the cheapest option we found');
   equal(headline(routes({ live: {} , providers: { ...providers, providers: providers.providers.slice(2) } })), 'SBI may be cheaper, depending on its fee');
-  equal(headline(routes({ live: {}, providers: { ...providers, providers: [] } })), "We only have a price for your school's option");
+  equal(headline(routes({ live: {}, providers: { ...providers, providers: [] } })), "We only have your school's portal prices for this country");
   equal(headline(routes({ quote: null, live: {}, providers: { ...providers, providers: [] } })), "We don't have a full price to compare yet");
-  equal(headline(routes({ quote: { total: 650100, fee: null } })), "We found nothing cheaper than your school's quote");
+  equal(headline(routes({ quote: { total: 650100, fee: null } })), "Your school's portal is the cheapest option here.");
   equal(headline(routes({ quote: { total: 66950, fee: null } })), "Check the numbers in your school's quote");
 });
 test('every price splits into markup, fees and taxes', () => {
@@ -147,7 +147,7 @@ test('a country is listed only with two full prices besides the school', () => {
   equal(listedCorridors(providers, live, '2027-03-01').length, 0); // the daily price is too old
 });
 test('the cheapest card says why it is cheaper', () => {
-  equal(named(routes(), 'Wise').why, "It costs 0.77% above the mid-market rate, against 3.00% for your school's option.");
+  equal(named(routes(), 'Wise').why, "It costs 0.77% above the mid-market rate, against 3.00% for your school's portal.");
   equal(named(routes({ quote: null }), 'Wise').why, 'Smaller markup on the exchange rate than ICICI.');
   equal(named(routes(), 'ICICI').why, null);
 });

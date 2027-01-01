@@ -2,7 +2,7 @@
 import { escapeHtml, link } from '../html.js';
 import { cad, day, home, percent, rate } from '../format.js';
 
-const METHODS = { school: "Your school's option", app: 'Transfer app', bank: 'Bank', exchange: 'Exchange house or forex service' };
+const METHODS = { school: "Your school's portal", app: 'Transfer app', bank: 'Bank', exchange: 'Exchange house or forex service' };
 const STATUS = {
   risky: 'May arrive after your due date',
   late: 'Arrives after your due date',
@@ -29,11 +29,12 @@ function tag([text, style]) {
   return `<span class="tag ${style}">${escapeHtml(text)}</span>`;
 }
 
-function saving({ savingCad, feeKnown, kind, roughSaving }) {
+function saving({ savingCad, feeKnown, kind, roughSaving, estimateKey }) {
   if (kind === 'school' || savingCad === null) return '';
-  if (Math.abs(savingCad) < 1) return "<p class=\"save same\">About the same as your school's option</p>";
-  if (savingCad < 0) return `<p class="save more">${cad(Math.round(-savingCad))} more than your school's option</p>`;
-  return `<p class="save">Save ${feeKnown ? (roughSaving ? 'about ' : '') : 'up to '}${cad(Math.round(savingCad))}<span> vs your school's option</span></p>`;
+  const why = estimateKey ? ` <a href="#results" data-note="note-${slug(estimateKey)}">(estimate)</a>` : '';
+  if (Math.abs(savingCad) < 1) return `<p class="save same">About the same as your school's portal${why}</p>`;
+  if (savingCad < 0) return `<p class="save more">${roughSaving ? 'About ' : ''}${cad(Math.round(-savingCad))} more than your school's portal${why}</p>`;
+  return `<p class="save">Save ${feeKnown ? '' : 'up to '}${roughSaving ? 'about ' : ''}${cad(Math.round(savingCad))}<span> vs your school's portal${why}</span></p>`;
 }
 
 function timing({ days, arrival, kind }) {
@@ -67,7 +68,7 @@ function unknownPrice({ name, everChecked }) {
 // Says plainly when a price was checked at another school.
 function estimateNote({ priceType, name, checkedAt, checked, key }) {
   if (priceType !== 'elsewhere') return '';
-  return `<p class="estimate-note" id="note-${slug(key)}">Estimate: ${escapeHtml(name)} price checked at ${escapeHtml(checkedAt)} on ${day(checked)}. Your school's rate may differ.</p>`;
+  return `<p class="estimate-note" id="note-${slug(key)}" tabindex="-1">Estimate: ${escapeHtml(name)} price checked at ${escapeHtml(checkedAt)} on ${day(checked)}. Your school's rate may differ.</p>`;
 }
 
 const range = ({ min, max, cad: fixed, usd }) => {

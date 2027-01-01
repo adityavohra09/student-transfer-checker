@@ -172,14 +172,21 @@ export function findRoutes(search) {
 
 const canWin = (route) => route.total !== null && route.feeKnown && !route.suspicious && !route.uncertain;
 
+// What savings are measured against: the cheapest complete price at the school's own portals.
+function schoolBase(routes) {
+  const portals = routes.filter((r) => r.kind === 'school' && r.total !== null && r.feeKnown);
+  return portals.sort((a, b) => a.total - b.total)[0] ?? null;
+}
+
 function addBadges(routes) {
-  const own = routes.find((r) => r.kind === 'school');
+  const own = schoolBase(routes);
   const priced = routes.filter(canWin);
   const lowest = priced.length > 1 ? Math.min(...priced.map((r) => r.total)) : null;
   const timed = routes.filter((r) => r.arrival && !r.uncertain);
   const soonest = timed.length > 1 ? timed.map((r) => r.arrival.latest).sort()[0] : null;
   return routes.map((route) => {
-    const comparable = route !== own && own.total !== null && !own.suspicious && !route.suspicious;
+    const comparable = own && route.kind !== 'school' && !own.suspicious && !route.suspicious;
+    const estimated = comparable && own.options && own.priceType !== 'checked';
     const badges = [];
     if (canWin(route) && route.total === lowest) badges.push('Cheapest');
     if (timed.includes(route) && route.arrival.latest === soonest) badges.push('Fastest');
@@ -188,17 +195,18 @@ function addBadges(routes) {
       ...route, badges,
       why: badges.includes('Cheapest') ? whyCheaper(route, routes) : null,
       savingCad: comparable ? (own.total - route.total) / own.mid : null,
-      roughSaving: ['published', 'estimate'].includes(route.priceType),
+      roughSaving: estimated || ['published', 'estimate'].includes(route.priceType),
+      estimateKey: comparable && own.priceType === 'elsewhere' ? own.key : null,
     };
   });
 }
 
 // The biggest reason the cheapest route beats the school's quote, or the next full price if there is no quote.
 function whyCheaper(best, routes) {
-  const own = routes.find((r) => r.kind === 'school');
+  const own = schoolBase(routes);
   const rivals = routes.filter((r) => canWin(r) && r !== best).sort((a, b) => a.total - b.total);
-  const rival = own !== best && canWin(own) ? own : rivals[0];
-  const name = rival === own ? "your school's option" : rival.name;
+  const rival = own && best.kind !== 'school' && canWin(own) ? own : rivals[0];
+  const name = rival === own ? "your school's portal" : rival.name;
   if (rival.total === best.total) return `Same total as ${name}. Pick the one you already bank with.`;
   if (!rival.costs.fees || !best.costs.fees) {
     return `It costs ${percent(best.markup)} above the mid-market rate, against ${percent(rival.markup)} for ${name}.`;
@@ -229,16 +237,17 @@ export function filterRoutes(routes, { method = 'all', inTime = false }) {
   return routes.filter((r) => (method === 'all' || r.method === method) && (!inTime || r.status === 'in time'));
 }
 
-// How much the best complete, allowed alternative saves over the school option, in CAD. Null if none does.
+// How much the best complete, allowed alternative saves over the school's portal, in CAD. Null if none does.
 export function bestSaving(routes) {
   const savings = routes.filter((r) => canWin(r) && r.savingCad > 0).map((r) => r.savingCad);
   return savings.length ? Math.max(...savings) : null;
 }
 
 export function headline(routes) {
-  const own = routes.find((r) => r.kind === 'school');
-  if (own.suspicious) return "Check the numbers in your school's quote";
-  if (own.total === null) {
+  const own = schoolBase(routes);
+  const others = routes.filter((r) => r.kind !== 'school');
+  if (own?.suspicious) return "Check the numbers in your school's quote";
+  if (!own) {
     const best = routes.find((r) => r.badges.includes('Cheapest'));
     return best ? `${best.name} is the cheapest option we found` : "We don't have a full price to compare yet";
   }
@@ -247,8 +256,8 @@ export function headline(routes) {
     const best = routes.find((r) => r.savingCad === saving);
     return `Save ${best.roughSaving ? 'about ' : ''}${cadText(Math.round(saving))} with ${best.name}`;
   }
-  if (routes.length === 1) return "We only have a price for your school's option";
+  if (!others.length) return "We only have your school's portal prices for this country";
   const maybe = routes.find((r) => !r.feeKnown && !r.uncertain && r.savingCad > 0);
   if (maybe) return `${maybe.name} may be cheaper, depending on its fee`;
-  return "We found nothing cheaper than your school's quote";
+  return "Your school's portal is the cheapest option here.";
 }

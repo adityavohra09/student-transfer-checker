@@ -1,6 +1,6 @@
 import { test, equal, near, finish } from './check.js';
 import { portalPrice } from '../portals.js';
-import { findRoutes } from '../routes.js';
+import { bestSaving, findRoutes, headline } from '../routes.js';
 
 const today = '2027-01-31';
 const quote = (school, portal, option, markup, date = '2027-01-20', changes = {}) => ({ school, portal, country: 'INR', option, category: 'bank_transfer', currency: 'INR', date, time: '10:00', markup, ...changes });
@@ -69,6 +69,40 @@ test('a price in another currency is never complete', () => {
 });
 test('a very high checked price is not treated as a typing mistake by the visitor', () => {
   equal(cards({ portals: only(quote('uoft', 'Flywire', 'Visa', 0.4)) })[0].suspicious, false);
+});
+
+// Step 3: portals compared with every other route.
+const yes = { value: true, ...checked };
+const bank = (markup) => ({ ...providers, providers: [{ currency: 'INR', name: 'ICICI', type: 'bank', localPayout: true, availableToResidents: yes, markup: { value: markup, ...checked }, fee: { fixed: 0, percent: 0, ...checked } }] });
+const compare = (changes) => findRoutes({ school: { ...toronto, acceptsCanadianBillPayment: true }, schools, corridor: 'INR', cad: 10000, quote: null, rates, providers: bank(0.01), live: {}, portals, today, ...changes });
+
+test('portals and other routes share one list, cheapest first', () => {
+  equal(compare().map((r) => r.name), ['ICICI', 'Flywire', 'Convera']);
+  equal(compare({ providers: bank(0.025) }).map((r) => r.name), ['Flywire', 'ICICI', 'Convera']);
+});
+test("savings are measured against the cheapest option of the school's cheapest portal", () => {
+  const list = compare();
+  near(list[0].savingCad, 100, 1e-6);
+  equal(list.slice(1).map((r) => r.savingCad), [null, null]);
+});
+test('a saving against an estimate is marked as about, and points to its note', () => {
+  const list = compare({ school: { id: 'ucalgary', name: 'Calgary', officialChannels: ['Flywire'], acceptsCanadianBillPayment: true } });
+  equal([list[0].roughSaving, list[0].estimateKey], [true, 'school-Flywire']);
+  equal(compare()[0].estimateKey, null);
+});
+test('the headline says plainly when the portal wins', () => {
+  equal(headline(compare({ providers: bank(0.025) })), "Your school's portal is the cheapest option here.");
+  equal(headline(compare()), 'Save about CA$100 with ICICI');
+});
+test('with only portal prices, nothing is called the cheapest option overall', () => {
+  const list = compare({ providers });
+  equal(headline(list), "We only have your school's portal prices for this country");
+});
+test('nothing claims a saving against an unknown or incomplete portal price', () => {
+  const list = compare({ portals: only() });
+  equal([bestSaving(list), list[0].savingCad], [null, null]);
+  const wire = compare({ portals: only(quote('uoft', 'Flywire', 'USD wire', 0.005, today, { currency: 'USD' })) });
+  equal([bestSaving(wire), wire.every((r) => r.savingCad === null)], [null, true]);
 });
 
 finish('portals');

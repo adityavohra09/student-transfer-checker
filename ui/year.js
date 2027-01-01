@@ -18,7 +18,7 @@ export function setupYear() {
     field({ prefix: 'year', name: 'months', label: 'Months in Canada', attributes: `${number} value="8"` }),
     field({ prefix: 'year', name: 'rent', label: 'Rent sent from home, per month (CAD)', hint: 'Your GIC is paid back to you monthly, so only count money sent on top of it.', attributes: `${number} value="0"` }),
     field({ prefix: 'year', name: 'living', label: 'Other money from home, per month (CAD)', attributes: `${number} value="0"` }),
-    field({ prefix: 'year', name: 'markup', label: "Your school option's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: number }),
+    field({ prefix: 'year', name: 'markup', label: "Your school portal's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: number }),
     field({ prefix: 'year', name: 'alternative', label: "Best alternative's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: number }),
   ].join('');
   clearErrorsOnInput(form);

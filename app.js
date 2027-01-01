@@ -30,7 +30,7 @@ try {
   ]);
   const data = { rates, providers, live: live.quotes, portals, schools: schoolData.schools };
   setupSearch(schoolData, data);
-  setupResults(schoolData, providers);
+  setupResults(schoolData, data);
   setupReceipt(data);
   setupMethods(schoolData);
   setupYear();

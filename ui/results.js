@@ -1,6 +1,8 @@
 // The results: a headline, the sort and filter bar, and one card per route.
 import { byId, escapeHtml, link } from '../html.js';
 import { cad, day } from '../format.js';
+import { todayIso } from '../dates.js';
+import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
 import { filterRoutes, headline, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
@@ -8,7 +10,7 @@ import { state, onChange } from '../state.js';
 import { routeCard } from './route-card.js';
 import { schoolCard } from './school-card.js';
 
-export function setupResults({ schools, lastChecked }, providers) {
+export function setupResults({ schools, lastChecked }, { providers, rates }) {
   const bar = byId('result-bar');
   const showCards = () => {
     const chosen = filterRoutes(state.routes, { method: bar.elements.method.value, inTime: bar.elements.inTime.checked });
@@ -18,8 +20,19 @@ export function setupResults({ schools, lastChecked }, providers) {
       : '<li class="empty">No option matches these filters. Clear a filter to see more.</li>';
   };
   byId('cards').addEventListener('click', (event) => {
-    if (!event.target.closest('[data-ask]')) return;
+    const note = event.target.closest('[data-note]');
+    if (!note && !event.target.closest('[data-ask]')) return;
     event.preventDefault(); // the address bar is used for school links
+    if (note) {
+      if (!byId(note.dataset.note)) { // a filter is hiding the school's card
+        bar.reset();
+        showCards();
+      }
+      const target = byId(note.dataset.note);
+      target?.scrollIntoView({ block: 'center' });
+      target?.focus({ preventScroll: true });
+      return;
+    }
     const { quoteType, total, rate } = byId('search-form').elements;
     (quoteType.value === 'rate' ? rate : total).focus();
   });
@@ -36,8 +49,12 @@ export function setupResults({ schools, lastChecked }, providers) {
     bar.hidden = !state.routes.length;
     byId('cards').hidden = !state.routes.length;
     if (!state.routes.length) {
+      const { country } = findCorridor(state.corridor);
+      const hasRate = rateOn(rates, state.corridor, todayIso());
       byId('results-title').textContent = "We can't compare this one today";
-      byId('results-summary').textContent = `We don't have a recent mid-market rate for ${state.corridor}. Try again tomorrow.`;
+      byId('results-summary').textContent = hasRate
+        ? `${school.officialChannels.join(' and ')} doesn't serve ${country}, and we haven't priced other routes yet. Ask your school's student accounts office how to pay.`
+        : `We don't have a recent mid-market rate for ${state.corridor}. Try again tomorrow.`;
       return;
     }
     bar.elements.inTime.disabled = !state.dueDate;
