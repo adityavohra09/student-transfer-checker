@@ -10,7 +10,8 @@ export const cad = (amount) => money(amount, 'CAD');
 
 export function home(amount, currency) {
   const digits = amount < 100 ? 2 : 0;
-  return `${currency} ${amount.toLocaleString('en-CA', { maximumFractionDigits: digits })}`;
+  const rounded = Number(amount.toFixed(digits)) || 0; // never "-0"
+  return `${currency} ${rounded.toLocaleString('en-CA', { maximumFractionDigits: digits })}`;
 }
 
 export function percent(share) {
