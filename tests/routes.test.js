@@ -146,6 +146,22 @@ test('tax collected upfront is shown apart from the total, and depends on how yo
   equal(named(routes({ funding: 'loan' }), 'Wise').upfront.amount, 0);
   equal(named(routes(), 'Wise').total, 655000);
 });
+const fee = { currency: 'INR', kind: 'amount', name: 'Study fee', share: 0.03, ...checked };
+const withTax = (tax) => ({ ...providers, taxes: [tax] });
+test('a tax on all foreign currency bought for study is added to every route', () => {
+  const list = routes({ providers: withTax(fee) });
+  equal(list.every((r) => r.costs.taxes.length === 1), true);
+  near(named(list, 'Wise').total, 655000 * 1.03, 1e-6);
+  near(named(list, 'PayMyTuition').total, 669500 * 1.03, 1e-6);
+  equal(named(list, 'PayMyTuition').warnings.some((w) => w.includes('added the 3% Study fee to your quote')), true);
+  near(named(list, 'Wise').costs.markup, named(routes(), 'Wise').costs.markup, 1e-6);
+});
+test('a tax we are not sure about is in no total, and shown apart on every route', () => {
+  const list = routes({ providers: withTax({ ...fee, separate: true }) });
+  equal(list.every((r) => r.costs.taxes.length === 0 && r.maybeTaxes.length === 1), true);
+  equal(named(list, 'Wise').total, 655000);
+  near(named(list, 'Wise').maybeTaxes[0].amount, 655000 * 0.03, 1e-6);
+});
 test('each route explains itself in 2 or 3 steps', () => {
   for (const route of routes()) equal(route.steps.length >= 2 && route.steps.length <= 3, true);
 });

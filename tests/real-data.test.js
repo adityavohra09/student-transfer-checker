@@ -1,0 +1,37 @@
+// Runs searches on the real data files, to catch problems made-up data would hide.
+import { test, equal, finish } from './check.js';
+import { dataFor } from '../destinations.js';
+import { findRoutes, listedCorridors } from '../routes.js';
+import schools from '../data/schools.json' with { type: 'json' };
+import usSchools from '../data/us-schools.json' with { type: 'json' };
+import rates from '../data/rates.json' with { type: 'json' };
+import providers from '../data/providers.json' with { type: 'json' };
+import live from '../data/live-quotes.json' with { type: 'json' };
+import portals from '../data/portal-quotes.json' with { type: 'json' };
+
+const data = { rates, providers, live, portals, schools: schools.schools, usSchools: usSchools.schools };
+const today = Object.keys(rates.days).sort().at(-1);
+
+function search(dest, schoolId, corridor) {
+  const view = dataFor(data, dest);
+  return findRoutes({ ...view, school: view.schools.find((s) => s.id === schoolId), corridor, cad: 10000, quote: null, today });
+}
+const everySearch = () => ['CAD', 'USD'].flatMap((dest) => {
+  const view = dataFor(data, dest);
+  return listedCorridors(view, today).flatMap(({ code }) => view.schools.map((s) => [`${s.id} from ${code}`, search(dest, s.id, code)]));
+});
+
+test("Nepal's 3% fee is on every route with a price, portals included", () => {
+  for (const [dest, id] of [['CAD', 'laurier'], ['USD', 'columbia']]) {
+    const priced = search(dest, id, 'NPR').filter((r) => r.total !== null);
+    equal(priced.filter((r) => !r.costs.taxes.some((t) => t.name === 'Education Service Fee')).map((r) => r.name), []);
+  }
+});
+test('a tax that depends on the amount is on every priced route, or on none', () => {
+  for (const [name, routes] of everySearch()) {
+    const lists = routes.filter((r) => r.total !== null).map((r) => r.costs.taxes.filter((t) => t.kind !== 'fee').map((t) => t.name).join());
+    equal([name, new Set(lists).size <= 1], [name, true]);
+  }
+});
+
+finish('real-data');

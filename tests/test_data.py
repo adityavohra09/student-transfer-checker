@@ -144,6 +144,10 @@ class Data(unittest.TestCase):
         for dest in ("markup", "usd"):
             self.assertEqual({p["name"] for p in uae if p[dest].get("reported")}, still_reported, dest)
 
+    def test_unclear_taxes_are_kept_out_of_every_total(self):
+        taxes = {(t["currency"], t["kind"]): t.get("separate", False) for t in load("providers.json")["taxes"]}
+        self.assertEqual(taxes, {("INR", "india-gst"): True, ("INR", "upfront"): False, ("NPR", "amount"): False, ("PHP", "amount"): True, ("KES", "fee"): False})
+
     def test_ubc_stays_even_though_transfermate_is_not_checked(self):
         ubc = next(s for s in load("schools.json")["schools"] if s["id"] == "ubc")
         self.assertEqual(ubc["officialChannels"], ["TransferMate"])

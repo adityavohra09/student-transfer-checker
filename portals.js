@@ -43,12 +43,12 @@ export function optionName({ option, category }) {
   return !kind || new RegExp(`\\b${kind}`, 'i').test(option) ? option : `${kind} (${option})`;
 }
 
-// What each option costs compared with the first (cheapest) one.
-export function optionLines(options, cad, dest = 'CAD') {
+// What each option costs compared with the first (cheapest) one. taxShare: taxes charged on top of the price.
+export function optionLines(options, cad, dest = 'CAD', taxShare = 0) {
   const [best] = options;
   const bestName = CATEGORY_NAMES[best.category]?.toLowerCase() ?? best.option;
   return options.map((option) => {
-    const extraCad = cad * (option.markup - best.markup);
+    const extraCad = cad * (option.markup - best.markup) * (1 + taxShare);
     let extra = extraCad < 1 ? 'Same price' : `${money(Math.round(extraCad), dest)} more than ${bestName}`;
     if (option === best) extra = 'Cheapest';
     // Only a price in the home currency can be the cheapest: buying another currency costs extra.

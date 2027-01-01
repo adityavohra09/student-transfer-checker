@@ -59,6 +59,15 @@ test('UBC stays, says TransferMate is not checked, and claims no saving until a 
   equal(cards({ school: ubc, quote: { total: 680000, fee: null } })[0].savingCad > 0, true);
 });
 
+test('a portal card keeps its measured markup apart from the tax, and names a tax that may be added', () => {
+  const tax = (changes) => ({ ...search.providers, taxes: [{ currency: 'INR', kind: 'amount', name: 'Study fee', share: 0.03, note: 'N', ...checked, ...changes }] });
+  const card = (changes) => routeCard(cards({ providers: tax(changes) }).find((r) => r.kind === 'school'), 'INR');
+  has(card(), 'Study fee');
+  has(card(), 'plus the 1.50% markup we saw');
+  has(card(), 'CA$361 more than bank transfer');
+  has(card({ separate: true }), 'May be added: about INR 19,792 Study fee.');
+  has(card({ separate: true }), 'Not included above.');
+});
 test('India portal cards warn about taxes the bank adds', () => {
   const list = cards();
   const note = 'GST and TCS may be added by the bank later. Not included above.';

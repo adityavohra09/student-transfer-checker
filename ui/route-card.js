@@ -50,7 +50,7 @@ function timing({ days, arrival, kind }) {
 function source(route) {
   const from = route.source ? link(route.source, route.sourceName) : route.sourceName;
   if (route.priceType === 'yours') return `Based on ${from}.`;
-  if (route.options) return `Today's mid-market rate plus the ${percent(route.markup)} markup we saw when we checked ${escapeHtml(route.name)} by hand on ${day(route.checked)}, for ${money(route.options[0].cad, route.dest)}. The portal shows the exact price before you pay.`;
+  if (route.options) return `Today's mid-market rate plus the ${percent(route.options[0].markup)} markup we saw when we checked ${escapeHtml(route.name)} by hand on ${day(route.checked)}, for ${money(route.options[0].cad, route.dest)}. The portal shows the exact price before you pay.`;
   if (route.priceType === 'published') return `Worked out from ${from}, checked ${day(route.checked)}. It can change before you send.`;
   if (route.priceType === 'estimate') return `Estimate, based on ${from}, checked ${day(route.checked)}.`;
   const nearby = route.exact ? '' : ' Worked out from their prices for nearby amounts.';
@@ -68,9 +68,9 @@ function unknownPrice({ name, everChecked }) {
 }
 
 // Every way to pay on this portal, cheapest first.
-function portalOptions({ options, cad: amount, dest }) {
+function portalOptions({ options, cad: amount, dest, costs }) {
   if (!options) return '';
-  const rows = optionLines(options, amount, dest).map(({ name, extra, checked }) => {
+  const rows = optionLines(options, amount, dest, costs.taxes.reduce((sum, tax) => sum + tax.share, 0)).map(({ name, extra, checked }) => {
     const when = checked ? `<span class="sub">Checked ${day(checked)}</span>` : '';
     return `<div><dt>${escapeHtml(name)}${when}</dt><dd>${escapeHtml(extra)}</dd></div>`;
   });
@@ -119,7 +119,8 @@ function breakdown(route, currency) {
   const later = upfront?.amount > 0 && route.priceType !== 'yours'
     ? `<p class="upfront"><strong>Also collected: ${home(upfront.amount, currency)} ${escapeHtml(upfront.name)}.</strong> Not part of the total. ${escapeHtml(upfront.note)} ${link(upfront.source, upfront.sourceName)}</p>`
     : '';
-  return `<div class="breakdown"><h4>Where the money goes</h4><dl class="costs">${lines.join('')}</dl>${later}</div>`;
+  const maybe = route.maybeTaxes.map((tax) => `<p class="upfront"><strong>May be added: about ${home(tax.amount, currency)} ${escapeHtml(tax.name)}.</strong> Not included above. ${escapeHtml(tax.note)} ${link(tax.source, tax.sourceName)}</p>`);
+  return `<div class="breakdown"><h4>Where the money goes</h4><dl class="costs">${lines.join('')}</dl>${maybe.join('')}${later}</div>`;
 }
 
 export function routeCard(route, currency) {

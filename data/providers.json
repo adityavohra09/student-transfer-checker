@@ -67,10 +67,11 @@
       "name": "GST on currency conversion",
       "kind": "india-gst",
       "share": 0.18,
-      "note": "18% of a set part of the exchange (₹250 to ₹60,000), plus 18% of the bank's fee.",
+      "note": "18% of a set part of the exchange, plus 18% of the bank's fee. Some services already count it in their price.",
       "sourceName": "CGST Rules, Rule 32(2)",
       "source": "https://cbic-gst.gov.in/pdf/CGST-Rules-2017-Part-A-Rules.pdf",
-      "checked": "2026-12-31"
+      "checked": "2027-01-01",
+      "separate": true
     },
     {
       "currency": "INR",
@@ -89,20 +90,21 @@
       "name": "Education Service Fee",
       "kind": "amount",
       "share": 0.03,
-      "note": "3% of all foreign currency bought for study abroad.",
-      "sourceName": "Kharcha Patra, a Nepali finance guide",
-      "source": "https://kharchapatra.com/blog/pay-foreign-tuition-from-nepal-swift-tt",
-      "checked": "2026-12-31"
+      "note": "3% of the foreign currency you buy to study abroad. The bank collects it on every route, on top of the price.",
+      "sourceName": "NBSM, Nepal tax rates for 2026-27",
+      "source": "https://nbsm.com.np/uploads/large/1783587724623203.pdf",
+      "checked": "2027-01-01"
     },
     {
       "currency": "PHP",
       "name": "Documentary stamp tax",
       "kind": "amount",
       "share": 0.003,
-      "note": "₱0.60 for every ₱200 sent from a peso account.",
+      "note": "BPI charges ₱0.60 for every ₱200 sent from a peso account. We could not confirm it for other services.",
       "sourceName": "Wise's guide to BPI's published fees",
       "source": "https://wise.com/ph/blog/bpi-outward-remittance",
-      "checked": "2026-12-31"
+      "checked": "2027-01-01",
+      "separate": true
     },
     {
       "currency": "KES",

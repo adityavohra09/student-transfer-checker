@@ -3,7 +3,7 @@ import { rateOn } from './rates.js';
 import { money, percent } from './format.js';
 import { looksWrong, markup } from './math.js';
 import { hasPortalPrice, portalPrice } from './portals.js';
-import { priceTransfer, upfrontTax } from './costs.js';
+import { priceTransfer, taxLines, upfrontTax } from './costs.js';
 import { daysBetween } from './dates.js';
 import { arrivalWindow, businessDaysBetween, deadlineStatus } from './deadline.js';
 import { CORRIDORS, findCorridor } from './corridors.js';
@@ -116,7 +116,7 @@ function publishedPrices({ school, corridor, cad, rates, providers, today }, ref
       cad, mid: reference.mid, homePerUsd: reference.mid / usd.mid, markup: p.markup.value, fee: p.fee,
       wireCosts: p.localPayout ? null : providers.wireCosts, incomingWire: kind === 'own-account', middleWaived: p.middleWaived,
       schoolCharge: kind === 'wire' && school.wireFee ? { name: `${school.name}'s charge for a wire`, ...school.wireFee } : null,
-      taxes: providers.taxes.filter((tax) => tax.currency === corridor && tax.kind !== 'upfront'),
+      taxes: countedTaxes(providers, corridor),
     });
     const days = p.localPayout ? null : providers.typicalDays.bank;
     return {
@@ -133,6 +133,19 @@ function splitTotal({ total, fee, mid }, cad) {
   if (total === null) return null;
   const above = total - cad * mid;
   return fee === null ? { markup: above, fees: null, taxes: [] } : { markup: above - fee, fees: [{ name: 'Its fee', amount: fee }], taxes: [] };
+}
+
+// Taxes that belong in the total. 'upfront' ones are claimed back later, and we aren't sure every route charges
+// the 'separate' ones, so both are shown apart from the total.
+const countedTaxes = ({ taxes }, corridor) => taxes.filter((tax) => tax.currency === corridor && tax.kind !== 'upfront' && !tax.separate);
+
+// Portal prices, live prices and typed quotes are one total without the taxes on the money sent, so add those here.
+// A tax on a bank's own fee doesn't apply: these totals have no separate bank fee.
+function withTaxes(route, cad, providers, corridor) {
+  if (route.costs || route.total === null) return route;
+  const taxes = taxLines(countedTaxes(providers, corridor).filter((tax) => tax.kind !== 'fee'), route.total, 0);
+  const total = route.total + taxes.reduce((sum, line) => sum + line.amount, 0);
+  return { ...route, exchanged: route.total, total, costs: { ...splitTotal(route, cad), taxes } };
 }
 
 function steps(route, school, dest) {
@@ -177,7 +190,10 @@ export function findRoutes(search) {
 
   const { rule, ownAccountWarning, portalNote } = findCorridor(corridor);
   const upfront = providers.taxes.find((tax) => tax.currency === corridor && tax.kind === 'upfront');
-  const complete = routes.map((route) => {
+  const unsure = providers.taxes.filter((tax) => tax.currency === corridor && tax.separate);
+  const complete = routes.map((bare) => {
+    const route = withTaxes(bare, cad, providers, corridor);
+    const added = route.priceType === 'yours' ? route.costs.taxes : [];
     const share = route.total === null ? null : markup(route.total, cad, route.mid);
     const arrival = arrivalWindow(route, today, school.allowDays);
     const own = route.kind === 'own-account';
@@ -187,8 +203,9 @@ export function findRoutes(search) {
       ...route,
       key: `${route.kind}-${route.name}`,
       dest, cad, reference, arrival, uncertain, unconfirmed, portalNote,
-      costs: route.costs ?? splitTotal(route, cad),
-      upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged ?? route.total, funding) } : null,
+      costs: route.costs ?? null,
+      maybeTaxes: route.total === null ? [] : taxLines(unsure, route.exchanged, route.fee ?? 0),
+      upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged, funding) } : null,
       markup: share,
       suspicious: share !== null && !route.options && looksWrong(share), // a portal price was checked by hand
       status: dueDate ? deadlineStatus(arrival, dueDate) : null,
@@ -197,6 +214,7 @@ export function findRoutes(search) {
         ...(own && dest === 'USD' ? ['You need your own US bank account for this route.'] : []),
         ...(uncertain ? [forDestination(ownAccountWarning, dest)] : []),
         ...(rule ? [rule.short] : []),
+        ...added.map((tax) => `We added the ${tax.share * 100}% ${tax.name} to your quote. If your quote already had it, this total is too high.`),
       ],
       steps: steps(route, school, dest),
     };
