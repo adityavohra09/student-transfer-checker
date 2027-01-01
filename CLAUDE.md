@@ -41,9 +41,9 @@ I'm a first-year business + computer science student. I want this built, not tau
 - US portal prices use the same pricing order and age labels as Canada, but only from rows with `dest_currency` = USD. A US school never borrows a Canadian price. US PayMyTuition prices are checked at West Chester University of Pennsylvania, and US Flywire and Convera prices at NYU. Other schools with the same portal show them as an estimate.
 - `shortName` is what the sheet and the estimate note call a school with a long name ("West Chester").
 - The alternative route is sending money to the student's own US bank account, then paying the school by eCheck/ACH.
-- **`usBankPayment` in `us-schools.json`:** `true` only if I confirmed the school takes eCheck/ACH from a US bank account (Harvard, Stanford, MIT, Penn State, UT Dallas, Georgia Tech, Michigan State, Boston University, West Chester). `null` means not confirmed yet: the route still shows, with a warning, and it is never labelled "Cheapest".
+- **`usBankPayment` in `us-schools.json`:** `true` only if I confirmed the school takes eCheck/ACH from a US bank account (Harvard, Stanford, MIT, Penn State, UT Dallas, Georgia Tech, Michigan State, Boston University, West Chester, University of Washington, Rochester). `null` means not confirmed yet: the route still shows, with a warning, and it is never labelled "Cheapest".
 - A school with no `officialChannels` yet (UT Austin) says its portals are not checked yet.
-- `recheck` on a school says why its page needs another look. It shows up in the price checklist (University of Washington today).
+- `recheck` on a school says why its page needs another look. It shows up in the price checklist (none today).
 - **`usd` on a provider** in `providers.json` is its US dollar price, the same shape as `markup`, with its own `fee` if that differs. No `usd` means the provider is hidden for US schools and listed as not confirmed. Never reuse a Canadian dollar markup for US dollars.
 - `usIncomingWire`: what US banks charge to receive a wire (US$15, range US$0 to US$15).
 - The United States is never in the home country list when studying in the US.
@@ -110,7 +110,7 @@ Every card has one label:
 2. `update_portal_quotes.py`: my Google Sheet, Canadian and US rows. It works out each markup itself, skips and logs bad rows, and keeps the newest row for each school, portal, country and option.
 3. `update_quotes.py`: Wise prices in CAD and USD. If the repo secret `WISE_API_TOKEN` exists, it also adds every provider in Wise's Comparison API. No code change needed.
 4. `update_providers.py`: Vietcombank's public XML feed (CAD and USD), and the World Bank's Remittance Prices Worldwide file when a new edition appears. The 2025 Q3 edition has no prices for sending money to Canada, so it adds nothing for now.
-5. `check_stale.py`: keeps one GitHub issue, "Prices to check by hand", Canada first, then the United States: portal checks that are due (India and China if not checked since this week's Monday, others if not checked since the latest first Monday of a month, oldest first), every other price older than 30 days, portal prices above 20%, and US schools marked `recheck`.
+5. `check_stale.py`: keeps one GitHub issue, "Prices to check by hand", Canada first, then the United States: portal checks that are due (India and China if not checked since this week's Monday, others if not checked since the latest first Monday of a month, oldest first), every other price older than 30 days, portal prices above 20% (unless another school shows nearly the same markup for the same option, so it can't be a typo), and US schools marked `recheck`.
 
 A source that fails keeps its old data and turns the run red. Everything else in `providers.json` is checked by hand, because we haven't confirmed that its terms allow automated use.
 
