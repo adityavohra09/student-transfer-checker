@@ -342,7 +342,7 @@
       {"date": "2026-12-31", "time": "21:50", "portal": "Flywire", "country": "XAF", "school": "nyu", "option": "Debit/Credit in XAF", "category": "card", "currency": "XAF", "cad": 10000.0, "total": 6560500.0, "mid": 622.265107, "markup": 0.054293}
     ],
     "notOffered": [
-
+      {"date": "2026-12-31", "time": "21:53", "portal": "PayMyTuition", "country": "UAH"}
     ]
   }
 }

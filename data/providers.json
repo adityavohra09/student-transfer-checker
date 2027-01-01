@@ -674,7 +674,7 @@
         "midSource": "currency-api",
         "sourceName": "Vietcombank exchange rate feed",
         "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
-        "checked": "2026-12-31"
+        "checked": "2027-01-01"
       }
     },
     {
