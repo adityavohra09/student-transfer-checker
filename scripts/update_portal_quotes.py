@@ -21,7 +21,7 @@ from update_rates import RATES_FILE
 DATA = RATES_FILE.parent
 QUOTES_FILE = DATA / "portal-quotes.json"
 COLUMNS = {"date", "time", "portal", "school", "option", "currency", "cad", "total", "country", "mid"}
-COUNTRY_CODES = {name.lower(): code for name, code in COUNTRIES.items()} | {"uae": "AED", "usa": "USD", "us": "USD", "hong kong": "HKD"}
+COUNTRY_CODES = {name.lower(): code for name, code in COUNTRIES.items()} | {"uae": "AED", "usa": "USD", "us": "USD"}
 MAX_RATE_GAP = 7
 
 # The first match wins, so the order matters. Names are lower case and without accents.

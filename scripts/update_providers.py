@@ -22,8 +22,8 @@ WORLD_BANK_API = "https://ddh-openapi.worldbank.org/resources?dataset_unique_id=
 WORLD_BANK_PAGE = "https://datacatalog.worldbank.org/search/dataset/0037898/remittance-prices-worldwide"
 COUNTRIES = {
     "India": "INR", "China": "CNY", "Nigeria": "NGN", "Pakistan": "PKR", "United Arab Emirates": "AED",
-    "Kenya": "KES", "Vietnam": "VND", "Viet Nam": "VND", "Philippines": "PHP", "Nepal": "NPR", "Bangladesh": "BDT",
-    "United States": "USD", "France": "EUR", "Ghana": "GHS", "Korea, Rep.": "KRW", "South Korea": "KRW", "Hong Kong SAR, China": "HKD",
+    "Kenya": "KES", "Viet Nam": "VND", "Vietnam": "VND", "Philippines": "PHP", "Nepal": "NPR", "Bangladesh": "BDT",
+    "United States": "USD", "France": "EUR", "Ghana": "GHS", "Korea, Rep.": "KRW", "South Korea": "KRW", "Hong Kong SAR, China": "HKD", "Hong Kong": "HKD",
     "Brazil": "BRL", "Mexico": "MXN", "Colombia": "COP", "Morocco": "MAD", "Algeria": "DZD", "Ukraine": "UAH", "Cameroon": "XAF",
 }
 
