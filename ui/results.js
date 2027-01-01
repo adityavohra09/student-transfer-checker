@@ -49,7 +49,10 @@ export function setupResults({ lastChecked }, views) {
     byId('results').hidden = !state.routes;
     if (!state.routes) return;
 
+    // Before the early return below, so the last country's notes never stay on screen.
     showOnlyPortals(data);
+    showCountryNote();
+    showGaps(data.allProviders);
     bar.hidden = !state.routes.length;
     byId('cards').hidden = !state.routes.length;
     if (!state.routes.length) {
@@ -67,8 +70,6 @@ export function setupResults({ lastChecked }, views) {
     const due = state.dueDate ? `, due ${day(state.dueDate)}` : '';
     byId('results-summary').textContent = `${money(state.cad, state.dest)} from ${findCorridor(state.corridor).country} to ${school.name}${due}`;
     showCards();
-    showCountryNote();
-    showGaps(data.allProviders);
   };
   onChange(show);
   show();
