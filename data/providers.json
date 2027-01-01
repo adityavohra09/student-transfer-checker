@@ -1619,8 +1619,9 @@
         "sourceName": "DBS Remit help page",
         "source": "https://www.dbs.com.hk/personal/support/banking-remit-overseas-transfer-FAQ.html",
         "checked": "2026-12-31",
-        "note": "No fee with DBS Remit online, which covers Canada and the United States. Other transfers cost HK$200 or more."
-      }
+        "note": "No fee with DBS Remit online, and DBS covers the other banks' charges. It works for Canada and the United States. Ordinary DBS transfers cost HK$200 or more."
+      },
+      "middleWaived": true
     },
     {
       "currency": "HKD",

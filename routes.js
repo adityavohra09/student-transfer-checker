@@ -113,7 +113,7 @@ function publishedPrices({ corridor, cad, rates, providers, today }, reference, 
   return providers.providers.filter((p) => p.currency === corridor && usable(p)).map((p) => {
     const price = priceTransfer({
       cad, mid: reference.mid, homePerUsd: reference.mid / usd.mid, markup: p.markup.value, fee: p.fee,
-      wireCosts: p.localPayout ? null : providers.wireCosts, incomingWire: kind === 'own-account',
+      wireCosts: p.localPayout ? null : providers.wireCosts, incomingWire: kind === 'own-account', middleWaived: p.middleWaived,
       taxes: providers.taxes.filter((tax) => tax.currency === corridor && tax.kind !== 'upfront'),
     });
     const days = p.localPayout ? null : providers.typicalDays.bank;

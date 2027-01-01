@@ -43,6 +43,12 @@ test('a wire straight to the school skips your own bank, and a local payout skip
   equal(priceTransfer({ ...base, incomingWire: false }).costs.fees.length, 2);
   equal(priceTransfer({ ...base, incomingWire: true, wireCosts: null }).costs.fees.length, 1);
 });
+test('a bank that waives the middle banks\' charges only adds the incoming wire fee', () => {
+  const fees = priceTransfer({ ...base, incomingWire: true, middleWaived: true }).costs.fees;
+  equal(fees.length, 2);
+  equal(fees[1].amount, 15 * 65);
+});
+
 test('an unknown fee is left out, not counted as zero in the list', () => {
   equal(priceTransfer({ ...base, fee: null, incomingWire: true }).costs.fees.map((f) => f.name.includes('sending')), [false, false]);
 });

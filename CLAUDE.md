@@ -59,7 +59,7 @@ I'm a first-year business + computer science student. I want this built, not tau
 ## Every cost we count
 For "send to your own Canadian account, then pay the bill", the total is: mid-market value + exchange-rate markup + fees + taxes.
 - **Sending fee**: the bank's own published fee. If unknown, the card says "before its own fee" and can't be "Cheapest".
-- **Wire costs** (`wireCosts`): US$25 taken by banks in the middle (our assumption, range US$15 to US$50) and CA$15 to receive the wire in Canada (range CA$14 to CA$17). A provider with `localPayout: true` pays inside Canada, so it skips both.
+- **Wire costs** (`wireCosts`): US$25 taken by banks in the middle (our assumption, range US$15 to US$50) and CA$15 to receive the wire in Canada (range CA$14 to CA$17). A provider with `localPayout: true` pays inside Canada, so it skips both. One with `middleWaived: true` (DBS Hong Kong) covers the middle banks' charges itself.
 - **Taxes** (`taxes`): India GST, Nepal's 3% Education Service Fee, the Philippines' stamp tax, Kenya's excise duty. India's TCS is a separate line, not in the total: "tax collected upfront, claimable later", 2% above ₹10 lakh from savings, 0% from an education loan.
 - Live prices are complete totals, so nothing is added to them.
 

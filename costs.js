@@ -34,8 +34,9 @@ export function upfrontTax({ threshold, share, loanShare }, amount, funding) {
 
 // Prices a transfer from a published rate and fee. Banks on the way take their cut out of the
 // money, so we send enough extra for the full amount to arrive. wireCosts is null for a local payout.
-export function priceTransfer({ cad, mid, homePerUsd, markup, fee, wireCosts, incomingWire, taxes }) {
-  const middle = wireCosts ? (wireCosts.intermediary.usd * homePerUsd) / mid : 0;
+// middleWaived: the bank covers the charges of the banks on the way itself.
+export function priceTransfer({ cad, mid, homePerUsd, markup, fee, wireCosts, incomingWire, middleWaived, taxes }) {
+  const middle = wireCosts && !middleWaived ? (wireCosts.intermediary.usd * homePerUsd) / mid : 0;
   const incoming = wireCosts && incomingWire ? wireCosts.incoming.cad : 0;
   const sendCad = cad + middle + incoming;
   const exchanged = sendCad * mid * (1 + markup);
