@@ -26,8 +26,9 @@ for f in tests/test_*.py; do python3 "$f"; done
 
 | File | What it holds | Updated by |
 | --- | --- | --- |
-| `data/rates.json` | Mid-market rates for 15 currencies, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
+| `data/rates.json` | Mid-market rates for 22 currencies, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
 | `data/live-quotes.json` | Wise's real prices for India, UAE, the Philippines, Hong Kong, the US and France (China is fetched too, but not shown) | Daily |
+| `data/portal-quotes.json` | Flywire, Convera and PayMyTuition prices we check by hand | Daily, from a Google Sheet (link in the repo variable `PORTAL_QUOTES_CSV_URL`) |
 | `data/providers.json` | Markups, fees, wire costs, taxes and delivery times, each with a source and date | Vietcombank daily, the rest by hand |
 | `data/schools.json` | What each school accepts | By hand |
 
