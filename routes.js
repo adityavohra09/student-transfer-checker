@@ -321,12 +321,14 @@ export function headline(routes) {
     if (!best && lowest?.unconfirmed) return `${lowest.name} has the lowest price we found${IF_ACH}`;
     return best ? `${best.name} is the cheapest option we found` : "We don't have a full price to compare yet";
   }
-  const saving = bestSaving(routes);
+  // A school that hasn't confirmed eCheck/ACH may not take the cheaper route, so don't promise that saving.
+  const saving = bestSaving(routes.filter((r) => !r.unconfirmed));
   if (saving) {
     const best = routes.find((r) => r.savingCad === saving);
-    return `Save ${best.roughSaving ? 'about ' : ''}${money(Math.round(saving), best.dest)} with ${best.name}${best.unconfirmed ? IF_ACH : ''}`;
+    return `Save ${best.roughSaving ? 'about ' : ''}${money(Math.round(saving), best.dest)} with ${best.name}`;
   }
   if (!others.length) return "We only have your school's portal prices for this country";
+  if (routes.some((r) => r.unconfirmed && !r.uncertain && !r.suspicious && r.savingCad > 0)) return `Cheapest option we can confirm: ${own.name}`;
   const maybe = routes.find((r) => !r.feeKnown && !r.uncertain && r.savingCad > 0);
   if (maybe) return `${maybe.name} may be cheaper, depending on its fee`;
   return "Your school's portal is the cheapest option here.";

@@ -92,11 +92,16 @@ test('an unconfirmed school gets the warning, and the route is never labelled ch
   equal(list.some((r) => r.badges.includes('Cheapest')), false);
   equal(list[0].warnings[0], 'Check that your school accepts eCheck/ACH from a US bank account before using this route.');
   near(list[0].savingCad, 69, 1e-6);
-  equal(headline(list), 'Save US$69 with Wise, if your school takes eCheck/ACH');
+  equal(headline(list), 'Cheapest option we can confirm: Convera');
+  const html = plain(routeCard(list[0], 'INR'));
+  equal([html.includes('Save'), html.includes("US$69 less than your school's portal, if it takes eCheck/ACH")], [false, true]);
+  has(html, 'Check that your school accepts eCheck/ACH');
+  has(routeCard(search('harvard')[0], 'INR'), 'Save');
 });
 test('a portal that beats every other route can still be called cheapest', () => {
   const list = search('nyu', { live: {} , portals: { quotes: [quote('nyu', 'Convera', 0.001)], notOffered: [] } });
   equal([list[0].name, list[0].badges.includes('Cheapest')], ['Convera', true]);
+  equal(headline(list), "Your school's portal is the cheapest option here.");
 });
 test('a school with no portal says its wire is not checked and asks for a quote', () => {
   const list = search('utaustin');

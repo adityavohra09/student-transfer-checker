@@ -2,7 +2,7 @@
 import { test, equal, finish } from './check.js';
 import { dataFor } from '../destinations.js';
 import { readSchoolLink } from '../schools.js';
-import { findRoutes, listedCorridors } from '../routes.js';
+import { findRoutes, headline, listedCorridors } from '../routes.js';
 import schools from '../data/schools.json' with { type: 'json' };
 import usSchools from '../data/us-schools.json' with { type: 'json' };
 import rates from '../data/rates.json' with { type: 'json' };
@@ -45,6 +45,12 @@ test('West Chester from India and Laurier from Nepal start with a complete price
     const routes = search(dest, id, code);
     equal([routes[0].feeKnown, routes[0].badges.includes('Cheapest')], [true, true]);
     equal(routes.find((r) => r.name === unknownFee)?.feeKnown ?? false, false);
+  }
+});
+test('the headline never says Save for a US school that has not confirmed eCheck/ACH', () => {
+  const unconfirmed = new Set(data.usSchools.filter((s) => s.usBankPayment === null).map((s) => s.id));
+  for (const [name, routes] of everySearch()) {
+    if (unconfirmed.has(name.split(' ')[0])) equal([name, headline(routes).startsWith('Save')], [name, false]);
   }
 });
 test('common school names open the right school', () => {
