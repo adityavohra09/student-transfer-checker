@@ -78,7 +78,7 @@
               <p class="hint">India collects 2% tax upfront (TCS) above ₹10 lakh a year, but not on an education loan.</p>
             </fieldset>
             <fieldset id="quote-box" class="quote">
-              <legend>What your school's payment service quoted you <span class="optional">(optional)</span></legend>
+              <legend>Have your own quote? Enter it for an exact comparison. <span class="optional">(optional)</span></legend>
               <div class="segments">
                 <label><input type="radio" name="quoteType" value="total" checked><span>Total price</span></label>
                 <label><input type="radio" name="quoteType" value="rate"><span>Rate and fee</span></label>
@@ -86,7 +86,7 @@
               <div id="quote-total-box" class="field">
                 <label for="total">Total, fees included (<span data-currency>INR</span>)</label>
                 <input id="total" name="total" type="text" inputmode="decimal" autocomplete="off" aria-describedby="total-hint total-error">
-                <p id="total-hint" class="hint">Use a quote from today. Without it, we can compare the alternatives but not show what you'd save.</p>
+                <p id="total-hint" class="hint">Use a quote from today. Without one, we use the portal prices we check by hand.</p>
                 <p id="total-error" class="error"></p>
               </div>
               <div id="quote-rate-box" class="pair" hidden>
@@ -180,7 +180,10 @@
         <li><strong>Live:</strong> a real price fetched today. From the next day it says <strong>Price from [date]</strong>, and after 30 days we drop it.</li>
         <li><strong>Bank's published rate (indicative):</strong> today's mid-market rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</li>
         <li><strong>Estimate:</strong> the same, but the rate was reported by someone else, such as a comparison site.</li>
-        <li><strong>Your quote:</strong> the price you typed in from your school's payment service. Without it we show "Price unknown", because payment services don't publish their markup and we won't guess. We only show savings against a real quote.</li>
+        <li><strong>Checked by hand:</strong> your school's portal price. We look it up ourselves for CA$10,000, save the markup over the mid-market rate, and apply it to your amount and today's rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</li>
+        <li><strong>Estimate for your school:</strong> if we haven't checked your school, we use the newest price from another school on the same portal. Your school's rate may differ.</li>
+        <li><strong>Your quote:</strong> the price you typed in. It replaces our portal prices, so the comparison is exact.</li>
+        <li>"Save" always compares with the <strong>cheapest</strong> way to pay on your school's portal. If we have no portal price and no quote from you, we show "Price unknown" and no saving.</li>
         <li>We only list a provider if we could confirm that people living in that country can send with it.</li>
       </ul>
       <h3>What we add up</h3>

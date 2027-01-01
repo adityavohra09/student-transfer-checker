@@ -52,6 +52,10 @@ class StaticForm(unittest.TestCase):
             self.assertIn(f'value="{value}"', box)
             self.assertIn(f"<span>{label}</span>", box)
 
+    def test_the_quote_box_is_clearly_optional(self):
+        self.assertIn("Have your own quote? Enter it for an exact comparison.", self.page)
+        self.assertNotIn(" required", self.page.split('id="search-form"')[1].split("</form>")[0])
+
     def test_quote_labels_never_show_empty_brackets(self):
         self.assertNotIn("<span data-currency></span>", self.page)
 
