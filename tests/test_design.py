@@ -32,6 +32,15 @@ class Design(unittest.TestCase):
     def test_coral_is_only_for_the_wordmark(self):
         self.assertEqual(STYLE.count("var(--coral)"), 1)
 
+    def test_the_header_has_the_wordmark_and_all_six_tabs(self):
+        page = (ROOT / "index.html").read_text()
+        self.assertIn('Clo<span class="r">r</span>ne', page)
+        self.assertIn("fill='%23ff6f61'", page)
+        self.assertEqual(re.findall(r'href="(#\w*)" data-view="\w+">([^<]+)<', page), [
+            ("#", "Compare"), ("#receipt", "Check a receipt"), ("#methods", "Card or bank"),
+            ("#year", "Full year"), ("#schools", "Schools"), ("#about", "How it works"),
+        ])
+
     def test_light_mode_no_web_fonts_and_no_transition_all(self):
         page = (ROOT / "index.html").read_text()
         for banned in ("prefers-color-scheme", "@import", "@font-face", "transition: all"):
