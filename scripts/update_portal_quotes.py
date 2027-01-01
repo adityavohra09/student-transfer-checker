@@ -2,6 +2,8 @@
 
 The prices are typed into a Google Sheet, published as CSV. Its link is in the repo variable
 PORTAL_QUOTES_CSV_URL. Nothing here ever visits a payment portal.
+The sheet's dest_currency column says what the school receives: CAD (or blank) for Canadian schools, USD for US
+schools. The two are saved apart, so they can never be mixed.
 A price becomes a markup over the mid-market rate, so it can be used for other amounts and days.
 """
 import csv
@@ -20,6 +22,7 @@ from update_rates import RATES_FILE
 
 DATA = RATES_FILE.parent
 QUOTES_FILE = DATA / "portal-quotes.json"
+SCHOOL_FILES = {"CAD": "schools.json", "USD": "us-schools.json"}
 COLUMNS = {"date", "time", "portal", "school", "option", "currency", "cad", "total", "country", "mid"}
 COUNTRY_CODES = {name.lower(): code for name, code in COUNTRIES.items()} | {"uae": "AED", "usa": "USD", "us": "USD"}
 MAX_RATE_GAP = 7
@@ -66,9 +69,13 @@ def rate_on(days, currency, day):
     return None
 
 
-def read_row(row, schools, days, today):
+def read_row(row, all_schools, all_days, today):
     """Turns one sheet row into a quote. Raises ValueError with the reason if it can't be used."""
     text = {key: (value or "").strip() for key, value in row.items() if isinstance(key, str)}
+    dest = text.get("dest_currency", "").upper() or "CAD"
+    if dest not in all_schools:
+        raise ValueError(f"dest_currency {dest!r} is not CAD or USD")
+    schools, days = all_schools[dest], all_days[dest]
     day = str(date.fromisoformat(text["date"]))
     if day > str(date.fromisoformat(today) + timedelta(days=1)):  # the job's clock is UTC
         raise ValueError("date is in the future")
@@ -78,7 +85,9 @@ def read_row(row, schools, days, today):
         raise ValueError(f"unknown portal {text['portal']!r}")
     if not country:
         raise ValueError(f"country {text['country']!r} is not one we cover")
-    base = {"date": day, "time": text["time"].zfill(5), "portal": portal, "country": country}
+    if country == dest:
+        raise ValueError("this is not a payment from abroad")
+    base = {"dest": dest, "date": day, "time": text["time"].zfill(5), "portal": portal, "country": country}
     if plain(text["option"]) == "not offered":
         return base | {"offered": False}
 
@@ -113,6 +122,7 @@ def without(row, *keys):
 
 
 def read_sheet(text, schools, days, today):
+    """schools and days are both {"CAD": ..., "USD": ...}."""
     sheet = csv.DictReader(io.StringIO(text))
     sheet.fieldnames = [(name or "").strip().lower() for name in sheet.fieldnames or []]
     missing = COLUMNS - set(sheet.fieldnames)
@@ -126,16 +136,18 @@ def read_sheet(text, schools, days, today):
             skipped.append((sheet.line_num, str(error)))
 
     # A portal serves a country or it doesn't: whatever its latest row says.
-    current = newest(rows, "portal", "country")
-    offered = [r for r in rows if r["offered"] and current[r["portal"], r["country"]]["offered"]]
+    current = newest(rows, "dest", "portal", "country")
+    offered = [r for r in rows if r["offered"] and current[r["dest"], r["portal"], r["country"]]["offered"]]
     if not offered:
         raise ValueError("the sheet has no usable prices")
-    quotes = newest(offered, "school", "portal", "country", "option").values()
-    return {
-        "quotes": [without(q, "offered") for q in quotes],
-        "notOffered": [without(r, "offered") for r in current.values() if not r["offered"]],
-        "skipped": skipped,
-    }
+    quotes = newest(offered, "dest", "school", "portal", "country", "option").values()
+    result = {"skipped": skipped}
+    for dest in schools:
+        result[dest] = {
+            "quotes": [without(q, "offered", "dest") for q in quotes if q["dest"] == dest],
+            "notOffered": [without(r, "offered", "dest") for r in current.values() if not r["offered"] and r["dest"] == dest],
+        }
+    return result
 
 
 def download(url):
@@ -144,13 +156,17 @@ def download(url):
         return response.read().decode("utf-8-sig")
 
 
-def save(quotes, not_offered):
+def save(result):
     """One line per price, so changes are easy to read in Git."""
     def lines(rows):
-        return ",\n".join("    " + json.dumps(row, ensure_ascii=False) for row in rows)
+        return ",\n".join("      " + json.dumps(row, ensure_ascii=False) for row in rows)
+    parts = ",\n".join(
+        f'  "{dest}": {{\n    "quotes": [\n{lines(result[dest]["quotes"])}\n    ],\n    "notOffered": [\n{lines(result[dest]["notOffered"])}\n    ]\n  }}'
+        for dest in SCHOOL_FILES
+    )
     QUOTES_FILE.write_text(
-        '{\n  "note": "School portal prices checked by hand. country is its home currency. markup = total / (cad * mid) - 1",\n'
-        f'  "quotes": [\n{lines(quotes)}\n  ],\n  "notOffered": [\n{lines(not_offered)}\n  ]\n}}\n',
+        '{\n  "note": "School portal prices checked by hand. CAD is for Canadian schools, USD for US schools. cad = what the school receives, in that currency. country is its home currency. markup = total / (cad * mid) - 1",\n'
+        f"{parts}\n}}\n",
         encoding="utf-8",
     )
 
@@ -160,12 +176,14 @@ def main():
     if not url:
         sys.exit("The repo variable PORTAL_QUOTES_CSV_URL is not set.")
     text = download(url)
-    schools = json.loads((DATA / "schools.json").read_text())["schools"]
-    result = read_sheet(text, schools, json.loads(RATES_FILE.read_text())["days"], str(date.today()))
+    schools = {dest: json.loads((DATA / name).read_text())["schools"] for dest, name in SCHOOL_FILES.items()}
+    rates = json.loads(RATES_FILE.read_text())
+    result = read_sheet(text, schools, {"CAD": rates["days"], "USD": rates["usdDays"]}, str(date.today()))
     for line, reason in result["skipped"]:
         print(f"Skipped row {line}: {reason}")
-    save(result["quotes"], result["notOffered"])
-    print(f"{len(result['quotes'])} portal prices saved, {len(result['skipped'])} rows skipped")
+    save(result)
+    counts = " and ".join(f"{len(result[dest]['quotes'])} {dest}" for dest in SCHOOL_FILES)
+    print(f"{counts} portal prices saved, {len(result['skipped'])} rows skipped")
 
 
 if __name__ == "__main__":

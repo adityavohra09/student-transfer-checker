@@ -65,6 +65,7 @@ def overdue_portals(portals, today):
 
 def main():
     providers, live, portals = (json.loads((DATA / name).read_text()) for name in ("providers.json", "live-quotes.json", "portal-quotes.json"))
+    portals = portals["CAD"]
     today = str(date.today())
     sections = [
         ("Portal prices that are due (India and China every 7 days, other countries every 30). Add new rows to the Google Sheet.", overdue_portals(portals, today)),

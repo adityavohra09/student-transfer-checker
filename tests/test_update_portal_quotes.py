@@ -16,10 +16,21 @@ SCHOOLS = [
 ]
 DAYS = {"2026-12-30": {"INR": 64.0, "USD": 0.7}, "2026-12-31": {"INR": 65.0, "USD": 0.7}}
 TODAY = "2027-01-01"
+US_SCHOOLS = [
+    {"id": "nyu", "name": "New York University (NYU)", "officialChannels": ["Flywire", "Convera"]},
+    {"id": "columbia", "name": "Columbia University", "officialChannels": ["PayMyTuition"]},
+]
+US_DAYS = {"2026-12-31": {"INR": 93.0, "USD": 1.0}}
 
 
 def read(*rows, header=HEADER):
-    return up.read_sheet("\n".join([header, *rows]), SCHOOLS, DAYS, TODAY)
+    """What the sheet gives Canadian schools."""
+    result = read_all(*rows, header=header)
+    return result["CAD"] | {"skipped": result["skipped"]}
+
+
+def read_all(*rows, header=HEADER):
+    return up.read_sheet("\n".join([header, *rows]), {"CAD": SCHOOLS, "USD": US_SCHOOLS}, {"CAD": DAYS, "USD": US_DAYS}, TODAY)
 
 
 def row(day="2026-12-31", time="19:53", portal="PayMyTuition", school="Laurier", option="Bank transfer", currency="INR", cad="10000", total="660000", country="India", mid="65", markup="99%"):
@@ -46,7 +57,7 @@ class Rows(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mid"):
             read("x", header=HEADER.replace(",mid", ""))
         with self.assertRaises(ValueError):
-            up.read_sheet("<html>Sign in</html>", SCHOOLS, DAYS, TODAY)
+            read_all(header="<html>Sign in</html>")
 
     def test_an_empty_sheet_is_an_error_so_the_old_file_stays(self):
         with self.assertRaisesRegex(ValueError, "no usable"):
@@ -68,6 +79,32 @@ class Rows(unittest.TestCase):
 
     def test_short_country_names_work(self):
         self.assertEqual(up.COUNTRY_CODES["uae"], "AED")
+
+
+class Destinations(unittest.TestCase):
+    header = HEADER + ",dest_currency"
+
+    def test_cad_and_usd_prices_never_mix(self):
+        usd = row(portal="Flywire", school="NYU", total="949000", mid="93") + ",usd"
+        result = read_all(row() + ",CAD", usd, row(option="Visa") + ",", header=self.header)
+        self.assertEqual([q["school"] for q in result["CAD"]["quotes"]], ["laurier", "laurier"])
+        [quote] = result["USD"]["quotes"]
+        self.assertEqual((quote["school"], quote["markup"]), ("nyu", round(949000 / 930000 - 1, 6)))
+
+    def test_a_blank_mid_uses_the_us_dollar_rate(self):
+        rows = [row(portal="Flywire", school="NYU", total="949000", mid="") + ",USD", row(portal="Flywire", school="NYU", option="USD wire", currency="USD", total="10100", mid="", country="Ghana") + ",USD"]
+        quotes = read_all(row() + ",", *rows, header=self.header)["USD"]["quotes"]
+        self.assertEqual([q["mid"] for q in quotes], [93.0, 1.0])
+
+    def test_a_school_in_the_other_country_or_another_currency_is_skipped(self):
+        bad = [row(portal="Flywire", school="Toronto") + ",USD", row() + ",GBP", row(portal="Flywire", school="NYU", country="United States", currency="USD", mid="1", total="10100") + ",USD"]
+        result = read_all(row() + ",CAD", *bad, header=self.header)
+        self.assertEqual((len(result["skipped"]), result["USD"]["quotes"]), (3, []))
+
+    def test_not_offered_only_counts_for_its_own_destination(self):
+        gone = row(portal="Flywire", school="NYU", option="Not offered", total="", mid="") + ",USD"
+        result = read_all(row(portal="Flywire", school="Toronto") + ",CAD", gone, header=self.header)
+        self.assertEqual((len(result["CAD"]["quotes"]), result["CAD"]["notOffered"], len(result["USD"]["notOffered"])), (1, [], 1))
 
 
 class Newest(unittest.TestCase):
@@ -93,6 +130,7 @@ class Categories(unittest.TestCase):
             "Online banking (EbixCash)": "online_banking", "Pay by Bank (PIX)": "online_banking", "PSE Online Bank Transfers": "online_banking",
             "PIX Copia & Cola/ QR Code in Brazilian Real (BRL)": "online_banking",
             "Bank transfer": "bank_transfer", "Online bank transfer (self-funded)": "bank_transfer", "Domestic Transfer (RMB)": "bank_transfer", "SPEI payments in MXN": "bank_transfer", "Transferencia bancaria": "bank_transfer",
+            "Bank transfer (Geoswift)": "bank_transfer", "AliPay in CNY": "other",
             "RMB transfer in Chinese Yuan (CNY) - A Payment notice/bill/invoice from institution is required": "bank_transfer",
             "Visa/Mastercard": "card", "Debit/Credit in GHS": "card", "American Express in HKD": "card", "Apple Pay in PHP": "card", "Unionpay cards in PHP": "card", "Cartao de credito": "card", "Cartão de Crédito/Débito em Reais": "card",
             "Pagamento parcelado em Cartão de Crédito em reais Brasileiros": "card", "Tarjeta de crédito": "card", "Carte bancaire": "card", "银行卡": "card",

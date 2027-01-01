@@ -28,7 +28,7 @@ try {
     loadJson('data/live-quotes.json'),
     loadJson('data/portal-quotes.json'),
   ]);
-  const data = { rates, providers, live: live.quotes, portals, schools: schoolData.schools };
+  const data = { rates, providers, live: live.quotes, portals: portals.CAD, schools: schoolData.schools };
   setupSearch(schoolData, data);
   setupResults(schoolData, data);
   setupReceipt(data);

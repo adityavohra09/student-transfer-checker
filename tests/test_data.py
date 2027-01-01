@@ -94,15 +94,18 @@ class Data(unittest.TestCase):
         ubc = next(s for s in load("schools.json")["schools"] if s["id"] == "ubc")
         self.assertEqual(ubc["officialChannels"], ["TransferMate"])
         self.assertTrue(ubc["acceptsCanadianBillPayment"])
-        self.assertNotIn("TransferMate", {q["portal"] for q in load("portal-quotes.json")["quotes"]})
+        self.assertNotIn("TransferMate", {q["portal"] for q in load("portal-quotes.json")["CAD"]["quotes"]})
 
     def test_portal_prices_are_complete(self):
-        data = load("portal-quotes.json")
-        schools = {s["id"]: s["officialChannels"] for s in load("schools.json")["schools"]}
-        self.assertTrue(data["quotes"])
-        keys = [(q["school"], q["portal"], q["country"], q["option"]) for q in data["quotes"]]
+        for dest, file in (("CAD", "schools.json"), ("USD", "us-schools.json")):
+            self.check_portal_prices(load("portal-quotes.json")[dest]["quotes"], load(file)["schools"])
+
+    def check_portal_prices(self, quotes, schools):
+        schools = {s["id"]: s["officialChannels"] for s in schools}
+        self.assertTrue(quotes)
+        keys = [(q["school"], q["portal"], q["country"], q["option"]) for q in quotes]
         self.assertEqual(len(keys), len(set(keys)))
-        for quote in data["quotes"]:
+        for quote in quotes:
             with self.subTest(quote):
                 date.fromisoformat(quote["date"])
                 self.assertIn(quote["portal"], schools[quote["school"]])
