@@ -1,10 +1,13 @@
 // Lookups and plain-language labels for data/schools.json.
+import { cad } from './format.js';
+
 export function findSchool(schools, id) {
   return schools.find((school) => school.id === id) ?? null;
 }
 
-export function wireRule(accepted) {
+export function wireRule(accepted, fee) {
   if (accepted === null) return 'Not stated by the school';
+  if (accepted && fee) return `Accepted, with a ${cad(fee.charge)} charge`;
   return accepted ? 'Accepted' : 'Not accepted';
 }
 

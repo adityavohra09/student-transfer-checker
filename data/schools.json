@@ -52,10 +52,18 @@
         "PayMyTuition"
       ],
       "acceptsCanadianBillPayment": true,
-      "wireAccepted": null,
+      "wireAccepted": true,
       "canadianCreditCard": "2.25% fee",
       "source": "https://registrar.mcmaster.ca/payment-methods",
-      "notes": ""
+      "notes": "International payments can take about 10 to 15 business days.",
+      "lastChecked": "2027-01-01",
+      "wireFee": {
+        "charge": 100,
+        "note": "Added to your student account.",
+        "sourceName": "McMaster payment methods",
+        "source": "https://registrar.mcmaster.ca/payment-methods",
+        "checked": "2027-01-01"
+      }
     },
     {
       "id": "western",
@@ -89,14 +97,16 @@
       "name": "University of Ottawa",
       "province": "ON",
       "officialChannels": [
-        "Convera"
+        "Convera",
+        "PayMyTuition"
       ],
       "acceptsCanadianBillPayment": true,
       "wireAccepted": false,
       "canadianCreditCard": "Through PayMyTuition, Canadian cards only, convenience fee",
       "source": "https://www.uottawa.ca/study/fees-financial-support/student-accounts/payment-fees",
-      "notes": "Convera required from outside Canada; about 14 days to process.",
-      "allowDays": 14
+      "notes": "From outside Canada, use Convera or PayMyTuition (in uoZone). Allow about 14 days.",
+      "allowDays": 14,
+      "lastChecked": "2027-01-01"
     },
     {
       "id": "york",
@@ -253,13 +263,15 @@
       "name": "University of Calgary",
       "province": "AB",
       "officialChannels": [
-        "Flywire"
+        "Flywire",
+        "Convera"
       ],
       "acceptsCanadianBillPayment": true,
       "wireAccepted": null,
       "canadianCreditCard": "Through Flywire",
       "source": "https://ucalgary.ca/registrar/finances/pay-your-fees",
-      "notes": ""
+      "notes": "Flywire is the preferred way. CIBC Student Pay ended Oct 30, 2026.",
+      "lastChecked": "2027-01-01"
     },
     {
       "id": "usask",
@@ -279,13 +291,15 @@
       "name": "University of Manitoba",
       "province": "MB",
       "officialChannels": [
-        "PayMyTuition"
+        "PayMyTuition",
+        "Convera"
       ],
       "acceptsCanadianBillPayment": true,
       "wireAccepted": null,
       "canadianCreditCard": "2.5% fee",
       "source": "https://umanitoba.ca/registrar/tuition-fees/pay-your-tuition",
-      "notes": ""
+      "notes": "PayMyTuition is the preferred way.",
+      "lastChecked": "2027-01-01"
     },
     {
       "id": "dal",

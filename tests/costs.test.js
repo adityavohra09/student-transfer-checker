@@ -53,4 +53,10 @@ test('an unknown fee is left out, not counted as zero in the list', () => {
   equal(priceTransfer({ ...base, fee: null, incomingWire: true }).costs.fees.map((f) => f.name.includes('sending')), [false, false]);
 });
 
+test("a school's own charge for taking a wire is part of the price", () => {
+  const charge = { name: "McMaster's charge for a wire", charge: 100, sourceName: 'S', source: 'https://s', checked: '2027-01-01' };
+  const price = priceTransfer({ cad: 1000, mid: 2, homePerUsd: 3, markup: 0.1, fee: null, wireCosts: null, taxes: [], schoolCharge: charge });
+  equal([price.sendCad, Math.round(price.total), price.costs.fees.map((f) => [f.name, f.amount])], [1100, 2420, [["McMaster's charge for a wire", 200]]]);
+});
+
 finish('costs');

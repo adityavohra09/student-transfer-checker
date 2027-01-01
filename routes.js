@@ -109,12 +109,13 @@ function livePrices({ corridor, cad, live, providers, today }) {
 }
 
 // Banks price their rate and fee separately, so we add up the whole route ourselves.
-function publishedPrices({ corridor, cad, rates, providers, today }, reference, kind) {
+function publishedPrices({ school, corridor, cad, rates, providers, today }, reference, kind) {
   const usd = rateOn(rates, 'USD', today);
   return providers.providers.filter((p) => p.currency === corridor && usable(p)).map((p) => {
     const price = priceTransfer({
       cad, mid: reference.mid, homePerUsd: reference.mid / usd.mid, markup: p.markup.value, fee: p.fee,
       wireCosts: p.localPayout ? null : providers.wireCosts, incomingWire: kind === 'own-account', middleWaived: p.middleWaived,
+      schoolCharge: kind === 'wire' && school.wireFee ? { name: `${school.name}'s charge for a wire`, ...school.wireFee } : null,
       taxes: providers.taxes.filter((tax) => tax.currency === corridor && tax.kind !== 'upfront'),
     });
     const days = p.localPayout ? null : providers.typicalDays.bank;
@@ -141,7 +142,8 @@ function steps(route, school, dest) {
     return [`Start the payment from ${school.name}'s payment page.`, `Pay ${route.name} in your own currency.`, 'They convert it and pay the school for you.'];
   }
   if (route.kind === 'wire') {
-    return [`Ask ${route.name} for a wire in ${dollars} to the school's account.`, 'Put your student number in the message, as the school asks.'];
+    return [`Ask ${route.name} for a wire in ${dollars} to the school's account.`, 'Put your student number in the message, as the school asks.',
+      ...(school.wireFee ? [`Send ${money(school.wireFee.charge, dest)} extra: the school adds that charge to your student account.`] : [])];
   }
   const send = route.sendCad > route.cad ? ` Send about ${money(Math.ceil(route.sendCad), dest)}, so ${money(route.cad, dest)} is left after the banks take their fees.` : '';
   const first = `Send the money with ${route.name} to your own ${account} bank account.${send}`;

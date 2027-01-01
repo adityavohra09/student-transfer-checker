@@ -29,7 +29,7 @@ export function setupMethods({ schools, lastChecked }) {
 function compareMethods(school, foreignFee, lastChecked) {
   if (!school) return '<p class="empty"><a href="#">Compare your options</a> first, so we know your school and amount.</p>';
   const name = escapeHtml(school.name);
-  const source = `<p class="hint">School rule: "${escapeHtml(school.canadianCreditCard)}". Checked ${day(lastChecked)} on ${link(school.source, "the school's payment page")}.</p>`;
+  const source = `<p class="hint">School rule: "${escapeHtml(school.canadianCreditCard)}". Checked ${day(school.lastChecked ?? lastChecked)} on ${link(school.source, "the school's payment page")}.</p>`;
   const rule = cardRule(school.canadianCreditCard);
   if (rule.status === 'refused') return `<p class="big">${name} doesn't take credit cards for tuition.</p>${source}`;
   if (rule.status === 'unknown') return `<p class="big">We don't know ${name}'s card fee.</p><p>Ask the school or look at the last payment screen before you confirm.</p>${source}`;

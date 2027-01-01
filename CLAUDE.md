@@ -26,7 +26,7 @@ I'm a first-year business + computer science student. I want this built, not tau
 - Plain HTML, CSS and JavaScript: `index.html`, `style.css`, `app.js`, plus small modules (`math.js`, etc.).
 - `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `ui/search.js`, `ui/results.js` and `ui/route-card.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules. `destinations.js` picks the Canadian or the US data, so the two never mix.
 - Data files the page loads:
-  - `data/schools.json`: each school's accepted payment channels and rules (from my research, last checked Dec 31, 2026)
+  - `data/schools.json`: each school's accepted payment channels and rules (from my research, last checked Dec 31, 2026, or the school's own `lastChecked`)
   - `data/us-schools.json`: the same for 48 US schools (see "The United States section")
   - `data/rates.json`: mid-market rates for 22 currencies, with date and source. `days` is home currency per 1 CAD, `usdDays` is per 1 USD.
   - `data/live-quotes.json`: today's real Wise prices, overwritten daily. `quotes` has 1,000 / 5,000 / 10,000 / 25,000 CAD, `usdQuotes` has 10,000 / 25,000 / 50,000 USD. Other amounts are worked out between those.
@@ -61,6 +61,7 @@ I'm a first-year business + computer science student. I want this built, not tau
 For "send to your own Canadian account, then pay the bill", the total is: mid-market value + exchange-rate markup + fees + taxes.
 - **Sending fee**: the bank's own published fee. If unknown, the card says "before its own fee" and can't be "Cheapest".
 - **Wire costs** (`wireCosts`): US$25 taken by banks in the middle (our assumption, range US$15 to US$50) and CA$15 to receive the wire in Canada (range CA$14 to CA$17). A provider with `localPayout: true` pays inside Canada, so it skips both. One with `middleWaived: true` (DBS Hong Kong) covers the middle banks' charges itself.
+- **`wireFee`** on a school: what it adds to the student account for a direct wire, in `charge` Canadian dollars (McMaster, $100). It is part of that school's wire price.
 - **Taxes** (`taxes`): India GST, Nepal's 3% Education Service Fee, the Philippines' stamp tax, Kenya's excise duty. India's TCS is a separate line, not in the total: "tax collected upfront, claimable later", 2% above ₹10 lakh from savings, 0% from an education loan.
 - Live prices are complete totals, so nothing is added to them.
 
@@ -94,7 +95,9 @@ Every card has one label:
 `availableToResidents`: a provider only shows if we confirmed that people living in that country can send money with it. Wise is hidden for China because mainland Chinese citizens can't use it.
 
 - **Never guess a number.** If there is no public source, add it to `noPrice` in `providers.json` instead, with the reason. `dest` says which list shows it: none for Canada only, `"USD"` for the US only, `"all"` for both.
-- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG, CalBank, Revolut in France, and the UAE providers except Emirates NBD) have `fee: null` and a note saying why.
+- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG, CalBank, Revolut in France, LuLu Exchange and Lari Exchange) have `fee: null` and a note saying why.
+- **Fee ranges**: Al Ansari, Al Fardan and Sharaf publish a lowest and highest fee. We count the highest plus VAT, and the card shows the range.
+- **Still reported by Masarif**: Emirates NBD (its own rate page wasn't loading on Jan 1, 2027), Emirates Islamic, Al Ansari, LuLu and Lari (no rate table we could confirm, or only a converter, which we never use).
 - **Korean banks** are measured against their own base rate for the day, because that is how they publish their margin. NongHyup publishes the margin itself (0.97% for US dollars, 1% for Canadian), halved online.
 
 ## Which countries are listed

@@ -2524,6 +2524,50 @@
       "fee": null
     },
     {
+      "currency": "GHS",
+      "name": "First National Bank Ghana",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers.",
+        "sourceName": "First National Bank Ghana rates (bank selling)",
+        "source": "https://www.firstnationalbank.com.gh/rates-pricing/foreignExchangeRates.html",
+        "checked": "2027-01-01"
+      },
+      "markup": {
+        "value": 0.0225,
+        "bankRate": 8.38,
+        "midRate": 8.19557,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "First National Bank Ghana rates (bank selling)",
+        "source": "https://www.firstnationalbank.com.gh/rates-pricing/foreignExchangeRates.html",
+        "checked": "2027-01-01",
+        "note": "Indicative remittance rate published Dec 31, 2026."
+      },
+      "usd": {
+        "value": 0.024,
+        "bankRate": 12.1,
+        "midRate": 11.8161,
+        "midDate": "2026-12-31",
+        "midSource": "currency-api",
+        "sourceName": "First National Bank Ghana rates (bank selling)",
+        "source": "https://www.firstnationalbank.com.gh/rates-pricing/foreignExchangeRates.html",
+        "checked": "2027-01-01",
+        "note": "Indicative remittance rate published Dec 31, 2026."
+      },
+      "fee": {
+        "fixed": 30,
+        "percent": 0.0075,
+        "min": 40,
+        "currency": "USD",
+        "sourceName": "First National Bank Ghana pricing guide, November 2026",
+        "source": "https://www.firstnationalbank.com.gh/downloads/Ghana/FNBGH_Pricing_Guide.pdf",
+        "checked": "2027-01-01",
+        "note": "0.75% (at least US$40) plus US$30 for SWIFT."
+      }
+    },
+    {
       "currency": "AED",
       "name": "Emirates NBD",
       "type": "bank",
@@ -2590,7 +2634,14 @@
         "reported": true,
         "note": "Rate reported by Masarif, not by the company itself."
       },
-      "fee": null,
+      "fee": {
+        "fixed": 0,
+        "percent": 0,
+        "sourceName": "Emirates Islamic schedule of charges",
+        "source": "https://www.emiratesislamic.ae/en/soc/accounts",
+        "checked": "2027-01-01",
+        "note": "Free online; AED 78.75 to AED 105 at a branch. Other banks on the way still charge."
+      },
       "usd": {
         "value": 0.0051,
         "bankRate": 3.6914,
@@ -2611,34 +2662,39 @@
       "availableToResidents": {
         "value": true,
         "note": "A bank in this country, quoting its own customers.",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31"
+        "sourceName": "ADIB currency rates (transfer sell)",
+        "source": "https://www.adib.com/en/pages/currency-rates.aspx",
+        "checked": "2027-01-01"
       },
       "markup": {
-        "value": 0.031,
-        "bankRate": 2.62467,
-        "midRate": 2.545656,
+        "value": 0.0305,
+        "bankRate": 2.6248,
+        "midRate": 2.54722,
         "midDate": "2026-12-31",
-        "midSource": "Wise quote",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "midSource": "currency-api",
+        "sourceName": "ADIB currency rates (transfer sell)",
+        "source": "https://www.adib.com/en/pages/currency-rates.aspx",
+        "checked": "2027-01-01",
+        "note": "Indicative transfer rate from Dec 31, 2026."
       },
-      "fee": null,
+      "fee": {
+        "fixed": 26.25,
+        "percent": 0,
+        "sourceName": "ADIB tariff board, October 2026",
+        "source": "https://www.adib.ae/-/media/project/adib/adibsite/docs/personal/banking-services-and-tariff-board/Banking-Services-and-Tariff-Board.pdf",
+        "checked": "2027-01-01",
+        "note": "AED 25 online plus 5% VAT; AED 100 plus VAT at a branch."
+      },
       "usd": {
-        "value": 0.01,
-        "bankRate": 3.7092,
+        "value": 0.0101,
+        "bankRate": 3.7095,
         "midRate": 3.6725,
         "midDate": "2026-12-31",
         "midSource": "currency-api",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/usd",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "sourceName": "ADIB currency rates (transfer sell)",
+        "source": "https://www.adib.com/en/pages/currency-rates.aspx",
+        "checked": "2027-01-01",
+        "note": "Indicative transfer rate from Dec 31, 2026."
       }
     },
     {
@@ -2648,34 +2704,39 @@
       "availableToResidents": {
         "value": true,
         "note": "A licensed money changer serving people in this country.",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31"
+        "sourceName": "Index Exchange rates (remittances)",
+        "source": "https://www.indexexchange.ae/",
+        "checked": "2027-01-01"
       },
       "markup": {
-        "value": 0.0072,
-        "bankRate": 2.5641,
-        "midRate": 2.545656,
+        "value": 0.0168,
+        "bankRate": 2.590003,
+        "midRate": 2.54722,
         "midDate": "2026-12-31",
-        "midSource": "Wise quote",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "midSource": "currency-api",
+        "sourceName": "Index Exchange rates (remittances)",
+        "source": "https://www.indexexchange.ae/",
+        "checked": "2027-01-01",
+        "note": "Indicative remittance rate from Dec 31, 2026."
       },
-      "fee": null,
+      "fee": {
+        "fixed": 63,
+        "percent": 0,
+        "sourceName": "Index Exchange schedule of charges, November 2026",
+        "source": "https://www.indexexchange.ae/uploads/key%20fact%20statement/Updated-Schedule-of-Fees-Effective-From-1st-November-2026.pdf",
+        "checked": "2027-01-01",
+        "note": "AED 60 plus 5% VAT, for Canada and the US."
+      },
       "usd": {
-        "value": 0.0085,
-        "bankRate": 3.7037,
+        "value": 0.0048,
+        "bankRate": 3.690037,
         "midRate": 3.6725,
         "midDate": "2026-12-31",
         "midSource": "currency-api",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/usd",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "sourceName": "Index Exchange rates (remittances)",
+        "source": "https://www.indexexchange.ae/",
+        "checked": "2027-01-01",
+        "note": "Indicative remittance rate from Dec 31, 2026."
       }
     },
     {
@@ -2685,34 +2746,47 @@
       "availableToResidents": {
         "value": true,
         "note": "A licensed money changer serving people in this country.",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31"
+        "sourceName": "Orient Exchange transfer rates",
+        "source": "https://www.orientexchange.com/Orient/CurrencyRates",
+        "checked": "2027-01-01"
       },
       "markup": {
-        "value": 0.0132,
-        "bankRate": 2.57931,
-        "midRate": 2.545656,
+        "value": 0.015,
+        "bankRate": 2.585315,
+        "midRate": 2.54722,
         "midDate": "2026-12-31",
-        "midSource": "Wise quote",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "midSource": "currency-api",
+        "sourceName": "Orient Exchange transfer rates",
+        "source": "https://www.orientexchange.com/Orient/CurrencyRates",
+        "checked": "2027-01-01",
+        "note": "Indicative transfer rate from Dec 31, 2026."
       },
-      "fee": null,
+      "fee": {
+        "fixed": 47.25,
+        "percent": 0,
+        "sourceName": "Orient Exchange schedule of charges",
+        "source": "https://orientexchange.com/OURCharges.pdf",
+        "checked": "2027-01-01",
+        "note": "AED 45 plus 5% VAT when the receiver bears the other banks' charges; AED 175 plus VAT if you cover them."
+      },
       "usd": {
         "value": 0.0022,
         "bankRate": 3.68053,
         "midRate": 3.6725,
         "midDate": "2026-12-31",
         "midSource": "currency-api",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/usd",
+        "sourceName": "Orient Exchange transfer rates",
+        "source": "https://www.orientexchange.com/Orient/CurrencyRates",
         "checked": "2027-01-01",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Indicative transfer rate from Dec 31, 2026.",
+        "fee": {
+          "fixed": 57.75,
+          "percent": 0,
+          "sourceName": "Orient Exchange schedule of charges",
+          "source": "https://orientexchange.com/OURCharges.pdf",
+          "checked": "2027-01-01",
+          "note": "AED 55 plus 5% VAT when the receiver bears the other banks' charges; AED 175 plus VAT if you cover them."
+        }
       }
     },
     {
@@ -2738,7 +2812,14 @@
         "reported": true,
         "note": "Rate reported by Masarif, not by the company itself."
       },
-      "fee": null,
+      "fee": {
+        "fixed": 105,
+        "percent": 0,
+        "sourceName": "Al Ansari Exchange key facts statement, February 2026",
+        "source": "https://alansariexchange.com/wp-content/uploads/2019/10/Key-Fact-Statement-Remittance-0925-English.pdf",
+        "checked": "2027-01-01",
+        "note": "AED 69 to AED 100 plus 5% VAT, depending on the amount. We count the most."
+      },
       "usd": {
         "value": 0.0022,
         "bankRate": 3.68053,
@@ -2749,7 +2830,15 @@
         "source": "https://masarif.ae/currency-exchange-rates/usd",
         "checked": "2027-01-01",
         "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Rate reported by Masarif, not by the company itself.",
+        "fee": {
+          "fixed": 105,
+          "percent": 0,
+          "sourceName": "Al Ansari Exchange key facts statement, February 2026",
+          "source": "https://alansariexchange.com/wp-content/uploads/2019/10/Key-Fact-Statement-Remittance-0925-English.pdf",
+          "checked": "2027-01-01",
+          "note": "AED 57.50 to AED 100 plus 5% VAT, depending on the amount. We count the most."
+        }
       }
     },
     {
@@ -2759,34 +2848,39 @@
       "availableToResidents": {
         "value": true,
         "note": "A licensed money changer serving people in this country.",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31"
+        "sourceName": "Al Fardan Exchange rates (transfer)",
+        "source": "https://alfardanexchange.com/foreign-exchange",
+        "checked": "2027-01-01"
       },
       "markup": {
-        "value": 0.0254,
-        "bankRate": 2.61028,
-        "midRate": 2.545656,
+        "value": 0.0246,
+        "bankRate": 2.61,
+        "midRate": 2.54722,
         "midDate": "2026-12-31",
-        "midSource": "Wise quote",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "midSource": "currency-api",
+        "sourceName": "Al Fardan Exchange rates (transfer)",
+        "source": "https://alfardanexchange.com/foreign-exchange",
+        "checked": "2027-01-01",
+        "note": "Al Fardan rounds its published rates to two decimals."
       },
-      "fee": null,
+      "fee": {
+        "fixed": 126,
+        "percent": 0,
+        "sourceName": "Al Fardan Exchange fees and charges",
+        "source": "https://alfardanexchange.com/fees-and-charges",
+        "checked": "2027-01-01",
+        "note": "AED 57.62 to AED 120 plus 5% VAT, depending on the amount. We count the most."
+      },
       "usd": {
-        "value": 0.0022,
-        "bankRate": 3.68053,
+        "value": 0.002,
+        "bankRate": 3.68,
         "midRate": 3.6725,
         "midDate": "2026-12-31",
         "midSource": "currency-api",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/usd",
+        "sourceName": "Al Fardan Exchange rates (transfer)",
+        "source": "https://alfardanexchange.com/foreign-exchange",
         "checked": "2027-01-01",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Al Fardan rounds its published rates to two decimals."
       }
     },
     {
@@ -2796,34 +2890,39 @@
       "availableToResidents": {
         "value": true,
         "note": "A licensed money changer serving people in this country.",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31"
+        "sourceName": "Sharaf Exchange rates",
+        "source": "https://www.sharafexchange.ae/",
+        "checked": "2027-01-01"
       },
       "markup": {
-        "value": 0.031,
-        "bankRate": 2.62467,
-        "midRate": 2.545656,
+        "value": 0.0307,
+        "bankRate": 2.625361,
+        "midRate": 2.54722,
         "midDate": "2026-12-31",
-        "midSource": "Wise quote",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/cad",
-        "checked": "2026-12-31",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "midSource": "currency-api",
+        "sourceName": "Sharaf Exchange rates",
+        "source": "https://www.sharafexchange.ae/",
+        "checked": "2027-01-01",
+        "note": "Sharaf calls these rates indicative."
       },
-      "fee": null,
+      "fee": {
+        "fixed": 180,
+        "percent": 0,
+        "sourceName": "Sharaf Exchange service charges",
+        "source": "https://www.sharafexchange.ae/service-charges",
+        "checked": "2027-01-01",
+        "note": "AED 57.14 to AED 171.43 plus 5% VAT, depending on the amount. We count the most."
+      },
       "usd": {
         "value": 0.0033,
-        "bankRate": 3.6846,
+        "bankRate": 3.684598,
         "midRate": 3.6725,
         "midDate": "2026-12-31",
         "midSource": "currency-api",
-        "sourceName": "Masarif, a UAE rate comparison site",
-        "source": "https://masarif.ae/currency-exchange-rates/usd",
+        "sourceName": "Sharaf Exchange rates",
+        "source": "https://www.sharafexchange.ae/",
         "checked": "2027-01-01",
-        "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Sharaf calls these rates indicative."
       }
     },
     {
@@ -2847,7 +2946,7 @@
         "source": "https://masarif.ae/currency-exchange-rates/cad",
         "checked": "2026-12-31",
         "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Rate reported by Masarif, not by the company itself. Lari only publishes a starting fee, AED 10, so we leave its fee out."
       },
       "fee": null,
       "usd": {
@@ -2860,7 +2959,7 @@
         "source": "https://masarif.ae/currency-exchange-rates/usd",
         "checked": "2026-12-30",
         "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Rate reported by Masarif, not by the company itself. Lari only publishes a starting fee, AED 10, so we leave its fee out."
       }
     },
     {
@@ -2884,7 +2983,7 @@
         "source": "https://masarif.ae/currency-exchange-rates/cad",
         "checked": "2026-12-31",
         "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Rate reported by Masarif, not by the company itself. LuLu only publishes a fee range, AED 0 to \"AED 180 or more\", so we leave its fee out."
       },
       "fee": null,
       "usd": {
@@ -2897,7 +2996,7 @@
         "source": "https://masarif.ae/currency-exchange-rates/usd",
         "checked": "2026-12-31",
         "reported": true,
-        "note": "Rate reported by Masarif, not by the company itself."
+        "note": "Rate reported by Masarif, not by the company itself. LuLu only publishes a fee range, AED 0 to \"AED 180 or more\", so we leave its fee out."
       }
     }
   ],

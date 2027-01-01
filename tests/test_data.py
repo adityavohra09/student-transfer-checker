@@ -118,6 +118,32 @@ class Data(unittest.TestCase):
         for code in {currency for currency, _ in names if len([n for n in names if n[0] == currency]) >= 2}:
             self.assertIn(f"code: '{code}'", corridors)
 
+    def test_schools_confirmed_on_their_own_pages(self):
+        schools = {s["id"]: s for s in load("schools.json")["schools"]}
+        self.assertEqual(schools["uottawa"]["officialChannels"], ["Convera", "PayMyTuition"])
+        self.assertEqual(schools["ucalgary"]["officialChannels"], ["Flywire", "Convera"])
+        self.assertEqual(schools["umanitoba"]["officialChannels"], ["PayMyTuition", "Convera"])
+        self.assertTrue(schools["mcmaster"]["wireAccepted"])
+        self.assertEqual(schools["mcmaster"]["wireFee"]["charge"], 100)
+
+    def test_a_wire_charge_has_a_source_and_needs_wires_accepted(self):
+        for school in load("schools.json")["schools"]:
+            if "wireFee" in school:
+                self.assertTrue(school["wireAccepted"], school["id"])
+                self.assertTrue(school["wireFee"]["source"].startswith("https://") and school["wireFee"]["sourceName"])
+                date.fromisoformat(school["wireFee"]["checked"])
+
+    def test_ghana_has_five_canadian_dollar_banks(self):
+        banks = [p for p in load("providers.json")["providers"] if p["currency"] == "GHS" and p["markup"]]
+        self.assertGreaterEqual(len(banks), 5)
+
+    def test_only_uae_providers_without_their_own_figures_are_reported_or_miss_a_fee(self):
+        uae = [p for p in load("providers.json")["providers"] if p["currency"] == "AED"]
+        self.assertEqual({p["name"] for p in uae if not p["fee"]}, {"LuLu Exchange", "Lari Exchange"})
+        still_reported = {"Emirates NBD", "Emirates Islamic", "Al Ansari Exchange", "LuLu Exchange", "Lari Exchange"}
+        for dest in ("markup", "usd"):
+            self.assertEqual({p["name"] for p in uae if p[dest].get("reported")}, still_reported, dest)
+
     def test_ubc_stays_even_though_transfermate_is_not_checked(self):
         ubc = next(s for s in load("schools.json")["schools"] if s["id"] == "ubc")
         self.assertEqual(ubc["officialChannels"], ["TransferMate"])

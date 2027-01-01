@@ -11,7 +11,7 @@ export function schoolCard(school, lastChecked) {
   ] : [
     ['Official channels', school.officialChannels.join(', ')],
     ['Online banking bill payment', billPaymentRule(school.acceptsCanadianBillPayment)],
-    ['Direct wire transfer', wireRule(school.wireAccepted)],
+    ['Direct wire transfer', wireRule(school.wireAccepted, school.wireFee)],
     ['Credit card', school.canadianCreditCard],
   ];
   if (school.notes) facts.push(['Good to know', school.notes]);

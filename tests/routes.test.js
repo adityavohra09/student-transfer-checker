@@ -92,6 +92,16 @@ test('a direct bank wire only shows if the school accepts wires', () => {
   equal(list.filter((r) => r.kind === 'wire').map((r) => r.name), ['SBI', 'ICICI']);
   equal(routes().some((r) => r.kind === 'wire'), false);
 });
+test("a school's wire charge is on its wire routes only", () => {
+  const wireFee = { charge: 100, ...checked };
+  const plain = routes({ school: { ...laurier, wireAccepted: true } });
+  const list = routes({ school: { ...laurier, wireAccepted: true, wireFee } });
+  const sbi = (all, kind) => all.find((r) => r.name === 'SBI' && r.kind === kind);
+  near(sbi(list, 'wire').total - sbi(plain, 'wire').total, 100 * 65 * 1.001, 1e-6);
+  equal(sbi(list, 'own-account').total, sbi(plain, 'own-account').total);
+  equal(sbi(list, 'wire').costs.fees.at(-1).name, "Laurier's charge for a wire");
+  equal(sbi(list, 'wire').steps.some((step) => step.includes('$100')), true);
+});
 test('country rules reach every card, and the own-account warning only its routes', () => {
   const list = routes({ corridor: 'NGN', quote: null });
   equal(list.map((r) => [r.kind, r.warnings.length]).sort(), [['own-account', 2], ['school', 1]]);
