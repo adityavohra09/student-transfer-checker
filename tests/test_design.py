@@ -41,6 +41,13 @@ class Design(unittest.TestCase):
             ("#year", "Full year"), ("#schools", "Schools"), ("#about", "How it works"),
         ])
 
+    def test_the_site_is_called_clorne(self):
+        page = (ROOT / "index.html").read_text()
+        self.assertIn("<title>Clorne", page)
+        self.assertIn('property="og:title" content="Clorne', page)
+        for name in ("index.html", "README.md", "CLAUDE.md"):
+            self.assertNotRegex((ROOT / name).read_text(), "Student Transfer Cost Checker|SaveMyTuition")
+
     def test_light_mode_no_web_fonts_and_no_transition_all(self):
         page = (ROOT / "index.html").read_text()
         for banned in ("prefers-color-scheme", "@import", "@font-face", "transition: all"):

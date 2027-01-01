@@ -1,8 +1,10 @@
-# Student Transfer Cost Checker
+# Clorne
 
 A free website that shows international students the true cost of paying Canadian or US tuition from abroad: the visible fee plus the exchange-rate markup.
 
 Information only, not financial advice.
+
+The look is described in [design/DESIGN.md](design/DESIGN.md).
 
 ## Run it on your computer
 

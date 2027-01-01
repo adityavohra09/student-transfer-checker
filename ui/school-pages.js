@@ -66,7 +66,7 @@ export function setupSchoolPages({ schools, usSchools }) {
     const school = findSchool(all, state.schoolId);
     byId('page-heading').textContent = school ? `Paying ${school.name} from abroad.` : heading;
     byId('home').classList.toggle('linked', Boolean(school)); // on a phone, go straight to the form
-    document.title = school ? `${school.name}: true cost of paying from abroad` : title;
+    document.title = school ? `${school.name}: true cost of paying from abroad | Clorne` : title;
     byId('school').value = state.schoolId;
     if (school) byId('no-school').hidden = true;
     // Keep the address in step with the search, without adding to the back button.

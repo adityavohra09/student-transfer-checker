@@ -1,9 +1,9 @@
-# Student Transfer Cost Checker
+# Clorne
 
 ## What this is
 A free website that shows international students (and their parents) the true cost of paying Canadian or US university tuition from abroad: the visible fee plus the hidden exchange-rate markup.
 
-It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, complete prices first (cheapest at the top), then "Prices before their own fee", then "No price yet": a card for each of the school's payment portals, and a card for every other route. Each card shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
+It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, complete prices first (cheapest at the top), then "Prices before their own fee", then "No price yet": a row for each of the school's payment portals, and a row for every other route. Above the list: the cheapest route, its total, the saving, and the "Extra over the real rate" dot strip. Pressing a row opens its card (a sheet from the bottom on a phone, a side panel on a laptop), which shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
 
 The main alternative to the school's service is sending money with a transfer app or bank to the student's own Canadian account, then paying the school by online banking bill payment. Every school in `data/schools.json` accepts that. A direct bank wire only appears if `wireAccepted` is true.
 
@@ -24,7 +24,7 @@ I'm a first-year business + computer science student. I want this built, not tau
 
 ## Tech stack (keep it simple)
 - Plain HTML, CSS and JavaScript: `index.html`, `style.css`, `app.js`, plus small modules (`math.js`, etc.).
-- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `ui/search.js`, `ui/results.js` and `ui/route-card.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules. `destinations.js` picks the Canadian or the US data, so the two never mix.
+- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `summary.js` and `strip.js` work out the top of the results and the dot strip. `ui/search.js`, `ui/results.js`, `ui/route-row.js`, `ui/route-card.js` and `ui/details.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules. `destinations.js` picks the Canadian or the US data, so the two never mix.
 - Data files the page loads:
   - `data/schools.json`: each school's accepted payment channels and rules (from my research, last checked Dec 31, 2026, or the school's own `lastChecked`)
   - `data/us-schools.json`: the same for 48 US schools (see "The United States section")
@@ -35,6 +35,12 @@ I'm a first-year business + computer science student. I want this built, not tau
 - Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first. `tests/real-data.test.js` runs every school and country on the real data files.
 - Hosting: GitHub Pages (free). The repo is public.
 - Analytics: one privacy-friendly script (GoatCounter or similar), no cookies, no personal data.
+
+## Design
+- The full spec is `design/DESIGN.md`, with screenshots and mock-ups in `design/reference/`. Read it before changing how anything looks.
+- White and electric blue, light mode only, system fonts only. Coral is only for the wordmark and the icon. All colours and motion settings are at the top of `style.css`.
+- The design never hides information: everything about a route is in its card (`ui/route-card.js`). A new warning that changes whether a route is usable also needs a short line in `flags()` in `ui/route-row.js`.
+- `globe.js` and `data/land-dots.json` are the globe on the home page. `ui/globe.js` connects it, with one line from every country `listedCorridors()` gives. **A new country needs a line in `ORIGIN_POINTS` in `globe.js`**, or it has no arc (`tests/globe.test.js` fails). `data/land-dots.json` only changes if the map itself does.
 
 ## The United States section
 - It works like the Canadian one, with US schools, US dollar prices and mid-market rates per 1 USD. In the shared code, `cad` means "the amount the school receives, in the school's own currency".
@@ -126,7 +132,7 @@ Every card has one label:
 
 A source that fails keeps its old data and turns the run red. Everything else in `providers.json` is checked by hand, because we haven't confirmed that its terms allow automated use.
 
-To add a country: add it to `CORRIDORS` in `corridors.js`, `CURRENCIES` in `scripts/update_rates.py`, `COUNTRIES` in `scripts/update_providers.py`, the list in `tests/corridors.test.js` and the rates in `tests/test_update_rates.py`. Add its providers to `providers.json` (Wise also needs a `liveProviders` entry). Then run `python3 scripts/update_rates.py --backfill 365`.
+To add a country: add it to `CORRIDORS` in `corridors.js`, `CURRENCIES` in `scripts/update_rates.py`, `COUNTRIES` in `scripts/update_providers.py`, the list in `tests/corridors.test.js` and the rates in `tests/test_update_rates.py`. Give it a line in `ORIGIN_POINTS` in `globe.js`, so the globe draws its arc (`data/land-dots.json` already has the whole world's land and needs a change only if its dots are missing there). Add its providers to `providers.json` (Wise also needs a `liveProviders` entry). Then run `python3 scripts/update_rates.py --backfill 365`.
 
 ## Optional: sharing quotes anonymously
 If I want users' quotes to build a shared dataset, the form gets an **opt-in** "share my quote anonymously" checkbox that sends only: school, channel, corridor, CAD amount, total in home currency, date. Never names, student IDs, emails or bank details. Use a simple form service (e.g. a Google Form) and add a short privacy note. Ask me before building this. The plan is in `docs/sharing-plan.md`.
