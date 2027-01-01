@@ -155,7 +155,7 @@ export function findRoutes(search) {
   if (school.acceptsCanadianBillPayment) routes.push(...others('own-account'));
   if (school.wireAccepted) routes.push(...others('wire').filter((p) => p.method === 'bank'));
 
-  const { rule, ownAccountWarning } = findCorridor(corridor);
+  const { rule, ownAccountWarning, portalNote } = findCorridor(corridor);
   const upfront = providers.taxes.find((tax) => tax.currency === corridor && tax.kind === 'upfront');
   const complete = routes.map((route) => {
     const share = route.total === null ? null : markup(route.total, cad, route.mid);
@@ -164,7 +164,7 @@ export function findRoutes(search) {
     return {
       ...route,
       key: `${route.kind}-${route.name}`,
-      cad, reference, arrival, uncertain,
+      cad, reference, arrival, uncertain, portalNote,
       costs: route.costs ?? splitTotal(route, cad),
       upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged ?? route.total, funding) } : null,
       markup: share,

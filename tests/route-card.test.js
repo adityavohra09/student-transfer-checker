@@ -55,4 +55,19 @@ test('UBC stays, says TransferMate is not checked, and claims no saving until a 
   equal(cards({ school: ubc, quote: { total: 680000, fee: null } })[0].savingCad > 0, true);
 });
 
+test('India portal cards warn about taxes the bank adds', () => {
+  const list = cards();
+  const note = 'GST and TCS may be added by the bank later. Not included above.';
+  equal(list.map((r) => [r.kind, routeCard(r, 'INR').includes(note)]), [['own-account', false], ['school', true]].sort((a, b) => list.findIndex((r) => r.kind === a[0]) - list.findIndex((r) => r.kind === b[0])));
+  equal(cards({ quote: { total: 680000, fee: null } }).some((r) => routeCard(r, 'INR').includes(note)), false);
+});
+test('a portal above 10% on every option explains the gap with official rates', () => {
+  const note = 'Portals price at the market rate, which can be far from the official rate shown on rate sites.';
+  const at = (...markups) => {
+    const quotes = markups.map((m, i) => ({ ...search.portals.quotes[0], option: `Way ${i}`, markup: m }));
+    return routeCard(cards({ portals: { quotes, notOffered: [] } }).find((r) => r.kind === 'school'), 'INR').includes(note);
+  };
+  equal([at(0.13, 0.4), at(0.05, 0.14), at(0.1)], [true, false, false]);
+});
+
 finish('route-card');

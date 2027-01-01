@@ -76,6 +76,16 @@ function portalOptions({ options, cad: amount }) {
   return `<div class="breakdown"><h4>Ways to pay on this portal</h4><dl class="costs options">${rows.join('')}</dl></div>`;
 }
 
+const HIGH_MARKUP = 0.1;
+
+// Notes that only make sense for a portal price we checked ourselves.
+function portalNotes({ options, portalNote }) {
+  if (!options) return '';
+  const notes = [portalNote];
+  if (options.every((option) => option.markup > HIGH_MARKUP)) notes.push('Portals price at the market rate, which can be far from the official rate shown on rate sites.');
+  return notes.filter(Boolean).map((note) => `<p class="estimate-note">${escapeHtml(note)}</p>`).join('');
+}
+
 // Says plainly when a price was checked at another school.
 function estimateNote({ priceType, name, checkedAt, checked, key }) {
   if (priceType !== 'elsewhere') return '';
@@ -105,7 +115,7 @@ function breakdown(route, currency) {
     `<div class="sum"><dt>${route.feeKnown ? 'Total' : 'Total so far'}<span class="sub">${percent(route.markup)} above mid-market</span></dt><dd>${home(route.total, currency)}</dd></div>`,
   ];
   const { upfront } = route;
-  const later = upfront?.amount > 0 && route.kind !== 'school'
+  const later = upfront?.amount > 0 && route.priceType !== 'yours'
     ? `<p class="upfront"><strong>Also collected: ${home(upfront.amount, currency)} ${escapeHtml(upfront.name)}.</strong> Not part of the total. ${escapeHtml(upfront.note)} ${link(upfront.source, upfront.sourceName)}</p>`
     : '';
   return `<div class="breakdown"><h4>Where the money goes</h4><dl class="costs">${lines.join('')}</dl>${later}</div>`;
@@ -139,6 +149,7 @@ export function routeCard(route, currency) {
     ${breakdown(route, currency)}
     ${portalOptions(route)}` : unknownPrice(route)}
     ${estimateNote(route)}
+    ${portalNotes(route)}
     <dl class="card-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
     ${warnings.length ? `<ul class="warnings">${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>` : ''}
     <details>
