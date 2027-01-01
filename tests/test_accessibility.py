@@ -29,6 +29,9 @@ class Accessibility(unittest.TestCase):
         self.assertGreaterEqual(contrast(COLOURS["control-line"], COLOURS["card"]), 3)
         self.assertGreaterEqual(contrast("#b45f00", COLOURS["card"]), 3)
 
+    def test_notes_inside_the_dark_banner_keep_their_own_text_colour(self):
+        self.assertRegex((ROOT / "style.css").read_text(), r"\.hero \.note, \.hero \.note a \{ color: var\(--warn\);")
+
     def test_page_structure(self):
         page = (ROOT / "index.html").read_text()
         self.assertIn('<html lang="en">', page)

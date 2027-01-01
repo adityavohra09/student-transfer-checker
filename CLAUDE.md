@@ -3,11 +3,11 @@
 ## What this is
 A free website that shows international students (and their parents) the true cost of paying Canadian or US university tuition from abroad: the visible fee plus the hidden exchange-rate markup.
 
-It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, cheapest first: a card for each of the school's payment portals, and a card for every other route. Each card shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
+It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, complete prices first (cheapest at the top), then "Prices before their own fee", then "No price yet": a card for each of the school's payment portals, and a card for every other route. Each card shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
 
 The main alternative to the school's service is sending money with a transfer app or bank to the student's own Canadian account, then paying the school by online banking bill payment. Every school in `data/schools.json` accepts that. A direct bank wire only appears if `wireAccepted` is true.
 
-The receipt checker, card vs bank, full-year map, school list and "How it works" are secondary tabs. `#laurier` style links open the search with that school filled in, for US schools too (`#nyu`). The receipt checker, card vs bank and full-year map are for Canada only.
+The receipt checker, card vs bank, full-year map, school list and "How it works" are secondary tabs. `#laurier` style links open the search with that school filled in, for US schools too (`#nyu`). Common names work as well (`#ottawa`, `#toronto`): they are the `aliases` of each school in the data files. A link to a school we don't have says so. The receipt checker, card vs bank and full-year map are for Canada only.
 
 Information only, not financial advice. The site never moves money, never logs into anyone's accounts, and never asks for bank details, passwords, student IDs or names.
 
@@ -32,7 +32,7 @@ I'm a first-year business + computer science student. I want this built, not tau
   - `data/live-quotes.json`: today's real Wise prices, overwritten daily. `quotes` has 1,000 / 5,000 / 10,000 / 25,000 CAD, `usdQuotes` has 10,000 / 25,000 / 50,000 USD. Other amounts are worked out between those.
   - `data/portal-quotes.json`: school portal prices (Flywire, Convera, PayMyTuition) I check by hand, copied daily from my Google Sheet. Never edit it by hand: change the sheet. `country` is the home currency code. The sheet's `dest_currency` column (CAD or USD) decides whether a row goes under `CAD` or `USD` in the file.
   - `data/providers.json`: markups and fees, who can use each provider, typical wire fees, taxes, delivery times, and prices we couldn't find. Every number has a source and a checked date.
-- Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first.
+- Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first. `tests/real-data.test.js` runs every school and country on the real data files.
 - Hosting: GitHub Pages (free). The repo is public.
 - Analytics: one privacy-friendly script (GoatCounter or similar), no cookies, no personal data.
 
@@ -59,11 +59,15 @@ I'm a first-year business + computer science student. I want this built, not tau
 
 ## Every cost we count
 For "send to your own Canadian account, then pay the bill", the total is: mid-market value + exchange-rate markup + fees + taxes.
-- **Sending fee**: the bank's own published fee. If unknown, the card says "before its own fee" and can't be "Cheapest".
+- **Sending fee**: the bank's own published fee. If unknown, the card says "before its own fee", sits below every complete price, and can't say "Cheapest" or "Save".
 - **Wire costs** (`wireCosts`): US$25 taken by banks in the middle (our assumption, range US$15 to US$50) and CA$15 to receive the wire in Canada (range CA$14 to CA$17). A provider with `localPayout: true` pays inside Canada, so it skips both. One with `middleWaived: true` (DBS Hong Kong) covers the middle banks' charges itself.
 - **`wireFee`** on a school: what it adds to the student account for a direct wire, in `charge` Canadian dollars (McMaster, $100). It is part of that school's wire price.
-- **Taxes** (`taxes`): India GST, Nepal's 3% Education Service Fee, the Philippines' stamp tax, Kenya's excise duty. India's TCS is a separate line, not in the total: "tax collected upfront, claimable later", 2% above ₹10 lakh from savings, 0% from an education loan.
-- Live prices are complete totals, so nothing is added to them.
+- **Taxes** (`taxes`) must be the same on every route, or the comparison isn't fair:
+  - **In every total**: Nepal's 3% Education Service Fee. It is on all foreign currency bought for study abroad, and Flywire's help page says students pay it at the bank on top of Flywire's price. It is added to portal prices, live prices and the user's own quote too (with a note, in case the quote already had it).
+  - **In no total** (`separate: true`): India's GST and the Philippines' stamp tax. We couldn't confirm that they are missing from every portal's price, so each card says "May be added: about X. Not included above."
+  - **Part of a bank's own fee**: Kenya's 15% excise duty (`kind: "fee"`). It is a tax on the bank's fee, not on the money sent, so a price without a separate bank fee has none.
+- India's TCS is a separate line, not in the total: "tax collected upfront, claimable later", 2% above ₹10 lakh from savings, 0% from an education loan.
+- Live prices are complete totals, so only a tax that is in every total is added to them.
 
 ## School portal prices (checked by hand)
 **My update cycle:** I check India and China every Monday, and every other country on the first Monday of the month, for both Canadian and US schools. I type them into a Google Sheet. Its CSV link is in the repo variable `PORTAL_QUOTES_CSV_URL`, never in the code.
@@ -74,7 +78,7 @@ For "send to your own Canadian account, then pay the bill", the total is: mid-ma
 3. The newest price for the same portal and country at another school: "Estimate: [portal] price checked at [school] on [date]. Your school's rate may differ."
 4. "Price unknown", with the optional quote box.
 
-Price = CAD amount x today's mid-market rate x (1 + markup).
+Price = CAD amount x today's mid-market rate x (1 + markup), plus any tax that is in every total.
 
 **Age labels:** up to 35 days "Checked by hand on [date]"; 36 to 60 days "Estimate using the markup we measured on [date]"; over 60 days it isn't used.
 
@@ -95,9 +99,12 @@ Every card has one label:
 `availableToResidents`: a provider only shows if we confirmed that people living in that country can send money with it. Wise is hidden for China because mainland Chinese citizens can't use it.
 
 - **Never guess a number.** If there is no public source, add it to `noPrice` in `providers.json` instead, with the reason. `dest` says which list shows it: none for Canada only, `"USD"` for the US only, `"all"` for both.
-- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG, CalBank, Revolut in France, LuLu Exchange and Lari Exchange) have `fee: null` and a note saying why.
+- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG, CalBank, Revolut in France and Lari Exchange) have `fee: null` and a note saying why.
+- **UAE**: every provider except Lari has its own published fee. ADIB, Index, Orient, Al Fardan and Sharaf also have their own published rate. LuLu Exchange is in `noPrice`: it publishes no Canadian dollar rate table, its US dollar rate showed 0, and Masarif's figure for it (7.62%) looked wrong.
+- **A markup is never below 0.** A bank doesn't sell dollars under the market rate, so a negative number means the buying rate was copied, or the rate and the mid-market rate are from different days. A test fails on it, and the daily script keeps the old Vietcombank price instead. Always take the selling rate, and compare it with the mid-market rate of the same day.
+- **Nepali banks** sell close to the market rate, so a markup under 0.3% is normal there (Standard Chartered Nepal's 0.03% is from its own counter rates).
 - **Fee ranges**: Al Ansari, Al Fardan and Sharaf publish a lowest and highest fee. We count the highest plus VAT, and the card shows the range.
-- **Still reported by Masarif**: Emirates NBD (its own rate page wasn't loading on Jan 1, 2027), Emirates Islamic, Al Ansari, LuLu and Lari (no rate table we could confirm, or only a converter, which we never use).
+- **Still reported by Masarif**: Emirates NBD (its own rate page wasn't loading on Jan 1, 2027), Emirates Islamic, Al Ansari and Lari (no rate table we could confirm, or only a converter, which we never use).
 - **Korean banks** are measured against their own base rate for the day, because that is how they publish their margin. NongHyup publishes the margin itself (0.97% for US dollars, 1% for Canadian), halved online.
 
 ## Which countries are listed

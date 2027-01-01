@@ -44,6 +44,7 @@ p { margin: 0 0 .75rem; max-width: 68ch; }
 
 .hero { background: var(--brand); color: #fff; padding: 1.75rem 0 1.5rem; }
 .hero p { color: #d7e3ef; }
+.hero .note, .hero .note a { color: var(--warn); }
 .search { background: var(--card); color: var(--ink); border-radius: 12px; padding: 1rem; margin-top: 1.25rem; box-shadow: 0 8px 28px rgb(0 0 0 / .22); }
 .search p { color: var(--muted); }
 .search p.error { color: var(--bad); }
