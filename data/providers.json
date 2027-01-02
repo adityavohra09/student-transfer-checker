@@ -703,13 +703,13 @@
         "checked": "2026-12-31"
       },
       "markup": {
-        "value": 0.0161,
+        "value": 0.0194,
         "bankRate": 18312.24,
-        "midRate": 18022.5,
-        "midDate": "2026-12-31",
+        "midRate": 17964.5,
+        "midDate": "2027-01-01",
         "sourceName": "Vietcombank exchange rate feed",
         "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
-        "checked": "2027-01-01"
+        "checked": "2027-01-02"
       },
       "fee": {
         "fixed": 0,
@@ -722,14 +722,14 @@
         "note": "Online price: 0.2%, from VND 200,000 to VND 3,900,000. A branch adds US$5 for SWIFT."
       },
       "usd": {
-        "value": 0.0083,
+        "value": 0.008,
         "bankRate": 26200.0,
-        "midRate": 25984.3,
-        "midDate": "2026-12-31",
+        "midRate": 25990.9,
+        "midDate": "2027-01-01",
         "midSource": "currency-api",
         "sourceName": "Vietcombank exchange rate feed",
         "source": "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx",
-        "checked": "2027-01-01"
+        "checked": "2027-01-02"
       }
     },
     {
