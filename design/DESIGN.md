@@ -65,7 +65,7 @@ Rule: blue is the only interface accent. It marks the saving and the cheapest ro
 ### Compare (home) — reference 01 and 02
 - Headline: "Pay tuition from anywhere." then, in `--accent-text` on a new line, "Skip the hidden markup." Sub line: "We put your school's payment portal next to every bank and app, and count the exchange-rate markup on each." On a phone, a black "Compare your routes" button under it goes down to the form.
 - **Globe** (see section 8) under the headline on iPhone, sticky on the right on laptop. On iPhone, three short cards scroll over it ("Students pay tuition in Canada and the US from all over the world." / "Every route hides an exchange-rate markup." / "We price them all, side by side.") and then the search form slides up over the globe. On laptop the form is on the left with the globe level with it on the right, and the three facts are one row below.
-- Search form: Studying in (segmented Canada / United States), "Amount the school needs", grouped list rows Paying from / School / Due date, a separate row "Add your portal's quote · Optional", then the black button. Below: three trust rows with icons (dates and sources; no sign-up, never asks for names, student IDs or bank details; free and independent, never moves money), then "Information only, not financial advice."
+- Search form: Studying in (segmented Canada / United States), "Amount the school needs", grouped list rows Paying from / School / Due date, two separate rows that open, "Add your portal's quote · Optional" and "Got a quote from your bank? · Optional", then the black button. Below: three trust rows with icons (dates and sources; no sign-up, never asks for names, student IDs or bank details; free and independent, never moves money), then "Information only, not financial advice."
 - "Why isn't my country listed?" under the button opens the note about missing countries.
 - On a school's own link, "How [school] takes payment" sits right under the form.
 - The country picker starts empty ("Choose country"), not on India.
@@ -89,6 +89,9 @@ Title "Your full-year money map". Fields as today. Result: "The exchange markup 
 
 ### Schools — reference 05 and 06
 Title "Payment rules by school". Segmented Canada · 22 / United States · 48, a labelled search box, then the list. iPhone: grouped list rows with name, portal chips, one grey line "Bank bill payment accepted · Card: [rule]". Laptop: a table (School + province, Official portals as chips, Bank bill payment, Credit card, Direct wire, chevron). US rows show eCheck/ACH status instead of bill payment. **No school logos or badges.**
+
+### Country guides
+- In the results, in the grey "Sending from [country]" note, and on a page of their own (`#pay-from-nigeria`), at most 720px wide, with "How it works" as the current tab. 17px semibold headings, plain lists, a grey "Copy the questions" button, the orange scam note, then small grey sources.
 
 ### How it works — reference 07 and 09
 Same text as today's "How this works", split into sections with 22px headings: The real rate (with a worked example box and the formula), Where the prices come from (label chip + explanation rows), What we add up, If you study in the United States, Watch out for "tuition discounts" (a soft orange warning box), Your privacy. Laptop adds a sticky "On this page" list on the left.

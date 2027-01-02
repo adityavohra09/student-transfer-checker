@@ -3,7 +3,7 @@
 ## What this is
 A free website that shows international students (and their parents) the true cost of paying Canadian or US university tuition from abroad: the visible fee plus the hidden exchange-rate markup.
 
-It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, complete prices first (cheapest at the top), then "Fee not published", then "Charged in another currency" if there is one, then "No price yet": a row for each of the school's payment portals, and a row for every other route. Above the list: the cheapest route, its total, the saving, and the "Extra over the real rate" dot strip. Pressing a row opens its card (a sheet from the bottom on a phone, a side panel on a laptop), which shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
+It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally a quote from their portal and one from their bank), and gets one list, complete prices first (cheapest at the top), then "Fee not published", then "Charged in another currency" if there is one, then "No price yet": a row for each of the school's payment portals, and a row for every other route. Above the list: the cheapest route, its total, the saving, and the "Extra over the real rate" dot strip. Pressing a row opens its card (a sheet from the bottom on a phone, a side panel on a laptop), which shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
 
 The main alternative to the school's service is sending money with a transfer app or bank to the student's own Canadian account, then paying the school by online banking bill payment. Every school in `data/schools.json` accepts that. A direct bank wire only appears if `wireAccepted` is true.
 
@@ -24,13 +24,14 @@ I'm a first-year business + computer science student. I want this built, not tau
 
 ## Tech stack (keep it simple)
 - Plain HTML, CSS and JavaScript: `index.html`, `style.css`, `app.js`, plus small modules (`math.js`, etc.).
-- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `summary.js` and `strip.js` work out the top of the results and the dot strip. `ui/search.js`, `ui/results.js`, `ui/route-row.js`, `ui/route-card.js` and `ui/details.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules. `destinations.js` picks the Canadian or the US data, so the two never mix.
+- `routes.js` is the heart of it: it builds, prices, badges, sorts and filters the results. `summary.js` and `strip.js` work out the top of the results and the dot strip. `ui/search.js`, `ui/results.js`, `ui/route-row.js`, `ui/route-card.js` and `ui/details.js` draw them. `portals.js` looks up school portal prices. `costs.js` does the fee and tax math. `corridors.js` holds the countries we researched and their rules, and `guides.js` draws the country guides. `destinations.js` picks the Canadian or the US data, so the two never mix.
 - Data files the page loads:
   - `data/schools.json`: each school's accepted payment channels and rules (from my research, last checked Dec 31, 2026, or the school's own `lastChecked`)
   - `data/us-schools.json`: the same for 48 US schools (see "The United States section")
   - `data/rates.json`: mid-market rates for 22 currencies, with date and source. `days` is home currency per 1 CAD, `usdDays` is per 1 USD.
   - `data/live-quotes.json`: today's real Wise prices, overwritten daily. `quotes` has 1,000 / 5,000 / 10,000 / 25,000 CAD, `usdQuotes` has 10,000 / 25,000 / 50,000 USD. Other amounts are worked out between those.
   - `data/portal-quotes.json`: school portal prices (Flywire, Convera, PayMyTuition) I check by hand, copied daily from my Google Sheet. Never edit it by hand: change the sheet. `country` is the home currency code. The sheet's `dest_currency` column (CAD or USD) decides whether a row goes under `CAD` or `USD` in the file.
+  - `data/guides.json`: the "How to pay from [country]" guides (see "Country guides")
   - `data/providers.json`: markups and fees, who can use each provider, typical wire fees, taxes, delivery times, and prices we couldn't find. Every number has a source and a checked date.
 - Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first. `tests/real-data.test.js` runs every school and country on the real data files. `tests/test_browser.py` opens the page in a hidden Chrome (`tests/browser.py`), and is skipped if Chrome isn't installed.
 - Hosting: GitHub Pages (free). The repo is public.
@@ -101,7 +102,21 @@ Price = CAD amount x today's mid-market rate x (1 + markup), plus any tax that i
 - A price charged in another currency (some Ghana and Ukraine options are in USD or EUR) can't be "Cheapest" (not even in the card's own list of ways to pay) and has no savings, because buying that currency costs extra.
 - Savings against an estimate say "about".
 - **UBC uses TransferMate, which I don't check.** Its card says so and asks for a quote. Keep UBC in every list.
-- The quote box is always optional.
+- Both quote boxes are always optional.
+
+## "Got a quote from your bank?"
+- The second quote box. It **adds** a row, "Your bank's quote" or "[bank name]'s quote", and never replaces a portal price. Same math and "Your quote" label as the portal box. It can be "Cheapest" and show "Save".
+- `bankRoute()` in `routes.js` builds it: a direct wire if the school takes wires, otherwise a transfer to the student's own account and then the bill. It adds the usual wire costs (`wireExtras()` in `costs.js`), and the card says so, in case the quote already had them.
+- It keeps every warning of its route. From Nigeria and Pakistan, a quote that goes through the student's own account "may not be allowed", so it can't be "Cheapest", and the headline says "Cheapest option we can confirm".
+- The bank name is free text that stays in the page. Never ask for, send or save a person's name or an account number.
+- It survives a change of school, but not a change between Canada and the United States, because the currency changes.
+
+## Country guides
+- Nigeria, Pakistan, Algeria and Cameroon, in `data/guides.json`. Each shows in the results under "Sending from [country]" and on its own page (`#pay-from-nigeria`), listed on How it works.
+- Every rule comes from one of the guide's `sources`, each with `covers`, a `checked` date and `official`. `official: false` prints "(not an official page)". Use the central bank first. Leave out a rule we can't confirm.
+- 240 words at most before the sources, so it reads in a minute (`tests/guides.test.js`).
+- **Not confirmed**: whether Algeria's 7,500 dinars a month (1996) is still today's amount, and BEAC's own copy of its rules, because its website didn't load (we read copies). Nigeria's "two semesters a year" is not in the 2026 manual, so we don't say it.
+- To add one: add it to `data/guides.json`, `GUIDES` in `ui/views.js`, a page and a link in `index.html`, and the lists in the tests.
 
 ## Where prices come from
 Every card has one label:
@@ -113,7 +128,9 @@ Every card has one label:
 `availableToResidents`: a provider only shows if we confirmed that people living in that country can send money with it. Wise is hidden for China because mainland Chinese citizens can't use it.
 
 - **Never guess a number.** If there is no public source, add it to `noPrice` in `providers.json` instead, with the reason. `dest` says which list shows it: none for Canada only, `"USD"` for the US only, `"all"` for both.
-- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG, CalBank, Revolut in France and Lari Exchange) have `fee: null` and a note saying why.
+- **Banks with a rate but no fee** (BDO, Metrobank, Everest Bank, Standard Chartered Nepal, Nabil, Family Bank, CBG, CalBank, Revolut in France, Lari Exchange, Eastern Bank and Prime Bank) have `fee: null` and a note saying why. `noteSource` links the page the note is about.
+- **Bangladesh**: Eastern Bank and Prime Bank publish a student-file rate. Prime Bank's fee includes other banks' charges "at actual", so it has no full amount. City Bank is in `noPrice`, because its site blocked us.
+- **Morocco**: no transfer rate found. Attijariwafa's table is for banknotes, and so are Banque Populaire's rates, according to deviz.ma, so both stay in `noPrice`.
 - **UAE**: every provider except Lari has its own published fee. ADIB, Index, Orient, Al Fardan and Sharaf also have their own published rate. LuLu Exchange is in `noPrice`: it publishes no Canadian dollar rate table, its US dollar rate showed 0, and Masarif's figure for it (7.62%) looked wrong.
 - **Use the transfer (TT) selling rate, never a cash rate.** NCBA (Kenya) is in `noPrice` because its market report calls its list "indicative retail cash rates". Stanbic Kenya has one selling rate for cash, transfers and drafts, for amounts below US$5,000.
 - **La Banque Postale** is in `noPrice`: its price list shows its fees but no exchange-rate margin.
@@ -126,7 +143,7 @@ Every card has one label:
 ## Which countries are listed
 - `listedCorridors()` in `routes.js` decides: a portal price from the last 60 days, OR at least 2 other options with a rate and a fee. Countries come and go by themselves.
 - Studying in Canada, with other routes priced: India, China, Philippines, France, Nepal, Vietnam, United States, South Korea, Ghana, Hong Kong, UAE, Kenya.
-- Portal prices only, so the page says "We haven't priced other routes from [country] yet" (see `noPrice`): Nigeria, Pakistan, Bangladesh, Brazil, Mexico, Colombia, Morocco, Algeria, Ukraine, Cameroon.
+- Listed only because of portal prices. `portalsOnlyNote()` writes the note: "We haven't priced other routes from [country] yet", or for Bangladesh, which has bank rates without a full fee, "We have no complete price for other routes from Bangladesh yet". Nigeria, Pakistan, Bangladesh, Brazil, Mexico, Colombia, Morocco, Algeria, Ukraine, Cameroon.
 - Never listed, because of sanctions: Iran, Cuba, North Korea, Russia, Syria.
 - If prices go stale, a country that depends on them drops off the list until they update.
 
@@ -149,6 +166,6 @@ If I want users' quotes to build a shared dataset, the form gets an **opt-in** "
 - Never scrape payment portals (Convera, Flywire, PayMyTuition, TransferMate) or provider calculators, or use bots on them.
 - Never use or suggest made-up student IDs to get quotes.
 - Show a clear note on the site: information only, prices change, check with the provider before sending.
-- Home-country rules (India TCS, China FX quota, Nigeria Form A and its $25,000 per-semester tuition cap) appear as warnings with a source link, never as legal advice. Nigeria: the transfer-app route may not be allowed for tuition, so say so.
+- Home-country rules (India TCS, China FX quota, Nigeria Form A and its US$25,000 per-semester tuition cap, Pakistan's US$70,000 a year) appear as warnings with a source link, never as legal advice. Nigeria: the transfer-app route may not be allowed for tuition, so say so.
 - Never list Iran, Cuba, North Korea, Russia or Syria. The note under the country picker sends those students to their school's student accounts office.
 - Warn against unofficial agents and "tuition discount" offers: schools flag these as scams.

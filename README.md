@@ -31,6 +31,7 @@ for f in tests/test_*.py; do python3 "$f"; done
 | `data/rates.json` | Mid-market rates for 22 currencies, per Canadian dollar and per US dollar, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Twice a day |
 | `data/live-quotes.json` | Wise's real prices for India, UAE, the Philippines, Hong Kong, the US and France (China is fetched too, but not shown), in Canadian and US dollars | Twice a day |
 | `data/portal-quotes.json` | Flywire, Convera and PayMyTuition prices we check by hand, for Canadian and US schools | Twice a day, from a Google Sheet (link in the repo variable `PORTAL_QUOTES_CSV_URL`) |
+| `data/guides.json` | The "How to pay from [country]" guides, with their sources | By hand |
 | `data/providers.json` | Markups, fees, wire costs, taxes and delivery times, each with a source and date | Vietcombank twice a day, the rest by hand |
 | `data/schools.json` | What each Canadian school accepts | By hand |
 | `data/us-schools.json` | What each US school accepts | By hand |
