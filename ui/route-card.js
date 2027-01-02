@@ -147,6 +147,15 @@ function breakdown(route, currency) {
   return `<div class="breakdown"><h3>Where the money goes</h3><dl class="costs">${lines.join('')}</dl>${maybe.join('')}${later}</div>`;
 }
 
+// Says that the school takes this payment, so no route looks better accepted than it is. Where a US school
+// hasn't confirmed eCheck/ACH, the warning says so instead.
+function accepted({ official, kind, dest, unconfirmed, school }) {
+  if (official) return `<p class="accepted">${link(school.source, `One of ${school.name}'s official ways to pay`)}</p>`;
+  if (kind !== 'own-account' || unconfirmed) return '';
+  const way = dest === 'USD' ? 'eCheck/ACH from a US bank account' : 'online banking bill payment';
+  return `<p class="accepted">${escapeHtml(school.name)} accepts ${way}. ${link(school.source, 'See its payment page')}</p>`;
+}
+
 export function routeCard(route, currency) {
   const { mid, source: rateSource, date } = route.reference;
   const facts = [['School receives', money(route.cad, route.dest)], ['Time to reach the school', timing(route)]];
@@ -165,6 +174,7 @@ export function routeCard(route, currency) {
       <p class="method">${kindOf(route)}</p>
       <h2 id="${id}">${escapeHtml(route.name)}</h2>
     </div>
+    ${accepted(route)}
     <p class="tags">${[...good, priceTag(route)].map(tag).join('')}</p>
     ${known ? `<div class="card-price">
       <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : `You pay, before ${route.chargedIn ? 'the cost of buying ' + route.chargedIn : 'its own fee'}`}</span> ${home(route.total, currency)}</p>

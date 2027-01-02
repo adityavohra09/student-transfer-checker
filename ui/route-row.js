@@ -30,13 +30,15 @@ function figures(route, currency) {
   return [`+${money(Math.round(extraCost(route)), route.dest)}`, `${home(route.total, currency)}${before}`];
 }
 
-// role is 'best' for the cheapest route and 'portal' for the school's cheapest portal, as on the strip.
+const SCHOOL = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10m14 11V10M2 10l10-6 10 6zM10 21v-5h4v5"/></svg>';
+
+// role is 'best' for the cheapest route, and 'portal' or 'official' for the school's own portals, as on the strip.
 export function routeRow(route, currency, role = '', today = todayIso()) {
   const [extra, pay] = figures(route, currency);
   const facts = [route.direct || route.kind === 'wire' ? 'Wire' : KINDS[route.method], priceNote(route, today), route.arrival && `by ${shortDay(route.arrival.latest, today)}`];
   return `<button type="button" class="row press" data-key="${escapeHtml(route.key)}" aria-haspopup="dialog">
     <i class="${role}" aria-hidden="true"></i>
-    <span class="${role}"><b>${escapeHtml(route.name)}</b><span class="sub">${facts.filter(Boolean).map(escapeHtml).join(' · ')}</span>${flags(route).map((text) => `<span class="flag">${escapeHtml(text)}</span>`).join('')}</span>
+    <span class="${role}"><b>${escapeHtml(route.name)}</b>${route.official ? ` <span class="badge">${SCHOOL}Official</span>` : ''}<span class="sub">${facts.filter(Boolean).map(escapeHtml).join(' · ')}</span>${flags(route).map((text) => `<span class="flag">${escapeHtml(text)}</span>`).join('')}</span>
     <span class="figures"><span class="extra">${extra}</span><span class="pay">${pay}</span></span>
     <svg class="icon" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg>
   </button>`;

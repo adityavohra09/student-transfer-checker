@@ -20,7 +20,8 @@ export function dotStrip(routes) {
   const max = roundedMax(Math.max(...shown.map(extraCost)));
   const x = (route) => (extraCost(route) / max) * 100;
   const portal = shown.filter((r) => r.kind === 'school').sort((a, b) => a.total - b.total)[0];
-  const role = (route) => (route.badges.includes('Cheapest') ? 'best' : route === portal ? 'portal' : '');
+  // 'portal' is the school's cheapest portal, which gets a label. 'official' is any other portal: also a black dot.
+  const role = (route) => (route.badges.includes('Cheapest') ? 'best' : route === portal ? 'portal' : route.official ? 'official' : '');
   const dots = shown.map((route) => ({ key: route.key, name: route.name, extra: extraCost(route), x: x(route), role: role(route) }));
 
   // The same rule as the headline: no saving for a route the school may not accept.

@@ -19,7 +19,7 @@ const route = (name, extra, changes = {}) => ({
   key: `own-account-${name}`, name, kind: 'own-account', dest: 'CAD', cad: 10000, mid: 65, feeKnown: true, badges: [], savingCad: null,
   total: extra === null ? null : 65 * (10000 + extra), markup: extra === null ? null : extra / 10000, ...changes,
 });
-const portal = (name, extra, changes = {}) => route(name, extra, { key: `school-${name}`, kind: 'school', ...changes });
+const portal = (name, extra, changes = {}) => route(name, extra, { key: `school-${name}`, kind: 'school', official: true, ...changes });
 const wise = (changes) => route('Wise', 118, { badges: ['Cheapest'], savingCad: 32, ...changes });
 const list = [wise(), portal('PayMyTuition', 150), route('ICICI', 313, { savingCad: -163 })];
 
@@ -31,9 +31,9 @@ test('dots sit at their extra cost over the real rate, from zero to a rounded ma
 test('the maximum is a round number at or above the dearest route', () => {
   equal([0, 7, 99, 313, 320, 1012, 4300].map(roundedMax), [10, 10, 100, 320, 320, 1200, 4400]);
 });
-test('the cheapest dot and the cheapest portal dot are marked', () => {
+test('the cheapest dot, the cheapest portal dot and every other portal dot are marked', () => {
   const { dots } = dotStrip([...list, portal('Convera', 200)]);
-  equal(dots.map((d) => [d.name, d.role]), [['Wise', 'best'], ['PayMyTuition', 'portal'], ['ICICI', ''], ['Convera', '']]);
+  equal(dots.map((d) => [d.name, d.role]), [['Wise', 'best'], ['PayMyTuition', 'portal'], ['ICICI', ''], ['Convera', 'official']]);
   equal(dotStrip([portal('Flywire', 50, { badges: ['Cheapest'] }), route('ICICI', 313)]).dots[0].role, 'best');
 });
 test('only routes with a complete price are on the strip', () => {
@@ -120,6 +120,34 @@ test('every row has its full wording in the details', () => {
     for (const full of [escapeHtml(kindOf(r)).replaceAll('&#39;', "'"), priceTag(r)[0]]) equal([r.name, details.replaceAll('&#39;', "'").includes(full)], [r.name, true]);
     if (r.total !== null) equal([r.name, details.includes(home(r.total, 'INR'))], [r.name, true]);
   }
+});
+
+const everySchool = [...schools.schools, ...usSchools.schools];
+test('every official portal has the badge and a black or blue dot, and no other route does', () => {
+  for (const [name, routes] of everySearch) {
+    const { officialChannels } = everySchool.find((s) => s.id === name.split(' ')[0]);
+    const dots = dotStrip(routes)?.dots ?? [];
+    for (const r of routes) {
+      const official = officialChannels.includes(r.name);
+      const role = dots.find((dot) => dot.key === r.key)?.role;
+      equal([name, r.name, routeRow(r, 'INR').includes('>Official<')], [name, r.name, official]);
+      if (role !== undefined && role !== 'best') equal([name, r.name, ['portal', 'official'].includes(role)], [name, r.name, official]);
+    }
+  }
+});
+test('a portal card links to the school payment page, and an own-account card says the school takes that payment', () => {
+  const card = (search, test) => routeCard(everySearch.find(([name]) => name === search)[1].find(test), 'INR');
+  const has = (html, part) => equal([part, html.replaceAll('&#39;', "'").includes(part)], [part, true]);
+  const laurier = everySchool.find((s) => s.id === 'laurier');
+  has(card('laurier from INR', (r) => r.kind === 'school'), `<a href="${laurier.source}" rel="noopener">One of Wilfrid Laurier University's official ways to pay</a>`);
+  has(card('laurier from INR', (r) => r.name === 'Wise'), 'Wilfrid Laurier University accepts online banking bill payment.');
+  has(card('columbia from INR', (r) => r.name === 'Wise'), 'Columbia University accepts eCheck/ACH from a US bank account.');
+  const nyu = card('nyu from INR', (r) => r.name === 'Wise');
+  has(nyu, 'Check that your school accepts eCheck/ACH');
+  equal(nyu.includes('accepts eCheck/ACH from a US bank account.'), false); // not confirmed, so never stated
+});
+test('no route is ever called recommended', () => {
+  for (const [, routes] of everySearch) for (const r of routes) equal(/recommend/i.test(routeRow(r, 'INR') + routeCard(r, 'INR')), false);
 });
 
 finish('strip');

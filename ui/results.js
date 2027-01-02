@@ -142,7 +142,7 @@ function showStrip() {
     ? (toTheLeft ? `right: calc(${100 - dot.x}% - 9px)` : `left: calc(${dot.x}% - 9px)`)
     : `left: ${dot.x}%; transform: translateX(-${dot.x}%)`);
   const label = (dot, text, toTheLeft) => (dot ? `<span class="strip-label ${dot.role}" style="${place(dot, toTheLeft)}"><b>${escapeHtml(text)}</b> ${amount(dot.extra)}</span>` : '');
-  const order = ['', 'portal', 'best'];
+  const order = ['', 'official', 'portal', 'best'];
   const spoken = `Extra over the real rate: ${dots.map((dot) => `${dot.name} ${money(Math.round(dot.extra), state.dest)}`).join(', ')}.${gap ? ` The cheapest is ${gap.label} less than your school's portal.` : ''}`;
   const left = gap && Math.min(gap.from, gap.to);
   box.innerHTML = `<div class="strip-head"><h2>Extra over the real rate</h2><span class="hint">${sign}0 to ${sign}${max.toLocaleString('en-CA')}</span></div>
@@ -153,7 +153,7 @@ function showStrip() {
       ${[...dots].sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role)).map((dot) => `<span class="dot ${dot.role}" data-key="${escapeHtml(dot.key)}" style="left: ${dot.x}%"><i></i></span>`).join('')}
       ${label(best, best?.name, true)}${label(portal, 'Portal', false)}
     </div>
-    <p class="hint">Each dot is one route with a full price, in ${sign} over the real rate. Left is cheaper.</p>`;
+    <p class="hint">Each dot is one route with a full price, in ${sign} over the real rate. Left is cheaper. Black dots are the school's official portals.</p>`;
 }
 
 // Above the results, for a country where the school's portal is all we could price.

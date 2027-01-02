@@ -45,7 +45,7 @@ function schoolRoutes({ school, schools = [], corridor, cad, quote, providers, p
     const days = known.length === names.length
       ? { min: Math.min(...known.map((d) => d.min)), max: Math.max(...known.map((d) => d.max)) }
       : null;
-    return { kind: 'school', method: 'school', direct: !school.officialChannels.length, name: names.join(' or '), days, daysSources: known, feeKnown: true, mid: reference.mid };
+    return { kind: 'school', method: 'school', direct: !school.officialChannels.length, official: school.officialChannels.length > 0, name: names.join(' or '), days, daysSources: known, feeKnown: true, mid: reference.mid };
   };
   const channels = school.officialChannels.length ? school.officialChannels : [school.directWire]; // one US school only takes wires
   if (quote) return [{ ...card(channels), total: quote.total, fee: quote.fee, priceType: 'yours', sourceName: 'the quote you typed in' }];
@@ -202,7 +202,7 @@ export function findRoutes(search) {
     return {
       ...route,
       key: `${route.kind}-${route.name}`,
-      dest, cad, reference, arrival, uncertain, unconfirmed, portalNote,
+      dest, cad, reference, arrival, uncertain, unconfirmed, portalNote, school: { name: school.name, source: school.source },
       costs: route.costs ?? null,
       maybeTaxes: route.total === null ? [] : taxLines(unsure, route.exchanged, route.fee ?? 0),
       upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged, funding) } : null,
