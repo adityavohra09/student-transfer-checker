@@ -11,8 +11,17 @@ export const cad = (amount) => money(amount, 'CAD');
 export function home(amount, currency) {
   const digits = amount < 100 ? 2 : 0;
   const rounded = Number(amount.toFixed(digits)) || 0; // never "-0"
-  return `${currency} ${rounded.toLocaleString('en-CA', { maximumFractionDigits: digits })}`;
+  return `${currency} ${number(rounded, currency, digits)}`;
 }
+
+// India, Nepal and Bangladesh group digits in lakhs: 6,56,350. Everyone else groups in thousands.
+const LAKHS = ['INR', 'NPR', 'BDT'];
+export function number(amount, currency, digits = 0) {
+  return amount.toLocaleString(LAKHS.includes(currency) ? 'en-IN' : 'en-CA', { maximumFractionDigits: digits });
+}
+
+// What 10,000 dollars costs at this rate, to three digits. Shown in an empty field as an example.
+export const exampleTotal = (mid, currency) => number(Number((10000 * mid).toPrecision(3)), currency);
 
 export function percent(share) {
   return `${(share * 100).toFixed(2)}%`;
@@ -25,6 +34,9 @@ export function day(isoDate) {
   const [year, month, date] = isoDate.split('-').map(Number);
   return `${MONTHS[month - 1]} ${date}, ${year}`;
 }
+
+// Like day(), without the year when it is this year.
+export const shortDay = (isoDate, today) => (isoDate.slice(0, 4) === today.slice(0, 4) ? day(isoDate).split(',')[0] : day(isoDate));
 
 // Exchange rates need more digits when they are small (AED) than when they are large (VND).
 export function rate(value) {

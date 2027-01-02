@@ -1,4 +1,5 @@
 // Reading and checking the prices people type in.
+import { number } from './format.js';
 import { parseAmount } from './math.js';
 
 const SCHOOL_CHANNELS = ['PayMyTuition', 'Convera', 'Flywire', 'TransferMate'];
@@ -24,7 +25,7 @@ export function checkQuote(form, today) {
   const days = form.days ? parseAmount(form.days) : null;
 
   if (!form.provider) errors.provider = 'Choose who gave you this price.';
-  if (!total) errors.total = 'Enter the total in numbers, for example 1,345,000.';
+  if (!total) errors.total = `Enter the total in numbers, for example ${number(1345000, form.currency)}.`;
   if (form.fee && (fee === null || (total && fee >= total))) errors.fee = 'Enter just the fee, in numbers. It should be smaller than the total.';
   if (!form.date) errors.date = 'Enter the date, so we can use the right exchange rate.';
   else if (form.date > today) errors.date = 'This date is in the future. Use the date on the quote or receipt.';

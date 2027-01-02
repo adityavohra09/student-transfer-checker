@@ -20,4 +20,9 @@ test('India portal prices say what may be added later', () => {
   equal(CORRIDORS.find((c) => c.code === 'INR').portalNote, 'GST and TCS may be added by the bank later. Not included above.');
 });
 
+test('the note about India agrees with the totals, which leave GST out', () => {
+  const { text } = CORRIDORS.find((c) => c.code === 'INR').rule;
+  equal([/We also add/.test(text), /GST/.test(text), /not in any total/.test(text)], [false, true, true]);
+});
+
 finish('corridors');

@@ -17,7 +17,7 @@ const receipt = (changes = {}) => receiptAnswer({
   reference: { mid: 64.5519, date: '2027-01-01', source: { url: 'https://s', name: 'S' } }, cost: { markup: 0.0271, extraCad: 271, extraHome: 17481 }, ...changes,
 });
 test('a receipt shows what was paid over the real rate, with the rate and its source', () => {
-  has(receipt(), 'You paid CA$271 more than the real rate.', "That's a 2.71% markup on what arrived.", 'INR 645,519', 'INR 663,000', 'PayMyTuition', 'Jan 1, 2027', '1 CAD = 64.552 INR', 'includes any fees', 'daily');
+  has(receipt(), 'You paid CA$271 more than the real rate.', "That's a 2.71% markup on what arrived.", 'INR 6,45,519', 'INR 6,63,000', 'PayMyTuition', 'Jan 1, 2027', '1 CAD = 64.552 INR', 'includes any fees', 'daily');
 });
 test('a receipt points to the cheapest route only when we have compared one', () => {
   has(receipt(), "See today's routes from India");
@@ -57,7 +57,7 @@ test('school search finds names, common names and accents', () => {
 });
 test('the worked example uses a real price, or is left out', () => {
   const live = { quotes: { INR: { Wise: { points: [{ cad: 10000, total: 653158, mid: 64.5519, date: '2027-01-01' }] } } } };
-  has(workedExample(live), 'Example: CA$10,000 from India with Wise on Jan 1, 2027', 'INR 653,158', 'INR 645,519', '1.18%', '(amount × real rate)');
+  has(workedExample(live), 'Example: CA$10,000 from India with Wise on Jan 1, 2027', 'INR 6,53,158', 'INR 6,45,519', '1.18%', '(amount × real rate)');
   equal(workedExample({ quotes: {} }), '');
 });
 

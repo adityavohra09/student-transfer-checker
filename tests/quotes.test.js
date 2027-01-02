@@ -32,4 +32,9 @@ test('a chosen school only offers its official channels', () => {
   equal(channelGroups(null)[0].channels, ['PayMyTuition', 'Convera', 'Flywire', 'TransferMate']);
 });
 
+test('the example in an error uses the digit grouping of the currency', () => {
+  const error = (currency) => checkQuote({ total: 'abc', currency }, '2027-01-02').errors.total;
+  equal([error('INR').includes('13,45,000'), error('CNY').includes('1,345,000')], [true, true]);
+});
+
 finish('quotes');

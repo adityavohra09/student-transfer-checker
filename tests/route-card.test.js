@@ -44,7 +44,7 @@ test('nothing is called cheapest when every option is charged in a foreign curre
 });
 test('the school card leads with the cheapest option and lists the rest', () => {
   const html = routeCard(cards().find((r) => r.kind === 'school'), 'INR');
-  has(html, 'INR 659,750');
+  has(html, 'INR 6,59,750');
   has(html, 'CA$350 more than bank transfer');
   has(html, 'Checked by hand on Dec 31, 2026');
   equal(html.includes('<b>Visa</b>'), false);

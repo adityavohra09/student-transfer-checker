@@ -9,7 +9,7 @@ export const CORRIDORS = [
     portalNote: 'GST and TCS may be added by the bank later. Not included above.',
     rule: {
       short: 'India may collect tax upfront (TCS). We show it separately.',
-      text: 'India collects tax at source (TCS) on money sent abroad under the Liberalised Remittance Scheme. Since April 1, 2026, self-funded education transfers are charged 2% on the part above ₹10 lakh in a financial year; money from an education loan is not charged. You can claim it back when you file taxes, so we show it apart from the total. We also add the 18% GST on the currency conversion.',
+      text: 'India collects tax at source (TCS) on money sent abroad under the Liberalised Remittance Scheme. Since April 1, 2026, self-funded education transfers are charged 2% on the part above ₹10 lakh in a financial year; money from an education loan is not charged. You can claim it back when you file taxes, so we show it apart from the total. Your bank may also charge GST on the currency conversion. We can\'t tell which prices already include it, so it is not in any total and each route shows it as "may be added".',
       sourceName: 'Standard Chartered India',
       source: 'https://www.sc.com/in/important-information/lrs-amendment-in-tcs/',
     },
