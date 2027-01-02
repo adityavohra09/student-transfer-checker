@@ -95,6 +95,31 @@ class Page(unittest.TestCase):
             return [before, seen.at(-1)];""")
         self.assertEqual(seen, [0, 22])
 
+    def test_the_globe_is_never_slower_going_back_up(self):
+        # How long the globe keeps moving after a flick has stopped, in milliseconds: [down, back up].
+        flick = """const P = CanvasRenderingContext2D.prototype, clear = P.clearRect; let last = 0;
+            P.clearRect = function () { if (this.canvas.id === 'globe') last = performance.now(); return clear.apply(this, arguments); };
+            const flick = async (to) => {
+              const from = scrollY;
+              for (let i = 1; i <= 10; i++) { scrollTo({ top: from + (to - from) * i / 10, behavior: 'instant' }); await new Promise(requestAnimationFrame); }
+              const end = performance.now();
+              await new Promise((done) => setTimeout(done, 2900));
+              return Math.max(0, last - end);
+            };
+            return [await flick(DISTANCE), await flick(0)];"""
+        for width, height in ((390, 844), (1280, 800)):
+            self.page.open(width=width, height=height)
+            self.page.wait("document.querySelector('#globe').ariaLabel")
+            down, up = self.page.run(flick.replace("DISTANCE", "330"))  # the globe stays in view
+            self.assertGreater(down, 1000, width)  # the gentle follow
+            self.assertGreater(up, 100, width)  # it still eases, without a jump
+            self.assertLessEqual(up, down, width)
+        self.page.open(width=390, height=844)
+        self.page.wait("document.querySelector('#globe').ariaLabel")
+        down, up = self.page.run(flick.replace("DISTANCE", "1100"))
+        self.assertLess(down, 200)  # the sheet covers the globe, so it is finished at once
+        self.assertLess(up, 1400)  # nobody can see that, but they do see this
+
     def test_the_country_count_stays_in_view_on_a_phone(self):
         for width, height in ((320, 568), (375, 667), (390, 844), (430, 932), (1280, 800)):
             self.page.open(width=width, height=height)

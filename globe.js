@@ -151,7 +151,9 @@ export async function mountGlobe({
     const tick = (t) => {
       raf = 0;
       const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t;
-      shown += (want - shown) * (1 - Math.exp(-3 * dt)); // eases after the scroll for about a second, no overshoot
+      // Going down, it eases after the scroll for about a second. Going back up, the lines rewind with the finger. No overshoot.
+      const speed = want > shown ? 3 : 8;
+      shown += (want - shown) * (1 - Math.exp(-speed * dt));
       if (Math.abs(want - shown) < 0.0005 || covered()) shown = want;
       draw();
       if (shown !== want) raf = requestAnimationFrame(tick); else last = 0;
