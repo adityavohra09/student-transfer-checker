@@ -382,6 +382,18 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .preview li:last-child { padding-bottom: 0; }
 .preview .note { margin-top: 0; margin-bottom: 16px; }
 
+/* Country guides: in the results, and each on its own page */
+.guide :is(h2, h3) { margin: 24px 0 8px; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.guide.panel-note > h2 { margin-top: 0; font-size: 22px; font-weight: 700; }
+.guide :is(ul, ol) { margin: 0; padding-left: 24px; }
+.guide li + li { margin-top: 8px; }
+.guide p { margin-top: 12px; }
+.guide .chip { min-height: 44px; padding: 0 16px; border: 0; background: var(--fill); color: var(--accent-text); font: inherit; font-size: 15px; }
+[id^="pay-from"] { max-width: 720px; line-height: 1.5; }
+[id^="pay-from"] > p { margin-top: 24px; }
+.guide-links { margin: 12px 0 0; padding: 0; list-style: none; }
+.guide-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* Schools */
 .school-seg { max-width: 360px; margin-top: 24px; }
 .find { margin-top: 16px; }

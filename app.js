@@ -10,6 +10,7 @@ import { setupYear } from './ui/year.js';
 import { setupSavings } from './ui/savings.js';
 import { setupSchoolPages } from './ui/school-pages.js';
 import { setupAbout } from './ui/about.js';
+import { setupGuides } from './ui/guides.js';
 import { setupGlobe } from './ui/globe.js';
 import { setupRows } from './ui/rows.js';
 import { setupViews } from './ui/views.js';
@@ -26,15 +27,16 @@ async function loadJson(path) {
 }
 
 try {
-  const [schoolData, usSchoolData, rates, providers, live, portals] = await Promise.all([
+  const [schoolData, usSchoolData, rates, providers, live, portals, { guides }] = await Promise.all([
     loadJson('data/schools.json'),
     loadJson('data/us-schools.json'),
     loadJson('data/rates.json'),
     loadJson('data/providers.json'),
     loadJson('data/live-quotes.json'),
     loadJson('data/portal-quotes.json'),
+    loadJson('data/guides.json'),
   ]);
-  const data = { rates, providers, live, portals, schools: schoolData.schools, usSchools: usSchoolData.schools };
+  const data = { rates, providers, live, portals, guides, schools: schoolData.schools, usSchools: usSchoolData.schools };
   const views = { CAD: dataFor(data, 'CAD'), USD: dataFor(data, 'USD') };
   const showSchool = setupSearch(views);
   setupResults(schoolData, views);
@@ -44,6 +46,7 @@ try {
   setupSavings();
   setupSchoolPages(data, showSchool);
   setupAbout(data);
+  setupGuides(guides);
   setupGlobe(views);
 } catch (error) {
   console.error(error);

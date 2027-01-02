@@ -5,6 +5,7 @@ import { todayIso } from '../dates.js';
 import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
 import { forDestination } from '../destinations.js';
+import { guideFor, guideHtml } from '../guides.js';
 import { filterRoutes, groupRoutes, portalsOnlyNote, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
 import { state, onChange } from '../state.js';
@@ -79,7 +80,7 @@ export function setupResults({ lastChecked }, views) {
 
     // Before the early return below, so the last country's notes never stay on screen.
     showOnlyPortals(data);
-    showCountryNote();
+    showCountryNote(data.guides);
     showGaps(data.allProviders);
     for (const id of ['result-bar', 'cards', 'columns', 'answer', 'strip', 'kicker']) byId(id).hidden = !state.routes.length;
     byId('results-title').classList.toggle('sentence', !state.routes.length);
@@ -169,11 +170,17 @@ function showOnlyPortals(data) {
   box.innerHTML = [note, ask, forDestination(corridor.ownAccountWarning ?? '', state.dest)].filter(Boolean).join(' ');
 }
 
-function showCountryNote() {
+// The full guide where there is one, or else the one rule worth knowing.
+function showCountryNote(guides) {
   const { rule, country } = findCorridor(state.corridor);
+  const guide = guideFor(guides, state.corridor);
   const box = byId('country-note');
-  box.hidden = !rule;
-  if (rule) {
+  box.hidden = !guide && !rule;
+  box.classList.toggle('guide', Boolean(guide));
+  if (guide) {
+    box.innerHTML = `<h2>Sending from ${country}</h2>${guideHtml(guide, { dest: state.dest, onResults: true })}
+      <p class="hint"><a href="#${guide.id}">Open this guide on its own page</a> to share it.</p>`;
+  } else if (rule) {
     box.innerHTML = `<h2>Sending from ${country}</h2><p>${escapeHtml(forDestination(rule.text, state.dest))}</p>
       <p class="hint">Rules change, and this is not legal advice. Source: ${link(rule.source, rule.sourceName)}.</p>`;
   }

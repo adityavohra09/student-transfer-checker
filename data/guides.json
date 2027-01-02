@@ -1,0 +1,153 @@
+{
+  "about": "How to pay tuition from countries where we mostly have school portal prices. Shown by guides.js. Every rule is in one of the sources.",
+  "guides": [
+    {
+      "currency": "NGN",
+      "id": "pay-from-nigeria",
+      "limits": [
+        "For Nigerian students at a university or polytechnic abroad. School, foundation and A-level fees are not covered.",
+        "Tuition: up to US$25,000 per semester, paid straight to the school.",
+        "Living costs billed separately: up to US$5,000 per quarter, paid to the student."
+      ],
+      "documents": [
+        "Form A, filled in",
+        "Proof of admission",
+        "The school's tuition bill for the period",
+        "The student's passport photo page",
+        "Student ID card, if already started",
+        "First degree certificate or result, for postgraduate study"
+      ],
+      "steps": [
+        "Get the bill and bank details from your school.",
+        "Hand in Form A and your documents. Form A isn't mandatory if you pay from your own ordinary domiciliary account.",
+        "The bank pays the school. Keep the proof of transfer."
+      ],
+      "sources": [
+        {
+          "name": "Central Bank of Nigeria, Foreign Exchange Manual, 4th edition (2026)",
+          "url": "https://www.cbn.gov.ng/Out/2026/CCD/The%20new%20Forex%20Manual%20-%204th%20Edition.pdf",
+          "covers": "limits and documents in Memorandum 19, domiciliary accounts in Memorandum 20",
+          "official": true,
+          "checked": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "currency": "PKR",
+      "id": "pay-from-pakistan",
+      "limits": [
+        "Up to US$70,000 per student per calendar year, to a recognised foreign institution. Application charges, tuition and living costs all count.",
+        "For more, your bank must ask the State Bank.",
+        "Up to US$5,000 in cash for first expenses, written in the student's passport."
+      ],
+      "documents": [
+        "The bank's application form (Appendix V-82)",
+        "Student's CNIC or Form B, and the parent's or guardian's CNIC",
+        "Student's passport",
+        "Letter of admission",
+        "The school's letter or cost sheet, listing each cost"
+      ],
+      "steps": [
+        "Find a branch that handles study abroad payments. Banks must list them on their websites.",
+        "Hand in the form and copies of your documents.",
+        "The bank must pay tuition straight to the school. Living costs can go to the student."
+      ],
+      "sources": [
+        {
+          "name": "State Bank of Pakistan, Foreign Exchange Manual, chapter 17",
+          "url": "https://www.sbp.org.pk/assets/document/Chapter-17-foreign-exchange-manual.pdf",
+          "covers": "limits, documents and steps in paragraph 38",
+          "official": true,
+          "checked": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "currency": "DZD",
+      "id": "pay-from-algeria",
+      "limits": [
+        "Buying currency with dinars: up to 7,500 dinars a month, for up to ten months a year. More needs the Bank of Algeria's approval. It is for Algerians living in Algeria, for a higher education student without a scholarship.",
+        "That limit is from 1996. We couldn't confirm that it is today's amount, so ask your bank.",
+        "From a foreign-currency account: you can send what is in it freely."
+      ],
+      "documents": [
+        "Certified copies of the sender's and student's Algerian ID or passport",
+        "Certificate of enrolment",
+        "Official certificate that the student has no scholarship",
+        "The school's invoice"
+      ],
+      "steps": [
+        "To buy currency, hand in your file at one bank branch in your wilaya, or at the postal cheque centre (CCP).",
+        "From a foreign-currency account, ask the bank to pay the school. In 2018 the Bank of Algeria told banks not to require its permission for this.",
+        "Keep the proof of transfer."
+      ],
+      "sources": [
+        {
+          "name": "Bank of Algeria, Instruction 09-96",
+          "url": "https://www.bank-of-algeria.dz/stoodroa/2023/01/instruction0996.pdf",
+          "covers": "the dinar limit, documents and where to apply",
+          "official": true,
+          "checked": "2027-01-02"
+        },
+        {
+          "name": "Algérie Eco, quoting the Bank of Algeria's note of June 2018",
+          "url": "https://algerie-eco.com/2018/06/30/comptes-en-devises-la-banque-dalgerie-annonce-de-nouvelles-mesures/",
+          "covers": "foreign-currency accounts",
+          "official": false,
+          "checked": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "currency": "XAF",
+      "id": "pay-from-cameroon",
+      "limits": [
+        "Anyone living in Cameroon can send money for studies abroad through a bank, with proof.",
+        "Up to 1 million CFA francs a month, you only say where the money comes from. Above that, you need documents.",
+        "Above 1 million a month, paying online by bank card needs documents too."
+      ],
+      "documents": [
+        "Sender's ID card or passport, proof of address and tax ID certificate",
+        "Letter saying why you are sending and how you are related to the student",
+        "Student's passport and student card",
+        "Proof of registration and its receipt",
+        "The school's invoice"
+      ],
+      "steps": [
+        "Ask your bank for its form and its own list of documents.",
+        "Hand everything in. Your bank asks the central bank (BEAC) to approve the transfer, and BEAC can ask for more.",
+        "Keep the proof of transfer."
+      ],
+      "sources": [
+        {
+          "name": "CEMAC Regulation 02/18 on foreign exchange, articles 6, 94 and 95, copied on Contrôle Bancaire",
+          "url": "https://controlebancaire.com/cemac/reglement/n02-18-cemac-umac-cm/",
+          "covers": "who can send and the 1 million limit",
+          "official": false,
+          "checked": "2027-01-02"
+        },
+        {
+          "name": "UBA Cameroon, listing what BEAC asked for in 2022",
+          "url": "https://www.ubacameroon.com/wp-content/uploads/sites/8/2022/04/LIST-OF-SUPPORTING-DOCUMENTS-TO-PROVIDE-DEPENDING-ON-THE-NATURE-OF-THE-TRANSACTION-OUTSIDE-CEMAC.pdf",
+          "covers": "documents for the transfer and BEAC's approval",
+          "official": false,
+          "checked": "2027-01-02"
+        },
+        {
+          "name": "UBA Cameroon, documents about the sender",
+          "url": "https://www.ubacameroon.com/wp-content/uploads/sites/8/2022/04/LIST-OF-DOCUMENTS-TO-DE-UPLOADED-ON-E-TRANSFER.pdf",
+          "covers": "the sender's documents",
+          "official": false,
+          "checked": "2027-01-02"
+        },
+        {
+          "name": "UBA Cameroon, explaining BEAC's 2022 card rules",
+          "url": "https://www.ubacameroon.com/wp-content/uploads/sites/8/2022/08/LETTRE-CIRCULAIRE-BEAC-N%C2%B0004.GR_.2022-vf.pdf",
+          "covers": "paying online with a card",
+          "official": false,
+          "checked": "2027-01-02"
+        }
+      ]
+    }
+  ]
+}

@@ -172,6 +172,34 @@ class Page(unittest.TestCase):
         good = self.fill(bankRate="1100", bankFee="5000")
         self.assertIn("Your bank's quote", [name for name, _ in good["rows"]])
 
+    def test_a_guide_has_its_own_page_listed_on_how_it_works(self):
+        self.page.open("#about", 390, 844)
+        for name in ("nigeria", "pakistan", "algeria", "cameroon"):
+            page = f"pay-from-{name}"
+            self.page.run("location.hash = '#about'; await new Promise((done) => setTimeout(done, 60))")
+            shown = self.page.run(f"""document.querySelector('#about a[href="#{page}"]').click(); await new Promise((done) => setTimeout(done, 60));
+                return [[...document.querySelectorAll('.tab-page:not([hidden])')].map((s) => s.id).join(), document.querySelector('#search').hidden, document.activeElement.id,
+                  document.querySelector('.tabs [aria-current]').dataset.view, document.querySelector('#{page}').textContent.includes('Checked Jan'), document.documentElement.scrollWidth <= innerWidth]""")
+            self.assertEqual(shown, [page, True, f"{page}-title", "about", True, True])
+            self.page.open(f"#{page}", 390, 844)
+            self.assertEqual(self.page.run("return [document.querySelector('.tab-page:not([hidden])').id, document.querySelector('#no-school').hidden]"), [page, True])
+        # Its link opens the bank quote box with the country filled in.
+        self.page.run("document.querySelector('#pay-from-cameroon [data-bank-quote]').click(); await new Promise((done) => setTimeout(done, 100))")
+        self.assertEqual(self.page.run("return [document.querySelector('#search').hidden, document.querySelector('#corridor').value, document.activeElement.id]"), [False, "XAF", "bank-total"])
+
+    def test_a_guide_shows_in_the_results_for_its_country(self):
+        for country, name in (("NGN", "Nigeria"), ("PKR", "Pakistan"), ("DZD", "Algeria"), ("XAF", "Cameroon")):
+            self.page.open("#laurier")
+            self.fill(corridor=country)
+            words = self.page.run("return document.querySelector('#country-note').textContent")
+            for part in (f"Sending from {name}", "Documents to bring", "What is your CAD selling rate", "Enter their answer above", "Checked Jan 2, 2027"):
+                self.assertIn(part, words)
+            self.page.run("document.querySelector('#country-note [data-bank-quote]').click()")
+            self.assertEqual(self.page.run("return document.activeElement.id"), "bank-total")
+        self.page.open("#laurier")
+        self.fill(corridor="INR")
+        self.assertNotIn("Documents to bring", self.page.run("return document.querySelector('#country-note').textContent"))
+
     def test_the_table_heading_is_on_one_line(self):
         self.page.open("#laurier", 1280)
         self.page.run(SEARCH.replace("SCHOOL", "'laurier'"))

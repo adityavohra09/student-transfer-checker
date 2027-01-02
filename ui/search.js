@@ -22,11 +22,15 @@ const QUOTES = [PORTAL_QUOTE, BANK_QUOTE];
 
 const clearQuote = (fields, { total, rate: rateName, fee }) => { for (const name of [total, rateName, fee]) fields[name].value = ''; };
 
-// Goes back to the form, with one of the quote boxes open.
-export function askForQuote(row) {
+// Goes back to the form, with one of the quote boxes open, and a country filled in if one is given.
+export function askForQuote(row, corridor) {
   setState({ step: 'form' });
   const box = QUOTES.find((quote) => quote.row === row);
   const fields = byId('search-form').elements;
+  if (corridor && fields.corridor.value !== corridor) {
+    fields.corridor.value = corridor;
+    fields.corridor.dispatchEvent(new Event('change', { bubbles: true }));
+  }
   byId(row).open = true;
   fields[fields[box.type].value === 'rate' ? box.rate : box.total].focus();
 }

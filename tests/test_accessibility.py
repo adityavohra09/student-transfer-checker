@@ -35,7 +35,7 @@ class Accessibility(unittest.TestCase):
     def test_page_structure(self):
         page = (ROOT / "index.html").read_text()
         self.assertIn('<html lang="en">', page)
-        views = re.split(r'<(?:section|div) id="(home|results|methods|receipt|year|schools|about)"', page)
+        views = re.split(r'<(?:section|div) id="(home|results|methods|receipt|year|schools|about|pay-from-[a-z]+)"', page)
         for name, part in zip(views[1::2], views[2::2]):
             self.assertEqual(part.count("<h1"), 1, name)  # one page is shown at a time, each with its own main heading
         self.assertNotIn("<!-- slot", page)

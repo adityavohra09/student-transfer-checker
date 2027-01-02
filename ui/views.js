@@ -3,6 +3,9 @@
 import { byId } from '../html.js';
 
 export const TABS = ['receipt', 'methods', 'year', 'schools', 'about'];
+// Pages of their own, listed on the How it works tab.
+export const GUIDES = { 'pay-from-nigeria': 'Nigeria', 'pay-from-pakistan': 'Pakistan', 'pay-from-algeria': 'Algeria', 'pay-from-cameroon': 'Cameroon' };
+const PAGES = [...TABS, ...Object.keys(GUIDES)];
 
 const HOME_TITLE = 'Clorne: what paying tuition from abroad really costs'; // the same as in index.html
 const TITLES = {
@@ -14,12 +17,13 @@ const TITLES = {
 };
 
 export function pageTitle(view, schoolName) {
+  if (GUIDES[view]) return `How to pay tuition from ${GUIDES[view]} | Clorne`;
   return TITLES[view] ?? (schoolName ? `${schoolName}: what paying from abroad really costs | Clorne` : HOME_TITLE);
 }
 
 // The view an address opens. tabOf finds the tab that holds a part of the page, such as #about-sum.
 export function viewOf(hash, tabOf = (id) => byId(id)?.closest('.tab-page')?.id) {
-  return TABS.includes(hash) ? hash : (hash && tabOf(hash)) || 'search';
+  return PAGES.includes(hash) ? hash : (hash && tabOf(hash)) || 'search';
 }
 
 const hashNow = () => location.hash.slice(1);
@@ -34,9 +38,9 @@ export function setupViews() {
   const show = () => {
     const current = viewOf(hashNow());
     showTitle();
-    for (const id of ['search', ...TABS]) byId(id).hidden = id !== current;
+    for (const id of ['search', ...PAGES]) byId(id).hidden = id !== current;
     document.querySelectorAll('.tabs a').forEach((tab) => {
-      if (tab.dataset.view !== current) {
+      if (tab.dataset.view !== (GUIDES[current] ? 'about' : current)) {
         tab.removeAttribute('aria-current');
         return;
       }

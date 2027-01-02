@@ -27,9 +27,9 @@ export const CORRIDORS = [
     ownAccountWarning: 'Sending tuition through a transfer app to your own Canadian account may not be allowed from Nigeria. Ask your bank first.',
     rule: {
       short: 'Tuition needs Form A and is capped at US$25,000 per semester.',
-      text: "Tuition from Nigeria goes through a bank using Form A, with a limit of US$25,000 per semester and two semesters a year. You need the admission letter, the school's invoice and the school's bank details, and the bank pays the school directly. Sending tuition through a transfer app to your own Canadian account may not be allowed, so ask your bank before you rely on that route.",
-      sourceName: 'Nairametrics, quoting the Central Bank of Nigeria manual',
-      source: 'https://nairametrics.com/2026/06/04/cbn-raises-tuition-fee-remittance-limit-to-25000-for-nigerians-studying-abroad/',
+      text: "Tuition from Nigeria goes through a bank using Form A, up to US$25,000 per semester, and the bank pays the school directly. Sending tuition through a transfer app to your own Canadian account may not be allowed, so ask your bank before you rely on that route.",
+      sourceName: 'Central Bank of Nigeria, Foreign Exchange Manual (2026)',
+      source: 'https://www.cbn.gov.ng/Out/2026/CCD/The%20new%20Forex%20Manual%20-%204th%20Edition.pdf',
     },
   },
   { code: 'PHP', country: 'Philippines', name: 'Philippine peso' },
@@ -52,7 +52,15 @@ export const CORRIDORS = [
       source: 'https://english.luatvietnam.vn/legal-updates/levels-of-foreign-currencies-bought-transferred-and-carried-abroad-892-92780-article.html',
     },
   },
-  { code: 'DZD', country: 'Algeria', name: 'Algerian dinar' },
+  {
+    code: 'DZD', country: 'Algeria', name: 'Algerian dinar',
+    rule: {
+      short: "Buying currency for studies may be limited to 7,500 dinars a month. Ask your bank.",
+      text: "The Bank of Algeria's published limit for buying currency for studies abroad is 7,500 dinars a month, for up to ten months a year. It is from 1996, and we couldn't confirm that it is today's amount.",
+      sourceName: 'Bank of Algeria, Instruction 09-96',
+      source: 'https://www.bank-of-algeria.dz/stoodroa/2023/01/instruction0996.pdf',
+    },
+  },
   {
     code: 'BDT', country: 'Bangladesh', name: 'Bangladeshi taka',
     rule: {
@@ -71,15 +79,23 @@ export const CORRIDORS = [
   { code: 'COP', country: 'Colombia', name: 'Colombian peso' },
   { code: 'MAD', country: 'Morocco', name: 'Moroccan dirham' },
   { code: 'HKD', country: 'Hong Kong', name: 'Hong Kong dollar' },
-  { code: 'XAF', country: 'Cameroon', name: 'Central African CFA franc' },
+  {
+    code: 'XAF', country: 'Cameroon', name: 'Central African CFA franc',
+    rule: {
+      short: 'Above 1 million CFA francs a month, your bank needs documents.',
+      text: 'Up to 1 million CFA francs a month, you only say where the money comes from. Above that, the bank needs documents for the transfer.',
+      sourceName: 'CEMAC Regulation 02/18, copied on Contrôle Bancaire (not an official page)',
+      source: 'https://controlebancaire.com/cemac/reglement/n02-18-cemac-umac-cm/',
+    },
+  },
   {
     code: 'PKR', country: 'Pakistan', name: 'Pakistani rupee',
     ownAccountWarning: 'Banks in Pakistan may only send tuition straight to the school. Ask your bank first.',
     rule: {
       short: 'Education transfers are capped at US$70,000 a year.',
-      text: 'Banks in Pakistan can send up to US$70,000 per student per calendar year for education, with proof from the school. The State Bank has told banks to send tuition straight to the school, so using your own Canadian account may not be possible.',
-      sourceName: 'Uni2study, quoting the State Bank of Pakistan (not an official page)',
-      source: 'https://www.uni2study.com/articles/pakistans-state-bank-rules-for-remitting-education-funds-to-the-united-states',
+      text: 'Banks in Pakistan can send up to US$70,000 per student per calendar year for education, with proof from the school. They must send tuition straight to the school, so using your own Canadian account may not be possible.',
+      sourceName: 'State Bank of Pakistan, Foreign Exchange Manual, chapter 17',
+      source: 'https://www.sbp.org.pk/assets/document/Chapter-17-foreign-exchange-manual.pdf',
     },
   },
   { code: 'AED', country: 'United Arab Emirates', name: 'UAE dirham' },
