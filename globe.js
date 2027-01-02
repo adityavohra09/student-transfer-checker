@@ -13,6 +13,14 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
 const ease = (x) => 1 - Math.pow(1 - x, 3);
 
+// When each line starts and finishes, as shares of the scroll. They start up to 0.035 apart, or closer when there are
+// many, so the last one is always finished by 1.
+const FIRST = 0.04, DRAW = 0.45;
+export function arcTimes(count) {
+  const step = Math.min(0.035, (1 - FIRST - DRAW) / Math.max(1, count - 1));
+  return Array.from({ length: count }, (_, i) => [FIRST + i * step, FIRST + i * step + DRAW]);
+}
+
 function vec(lat, lon) {
   const a = lat * R2D, b = lon * R2D;
   return [Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b), Math.sin(a)];
@@ -40,6 +48,7 @@ export async function mountGlobe({
   dotsUrl = 'data/land-dots.json',
   colors = { dot: '#111111', arc: '#3D63FF', text: '#111111', body: 'rgba(17,17,17,0.06)', bg: '#FFFFFF' },
   views = { from: [24, 92], to: [36, -40] }, // [lat, lon] the globe faces at the start and at the end
+  covered = () => false, // true when nobody can see the globe, so it finishes at once
   label = (arrived, total) => `${arrived} of ${total} countries`,
 }) {
   const raw = await (await fetch(dotsUrl)).json(); // [lat*10, lon*10, ...]
@@ -47,6 +56,7 @@ export async function mountGlobe({
   for (let i = 0; i < raw.length; i += 2) dots.push(vec(raw[i] / 10, raw[i + 1] / 10));
   const sorted = [...origins].sort((a, b) => b.lon - a.lon); // east first, so arcs follow the turn
   const arcs = sorted.map((o) => arcPoints(o, dest));
+  const times = arcTimes(arcs.length);
   const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const destPoint = vec(dest.lat, dest.lon), STOP = 11; // lines end this many pixels before the destination's dot
@@ -85,7 +95,8 @@ export async function mountGlobe({
     const d = proj(destPoint);
     let arrived = 0;
     arcs.forEach((pts, i) => {
-      const t = ease(seg(p, 0.04 + i * 0.028, 0.34 + i * 0.028)); if (t <= 0) return; if (t >= 1) arrived++;
+      const drawn = ease(seg(p, ...times[i])); if (drawn <= 0) return;
+      const t = drawn > 0.999 ? 1 : drawn; if (t === 1) arrived++; // the easing takes very long over the last bit
       const n = Math.max(2, Math.floor(pts.length * t)); let head = null, on = false;
       ctx.strokeStyle = colors.arc; ctx.globalAlpha = t >= 1 ? 0.6 : 1; ctx.lineWidth = R > 200 ? 2 : 1.6; ctx.beginPath();
       for (let k = 0; k < n; k++) {
@@ -113,7 +124,7 @@ export async function mountGlobe({
       ctx.fillStyle = colors.arc; ctx.beginPath(); ctx.arc(d[0], d[1], 6, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = colors.bg; ctx.lineWidth = 2.5; ctx.stroke();
       // Drawn last, on the left because the lines arrive from the right, with a halo so the map never runs through it.
-      ctx.globalAlpha = seg(p, 0.3, 0.45); ctx.textAlign = 'right'; ctx.lineJoin = 'round'; ctx.lineWidth = 4;
+      ctx.globalAlpha = seg(p, 0.4, 0.55); ctx.textAlign = 'right'; ctx.lineJoin = 'round'; ctx.lineWidth = 4;
       ctx.strokeText(dest.name, d[0] - 12, d[1] + 5);
       ctx.fillStyle = colors.text; ctx.fillText(dest.name, d[0] - 12, d[1] + 5); ctx.globalAlpha = 1;
     }
@@ -136,8 +147,8 @@ export async function mountGlobe({
     const tick = (t) => {
       raf = 0;
       const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t;
-      shown += (want - shown) * (1 - Math.exp(-8 * dt)); // damped follow, no overshoot
-      if (Math.abs(want - shown) < 0.0005) shown = want;
+      shown += (want - shown) * (1 - Math.exp(-3 * dt)); // eases after the scroll for about a second, no overshoot
+      if (Math.abs(want - shown) < 0.0005 || covered()) shown = want;
       draw();
       if (shown !== want) raf = requestAnimationFrame(tick); else last = 0;
     };

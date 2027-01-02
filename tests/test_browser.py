@@ -83,6 +83,18 @@ class Page(unittest.TestCase):
         self.page.open(width=1280)
         self.assertEqual(self.page.run("return document.querySelector('#to-form').offsetHeight"), 0)
 
+    def test_the_globe_stops_drawing_once_the_sheet_covers_it(self):
+        self.page.open(width=390, height=844)
+        self.page.wait("document.querySelector('#globe').ariaLabel")
+        self.page.run("await new Promise((done) => setTimeout(done, 300))")
+        seen = self.page.run("""const P = CanvasRenderingContext2D.prototype, real = P.fillText; const seen = [];
+            P.fillText = function (text, ...rest) { if (/ of /.test(text)) seen.push(parseInt(text)); return real.call(this, text, ...rest); };
+            scrollTo({ top: 250, behavior: 'instant' }); await new Promise((done) => setTimeout(done, 150));
+            const before = seen.at(-1);
+            scrollTo({ top: 1100, behavior: 'instant' }); await new Promise((done) => setTimeout(done, 200));
+            return [before, seen.at(-1)];""")
+        self.assertEqual(seen, [0, 22])
+
     def test_the_table_heading_is_on_one_line(self):
         self.page.open("#laurier", 1280)
         self.page.run(SEARCH.replace("SCHOOL", "'laurier'"))

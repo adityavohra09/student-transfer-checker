@@ -24,7 +24,7 @@ export function setupGlobe(views) {
         canvas.setAttribute('aria-label', `Globe with lines from ${origins.length} countries arriving in ${dest.name}.`);
         stop();
         stop = () => {};
-        const stopThis = await mountGlobe({ canvas, track: { getBoundingClientRect: trackBox }, origins, dest });
+        const stopThis = await mountGlobe({ canvas, track: { getBoundingClientRect: trackBox }, origins, dest, covered });
         if (turn === latest) stop = stopThis;
         else stopThis(); // the destination changed again while this one was loading
       };
@@ -45,10 +45,16 @@ export function setupGlobe(views) {
 }
 
 // How far to scroll for the whole animation, always less than one screen. On a phone it ends as the globe reaches
-// the top, before the white sheet covers it. On a laptop it ends when the bottom of the form comes into view.
+// the top, before the white sheet covers it. On a laptop it ends when the bottom of the form comes into view, and never in less than 320px.
 export function globeDistance({ isLaptop, heroHeight, formBottom, screen, canScroll }) {
-  const wanted = isLaptop ? Math.max(formBottom + 32 - screen, 160) : heroHeight + 24;
+  const wanted = isLaptop ? Math.max(formBottom + 32 - screen, 320) : heroHeight + 24;
   return Math.max(0, Math.min(wanted, screen * 0.9, canScroll));
+}
+
+// On a phone the white sheet slides up over the globe.
+function covered() {
+  return !matchMedia('(min-width: 768px)').matches
+    && document.querySelector('.sheet').getBoundingClientRect().top <= byId('globe').getBoundingClientRect().top;
 }
 
 function trackBox() {
