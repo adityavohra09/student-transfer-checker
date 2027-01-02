@@ -138,6 +138,40 @@
                 </div>
               </fieldset>
             </details>
+            <details id="bank-row" class="group more">
+              <summary class="cell press"><span>Got a quote from your bank?</span><span class="value">Optional</span><svg class="icon" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg></summary>
+              <fieldset id="bank-box" class="quote">
+                <legend>Enter it to see your bank next to every other route. It doesn't replace your portal's price.</legend>
+                <div class="field">
+                  <label for="bank-name">Bank name</label>
+                  <input id="bank-name" name="bankName" type="text" placeholder="Optional" maxlength="40" autocomplete="off" aria-describedby="bank-name-hint">
+                  <p id="bank-name-hint" class="hint">Only the bank's name. Never type your own name or an account number.</p>
+                </div>
+                <div class="seg">
+                  <span class="thumb" aria-hidden="true"></span>
+                  <label><input type="radio" name="bankQuoteType" value="total" checked><span>Total price</span></label>
+                  <label><input type="radio" name="bankQuoteType" value="rate"><span>Rate and fee</span></label>
+                </div>
+                <div id="bank-total-box" class="field">
+                  <label for="bank-total">Total you'll pay, fees included, in <span data-currency>your currency</span></label>
+                  <input id="bank-total" name="bankTotal" type="text" inputmode="decimal" autocomplete="off" aria-describedby="bank-total-hint bank-total-error">
+                  <p id="bank-total-hint" class="hint">Use a quote from today. We add what other banks usually charge on the way.</p>
+                  <p id="bank-total-error" class="error"></p>
+                </div>
+                <div id="bank-rate-box" class="pair" hidden>
+                  <div class="field">
+                    <label for="bank-rate">Exchange rate (<span data-currency>your currency</span> for 1 <span data-dest>CAD</span>)</label>
+                    <input id="bank-rate" name="bankRate" type="text" inputmode="decimal" autocomplete="off" aria-describedby="bank-rate-error">
+                    <p id="bank-rate-error" class="error"></p>
+                  </div>
+                  <div class="field">
+                    <label for="bank-fee">Fee (<span data-currency>your currency</span>)</label>
+                    <input id="bank-fee" name="bankFee" type="text" inputmode="decimal" autocomplete="off" aria-describedby="bank-fee-error">
+                    <p id="bank-fee-error" class="error"></p>
+                  </div>
+                </div>
+              </fieldset>
+            </details>
             <button type="submit" class="go pill press" disabled>Compare every route <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <p id="reference" class="hint reference"></p>
             <details class="why-not">
@@ -297,7 +331,7 @@
             <div><dt>Estimate</dt><dd>The same, but the rate was reported by someone else, such as a comparison site.</dd></div>
             <div><dt>Checked by hand</dt><dd>Your school's portal price. We look it up ourselves for 10,000 Canadian or US dollars, save the markup over the real rate, and apply it to your amount and today's real rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</dd></div>
             <div><dt>Estimate for your school</dt><dd>If we haven't checked your school, we use the newest price from another school on the same portal. Your school's rate may differ.</dd></div>
-            <div><dt>Your quote</dt><dd>The price you typed in. It replaces our portal prices, so the comparison is exact.</dd></div>
+            <div><dt>Your quote</dt><dd>A price you typed in. Your portal's quote replaces our portal prices, so the comparison is exact. Your bank's quote gets its own row, next to the others, and we add what other banks usually charge on the way.</dd></div>
           </dl>
           <p>"Save" always compares with the <strong>cheapest</strong> way to pay on your school's portal. If we have no portal price and no quote from you, we show "Price unknown" and no saving.</p>
           <p>We only list a provider if we could confirm that people living in that country can send with it.</p>

@@ -1,19 +1,20 @@
 // The results: the cheapest route, the dot strip, and one row per route. A row opens the full details.
 import { byId, escapeHtml, link } from '../html.js';
-import { day, home, money, rate } from '../format.js';
+import { day, home, midSentence, money, rate } from '../format.js';
 import { todayIso } from '../dates.js';
 import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
 import { forDestination } from '../destinations.js';
 import { filterRoutes, groupRoutes, portalsOnlyNote, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
-import { state, setState, onChange } from '../state.js';
+import { state, onChange } from '../state.js';
 import { dotStrip } from '../strip.js';
 import { summary } from '../summary.js';
 import { closeDetails, openDetails, setupDetails } from './details.js';
 import { slug } from './route-card.js';
 import { routeRow } from './route-row.js';
 import { schoolCard, schoolRow } from './school-card.js';
+import { askForQuote } from './search.js';
 
 // views: the data for each destination, as { CAD, USD }.
 export function setupResults({ lastChecked }, views) {
@@ -50,10 +51,12 @@ export function setupResults({ lastChecked }, views) {
       return;
     }
     closeDetails(false);
-    setState({ step: 'form' });
-    byId('quote-row').open = true;
-    const { quoteType, total, rate: rateField } = byId('search-form').elements;
-    (quoteType.value === 'rate' ? rateField : total).focus();
+    askForQuote('quote-row');
+  });
+  byId('only-portals').addEventListener('click', (event) => {
+    if (!event.target.closest('[data-ask]')) return;
+    event.preventDefault();
+    askForQuote('bank-row');
   });
   bar.addEventListener('change', showList);
   bar.addEventListener('submit', (event) => event.preventDefault());
@@ -116,7 +119,7 @@ function showSummary(data, school) {
   const total = route && home(route.total, state.corridor);
   const [code, number] = total?.split(' ') ?? [];
   byId('answer').innerHTML = `
-    ${route && !isName ? `<p class="money-label">With ${escapeHtml(route.name)}, you pay</p>` : ''}
+    ${route && !isName ? `<p class="money-label">With ${escapeHtml(midSentence(route.name))}, you pay</p>` : ''}
     ${route ? `<p class="money" style="--len: ${number.length + 2}"><small>${code}</small> ${number}</p>` : ''}
     ${saving ? `<p class="saving"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${saving}${estimated ? ' (estimate)' : ''}</p>` : ''}
     <p class="rate-line">Real rate ${day(date)}: 1 ${state.dest} = ${rate(mid)} ${state.corridor}, so ${money(state.cad, state.dest)} is ${home(state.cad * mid, state.corridor)}. Source: ${link(source.url, source.name)}.</p>`;
@@ -162,7 +165,8 @@ function showOnlyPortals(data) {
   const note = portalsOnlyNote(data, corridor, todayIso());
   const box = byId('only-portals');
   box.hidden = !note;
-  box.textContent = `${note} ${forDestination(corridor.ownAccountWarning ?? '', state.dest)}`.trim();
+  const ask = state.bankQuote ? '' : 'Have a quote from your bank? <a href="#bank-total" data-ask>Add it to compare.</a>';
+  box.innerHTML = [note, ask, forDestination(corridor.ownAccountWarning ?? '', state.dest)].filter(Boolean).join(' ');
 }
 
 function showCountryNote() {

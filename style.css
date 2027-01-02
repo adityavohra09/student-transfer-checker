@@ -189,9 +189,9 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .quote { padding: 0 16px 16px; }
 .quote .seg { margin: 12px 0; }
 .quote .field { background: var(--bg); }
-.quote .field:first-child { border-radius: 16px; }
+.quote > .field { border-radius: 16px; }
+.quote legend + .field { margin-top: 12px; }
 .quote .pair { overflow: hidden; border-radius: 16px; }
-.quote #quote-total-box { border-radius: 16px; }
 .funding .seg { margin: 8px 0; }
 .search .go { margin-top: 24px; }
 .why-not { margin-top: 0 !important; }

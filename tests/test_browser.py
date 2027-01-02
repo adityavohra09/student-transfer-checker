@@ -1,4 +1,5 @@
 """Checks the page in a real browser. Skipped where there is no Chrome. Run with: python3 tests/test_browser.py"""
+import json
 import unittest
 
 from browser import CHROME, Browser
@@ -139,6 +140,37 @@ class Page(unittest.TestCase):
                 self.assertLess(at, sheet, width)
             else:
                 self.assertGreater(at, globe[1])
+
+    FILL = """const E = document.querySelector('#search-form').elements;
+        for (const [name, value] of Object.entries(VALUES)) { E[name].value = value; (E[name][0] ?? E[name]).dispatchEvent(new Event('change', { bubbles: true })); }
+        document.querySelector('#search-form').requestSubmit();
+        const rows = [...document.querySelectorAll('#cards .row')].map((row) => [row.querySelector('b').textContent, row.querySelector('.pay').textContent]);
+        return { rows, note: document.querySelector('#only-portals').hidden ? '' : document.querySelector('#only-portals').textContent, error: document.activeElement.id };"""
+
+    def fill(self, **values):
+        return self.page.run(self.FILL.replace("VALUES", json.dumps(values)))
+
+    def test_a_bank_quote_adds_a_row_next_to_the_portals(self):
+        for school, country, name in (("laurier", "NGN", "GTBank"), ("nyu", "PKR", "")):
+            self.page.open(f"#{school}")
+            before = self.fill(corridor=country)
+            self.assertIn("We haven't priced other routes", before["note"])
+            self.assertIn("Have a quote from your bank? Add it to compare.", before["note"])
+            self.page.run("document.querySelector('#only-portals [data-ask]').click()")
+            self.assertEqual(self.page.run("return [document.activeElement.id, document.querySelector('#bank-row').open, document.querySelector('#results').hidden]"), ["bank-total", True, True])
+            after = self.fill(bankName=name, bankTotal="9,000,000")
+            self.assertNotIn("Have a quote", after["note"])
+            self.assertEqual(len(after["rows"]), len(before["rows"]) + 1)
+            self.assertEqual([row for row in after["rows"] if row not in before["rows"]][0][0], f"{name or 'Your bank'}'s quote")
+            # The name and the price stay in the page: not in the address, and nothing is saved.
+            self.assertEqual(self.page.run("return [location.hash, localStorage.length, sessionStorage.length, document.cookie]"), [f"#{school}", 0, 0, ""])
+
+    def test_a_bank_quote_can_be_a_rate_and_a_fee(self):
+        self.page.open("#laurier")
+        bad = self.fill(corridor="NGN", bankQuoteType="rate", bankFee="abc")
+        self.assertEqual([bad["rows"], bad["error"]], [[], "bank-rate"])
+        good = self.fill(bankRate="1100", bankFee="5000")
+        self.assertIn("Your bank's quote", [name for name, _ in good["rows"]])
 
     def test_the_table_heading_is_on_one_line(self):
         self.page.open("#laurier", 1280)

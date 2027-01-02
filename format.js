@@ -27,6 +27,9 @@ export function percent(share) {
   return `${(share * 100).toFixed(2)}%`;
 }
 
+// "Your bank's quote" in the middle of a sentence.
+export const midSentence = (name) => name.replace(/^Your /, 'your ');
+
 // 'Wise' becomes "Wise's". A long name that ends with its initials goes by those: "(CBG)" becomes "CBG's".
 export function possessive(name) {
   const short = { 'State Bank of India': 'SBI' }[name] ?? name.match(/\(([A-Z]{2,})\)$/)?.[1] ?? name;

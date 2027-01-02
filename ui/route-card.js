@@ -33,13 +33,14 @@ function tag([text, style]) {
   return `<span class="tag ${style}">${escapeHtml(text)}</span>`;
 }
 
-function saving({ savingCad, feeKnown, kind, roughSaving, estimateKey, dest, unconfirmed }) {
+function saving({ savingCad, feeKnown, kind, roughSaving, estimateKey, dest, unconfirmed, uncertain }) {
   if (kind === 'school' || savingCad === null) return '';
   const why = estimateKey ? ` <a href="#results" data-note="note-${slug(estimateKey)}">(estimate)</a>` : '';
   if (!feeKnown && savingCad > -1) return ''; // its own fee could use up the saving
   if (Math.abs(savingCad) < 1) return `<p class="save same">About the same as your school's portal${why}</p>`;
   if (savingCad < 0) return `<p class="save more">${roughSaving ? 'About ' : ''}${money(Math.round(-savingCad), dest)} more than your school's portal${why}</p>`;
-  if (unconfirmed) return `<p class="save same">${roughSaving ? 'About ' : ''}${money(Math.round(savingCad), dest)} less than your school's portal${why}, if it takes eCheck/ACH</p>`;
+  const condition = [unconfirmed && 'it takes eCheck/ACH', uncertain && 'your bank can send it this way'].filter(Boolean).join(' and ');
+  if (condition) return `<p class="save same">${roughSaving ? 'About ' : ''}${money(Math.round(savingCad), dest)} less than your school's portal${why}, if ${condition}</p>`;
   return `<p class="save">Save ${roughSaving ? 'about ' : ''}${money(Math.round(savingCad), dest)}<span> vs your school's portal${why}</span></p>`;
 }
 
@@ -134,7 +135,7 @@ function breakdown(route, currency) {
   const missing = route.feeKnown ? '' : `<div class="missing"><dt>${route.chargedIn ? `Your bank's cost of buying ${route.chargedIn}` : escapeHtml(`${possessive(route.name)} sending fee`)}</dt><dd>${route.chargedIn ? 'Not included' : 'Not published'}</dd></div>`;
   const lines = [
     costLine({ name: `${money(route.cad, route.dest)} at the real rate`, amount: route.cad * route.mid }, currency),
-    markupLine(fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', markup, currency, route.costs.markup),
+    markupLine(!route.costs.feeInside ? 'Exchange-rate markup' : route.bankQuote ? "Exchange-rate markup and your bank's fee" : 'Exchange-rate markup and fees', markup, currency, route.costs.markup),
     ...(fees ?? []).map((line) => costLine({ ...line, note: line.cad || line.usd ? '' : undefined }, currency, range(line, route.dest))),
     missing,
     ...taxes.map((line) => costLine(line, currency)),

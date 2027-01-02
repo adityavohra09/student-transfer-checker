@@ -34,24 +34,29 @@ export function upfrontTax({ threshold, share, loanShare }, amount, funding) {
   return Math.max(amount - threshold, 0) * (funding === 'loan' ? loanShare : share);
 }
 
-// Prices a transfer from a published rate and fee. Banks on the way take their cut out of the
-// money, so we send enough extra for the full amount to arrive. wireCosts is null for a local payout.
+// What a wire costs besides the sending bank's own fee. These banks take their cut out of the money, so the sender
+// has to send extraCad more for the full amount to arrive. wireCosts is null for a local payout.
 // schoolCharge: what the school itself adds to your student account for taking a wire.
-// name: who sends the money.
-// middleWaived: the bank covers the charges of the banks on the way itself.
-export function priceTransfer({ name, cad, mid, homePerUsd, markup, fee, wireCosts, incomingWire, middleWaived, taxes, schoolCharge }) {
+// middleWaived: the sending bank covers the charges of the banks on the way itself.
+export function wireExtras({ mid, homePerUsd, wireCosts, incomingWire, middleWaived, schoolCharge }) {
   const middle = wireCosts && !middleWaived ? (wireCosts.intermediary.usd * homePerUsd) / mid : 0;
   const incoming = wireCosts && incomingWire ? wireCosts.incoming.cad : 0;
   const atSchool = schoolCharge?.charge ?? 0;
-  const sendCad = cad + middle + incoming + atSchool;
-  const exchanged = sendCad * mid * (1 + markup);
-  const sending = fee ? feeFor(fee, exchanged, homePerUsd) : 0;
-  const fees = [
-    { name: `${possessive(name)} sending fee`, amount: sending, ...fee },
+  const lines = [
     { name: 'Banks in the middle (typical)', amount: middle * mid, ...wireCosts?.intermediary },
     { name: "Your Canadian bank's incoming wire fee (typical)", amount: incoming * mid, ...wireCosts?.incoming },
     { amount: atSchool * mid, ...schoolCharge },
-  ].filter((line, index) => (index === 0 ? fee : line.amount > 0));
+  ].filter((line) => line.amount > 0);
+  return { extraCad: middle + incoming + atSchool, lines };
+}
+
+// Prices a transfer from a published rate and fee. name: who sends the money. wire: what wireExtras needs.
+export function priceTransfer({ name, cad, mid, homePerUsd, markup, fee, taxes, ...wire }) {
+  const { extraCad, lines } = wireExtras({ mid, homePerUsd, ...wire });
+  const sendCad = cad + extraCad;
+  const exchanged = sendCad * mid * (1 + markup);
+  const sending = fee ? feeFor(fee, exchanged, homePerUsd) : 0;
+  const fees = [...(fee ? [{ name: `${possessive(name)} sending fee`, amount: sending, ...fee }] : []), ...lines];
   const taxed = taxLines(taxes, exchanged, sending);
   return {
     sendCad,

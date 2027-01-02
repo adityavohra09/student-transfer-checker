@@ -7,6 +7,7 @@ export const state = {
   dueDate: '',
   funding: 'own', // 'loan' changes the tax India collects upfront
   quote: null, // what the school quoted: { total, fee } in home currency
+  bankQuote: null, // what their own bank quoted: { name, total, fee }. Never leaves the page
   routes: null, // the results, or null before the first search
   step: 'form', // 'results' after a search, until the person edits it
 };

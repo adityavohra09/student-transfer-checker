@@ -167,6 +167,10 @@ test('a tax we are not sure about is in no total, and shown apart on every route
   equal(named(list, 'Wise').total, 655000);
   near(named(list, 'Wise').maybeTaxes[0].amount, 655000 * 0.03, 1e-6);
 });
+test('a bank route says to send a little more, so the full amount is left after the wire costs', () => {
+  equal(named(routes(), 'ICICI').steps[0], 'Send the money with ICICI to your own Canadian bank account. Send about CA$10,065, so CA$10,000 is left after the banks take their fees.');
+  equal(named(routes(), 'Wise').steps[0], 'Send the money with Wise to your own Canadian bank account.');
+});
 test('each route explains itself in 2 or 3 steps', () => {
   for (const route of routes()) equal(route.steps.length >= 2 && route.steps.length <= 3, true);
 });

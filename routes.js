@@ -1,15 +1,16 @@
 // Builds the search results: every way to get the money to the school, with its price and timing.
 import { rateOn } from './rates.js';
-import { money, percent, possessive } from './format.js';
+import { midSentence, money, percent, possessive } from './format.js';
 import { looksWrong, markup } from './math.js';
 import { hasPortalPrice, portalPrice } from './portals.js';
-import { priceTransfer, taxLines, upfrontTax } from './costs.js';
+import { priceTransfer, taxLines, upfrontTax, wireExtras } from './costs.js';
 import { daysBetween } from './dates.js';
 import { arrivalWindow, businessDaysBetween, deadlineStatus } from './deadline.js';
 import { CORRIDORS, findCorridor } from './corridors.js';
 import { DESTINATIONS, forDestination } from './destinations.js';
 
 const MAX_PRICE_AGE = 30;
+const sumOf = (lines) => lines.reduce((all, line) => all + line.amount, 0);
 const CHECK_ACH = 'Check that your school accepts eCheck/ACH from a US bank account before using this route.';
 const NO_PORTALS = { quotes: [], notOffered: [] };
 
@@ -112,6 +113,26 @@ function livePrices({ corridor, cad, live, providers, today }) {
   });
 }
 
+// What the school itself adds for taking a wire.
+const schoolCharge = (school, kind) => (kind === 'wire' && school.wireFee ? { name: `${school.name}'s charge for a wire`, ...school.wireFee } : null);
+
+// The quote the person's own bank gave them: one more row, next to all the others. The bank pays the school
+// directly if the school takes wires, or else the person's own account abroad.
+function bankRoute({ school, cad, bankQuote, rates, providers, today }, { mid }) {
+  const kind = school.wireAccepted || school.directWire ? 'wire' : 'own-account';
+  const extras = wireExtras({
+    mid, homePerUsd: mid / rateOn(rates, 'USD', today).mid, wireCosts: providers.wireCosts,
+    incomingWire: kind === 'own-account', schoolCharge: schoolCharge(school, kind),
+  });
+  const sender = bankQuote.name?.trim() || 'Your bank';
+  const days = providers.typicalDays.bank;
+  return {
+    bankQuote: true, kind, method: 'bank', name: `${possessive(sender)} quote`, sender, feeKnown: true, mid,
+    total: bankQuote.total + extras.extraCad * mid, fee: bankQuote.fee, wireLines: extras.lines, sendCad: cad + extras.extraCad,
+    priceType: 'yours', sourceName: 'the quote you typed in', days: days && { min: days.min, max: days.max }, daysSources: days ? [days] : [],
+  };
+}
+
 // Banks price their rate and fee separately, so we add up the whole route ourselves.
 function publishedPrices({ school, corridor, cad, rates, providers, today }, reference, kind) {
   const usd = rateOn(rates, 'USD', today);
@@ -119,7 +140,7 @@ function publishedPrices({ school, corridor, cad, rates, providers, today }, ref
     const price = priceTransfer({
       name: p.name, cad, mid: reference.mid, homePerUsd: reference.mid / usd.mid, markup: p.markup.value, fee: p.fee,
       wireCosts: p.localPayout ? null : providers.wireCosts, incomingWire: kind === 'own-account', middleWaived: p.middleWaived,
-      schoolCharge: kind === 'wire' && school.wireFee ? { name: `${school.name}'s charge for a wire`, ...school.wireFee } : null,
+      schoolCharge: schoolCharge(school, kind),
       taxes: countedTaxes(providers, corridor),
     });
     const days = p.localPayout ? null : providers.typicalDays.bank;
@@ -133,10 +154,13 @@ function publishedPrices({ school, corridor, cad, rates, providers, today }, ref
 }
 
 // A total we were given whole, split into its fee and everything else over the real rate.
-function splitTotal({ name, total, fee, mid }, cad) {
+// wireLines: what other banks and the school charge on top of a quote from the person's bank.
+function splitTotal({ name, sender = name, total, fee, mid, wireLines = [] }, cad) {
   if (total === null) return null;
-  const above = total - cad * mid;
-  return fee === null ? { markup: above, fees: null, taxes: [] } : { markup: above - fee, fees: [{ name: `${name.includes(' or ') ? "Your portal's" : possessive(name)} fee`, amount: fee }], taxes: [] };
+  const above = total - cad * mid - sumOf(wireLines);
+  const own = fee === null ? [] : [{ name: `${sender.includes(' or ') && sender === name ? "Your portal's" : possessive(sender)} fee`, amount: fee }];
+  const fees = [...own, ...wireLines];
+  return { markup: above - (fee ?? 0), fees: fees.length ? fees : null, feeInside: fee === null, taxes: [] };
 }
 
 // Taxes that belong in the total. 'upfront' ones are claimed back later, and we aren't sure every route charges
@@ -154,16 +178,17 @@ function withTaxes(route, cad, providers, corridor) {
 
 function steps(route, school, dest) {
   const { account, dollars } = DESTINATIONS[dest];
+  const sender = midSentence(route.sender ?? route.name);
   if (route.direct) return [`Get the wire instructions from ${school.name}.`, `Ask your bank to send the wire in ${dollars}, with your student details as the school asks.`];
   if (route.kind === 'school') {
     return [`Start the payment from ${school.name}'s payment page.`, `Pay ${route.name} in your own currency.`, 'They convert it and pay the school for you.'];
   }
   if (route.kind === 'wire') {
-    return [`Ask ${route.name} for a wire in ${dollars} to the school's account.`, 'Put your student number in the message, as the school asks.',
+    return [`Ask ${sender} for a wire in ${dollars} to the school's account.`, 'Put your student number in the message, as the school asks.',
       ...(school.wireFee ? [`Send ${money(school.wireFee.charge, dest)} extra: the school adds that charge to your student account.`] : [])];
   }
   const send = route.sendCad > route.cad ? ` Send about ${money(Math.ceil(route.sendCad), dest)}, so ${money(route.cad, dest)} is left after the banks take their fees.` : '';
-  const first = `Send the money with ${route.name} to your own ${account} bank account.${send}`;
+  const first = `Send the money with ${sender} to your own ${account} bank account.${send}`;
   if (dest === 'USD') return [first, `When it lands, open ${school.name}'s payment page and choose eCheck/ACH.`, 'Pay from your US bank account. The school gets it in 1 to 3 business days.'];
   return [first, `When it lands, add ${school.name} as a bill payee in your Canadian bank's app.`, 'Pay the bill. The school gets it in 1 to 3 business days.'];
 }
@@ -177,7 +202,7 @@ export function referenceRate({ corridor, cad = 10000, rates, live, providers, t
   return { mid: quote.mid, date: quote.checked, source: { name: quote.sourceName, url: quote.source } };
 }
 
-// search: { dest: 'CAD' or 'USD', school, schools, corridor, cad, quote: { total, fee } or null, funding: 'own' or 'loan', rates, providers, live, portals, today, dueDate }
+// search: { dest: 'CAD' or 'USD', school, schools, corridor, cad, quote: { total, fee } or null, bankQuote: { name, total, fee } or null, funding: 'own' or 'loan', rates, providers, live, portals, today, dueDate }
 export function findRoutes(search) {
   const { dest = 'CAD', school, corridor, cad, rates, providers, today, dueDate, funding = 'own' } = search;
   const reference = referenceRate(search);
@@ -191,6 +216,8 @@ export function findRoutes(search) {
   const routes = schoolRoutes(search, reference);
   if (dest === 'USD' ? school.usBankPayment !== false : school.acceptsCanadianBillPayment) routes.push(...others('own-account'));
   if (school.wireAccepted) routes.push(...others('wire').filter((p) => p.method === 'bank'));
+
+  if (search.bankQuote) routes.push(bankRoute(search, reference));
 
   const { rule, ownAccountWarning } = findCorridor(corridor);
   const upfront = providers.taxes.find((tax) => tax.currency === corridor && tax.kind === 'upfront');
@@ -218,9 +245,10 @@ export function findRoutes(search) {
         ...(own && dest === 'USD' ? ['You need your own US bank account for this route.'] : []),
         ...(uncertain ? [forDestination(ownAccountWarning, dest)] : []),
         ...(rule ? [rule.short] : []),
+        ...(route.bankQuote ? [`We added what other banks${route.wireLines.some((line) => line.charge) ? ' and the school' : ''} usually charge for a wire to your quote. If your quote already had it, this total is too high.`] : []),
         ...added.map((tax) => `We added the ${tax.share * 100}% ${tax.name} to your quote. If your quote already had it, this total is too high.`),
       ],
-      steps: steps(route, school, dest),
+      steps: steps({ ...route, cad }, school, dest),
     };
   });
   return sortRoutes(addBadges(complete), 'price');
@@ -268,16 +296,15 @@ function whyCheaper(best, routes) {
   const rivals = routes.filter((r) => canWin(r) && r !== best).sort((a, b) => a.total - b.total);
   const rival = own && best.kind !== 'school' && canWin(own) ? own : rivals[0];
   const isOwn = rival === own;
-  const name = isOwn ? "your school's portal" : rival.name;
+  const name = isOwn ? "your school's portal" : midSentence(rival.name);
   if (rival.total === best.total) return `Same total as ${name}. Pick the one you already bank with.`;
-  if (!rival.costs.fees || !best.costs.fees) {
+  if (rival.costs.feeInside || best.costs.feeInside) {
     return `${best.name} charges ${percent(best.markup)} over the real rate. ${isOwn ? "Your school's portal" : rival.name} charges ${percent(rival.markup)}.`;
   }
-  const sum = (lines) => lines.reduce((all, line) => all + line.amount, 0);
   const gaps = [
     ['Smaller markup on the exchange rate', rival.costs.markup - best.costs.markup],
-    ['Lower fees', sum(rival.costs.fees) - sum(best.costs.fees)],
-    ['Less tax added on top', sum(rival.costs.taxes) - sum(best.costs.taxes)],
+    ['Lower fees', sumOf(rival.costs.fees) - sumOf(best.costs.fees)],
+    ['Less tax added on top', sumOf(rival.costs.taxes) - sumOf(best.costs.taxes)],
   ].sort((a, b) => b[1] - a[1]);
   return `${gaps[0][0]} than ${name}.`;
 }
@@ -330,10 +357,10 @@ export function headline(routes) {
   const saving = bestSaving(routes.filter((r) => !r.unconfirmed));
   if (saving) {
     const best = routes.find((r) => r.savingCad === saving);
-    return `Save ${best.roughSaving ? 'about ' : ''}${money(Math.round(saving), best.dest)} with ${best.name}`;
+    return `Save ${best.roughSaving ? 'about ' : ''}${money(Math.round(saving), best.dest)} with ${midSentence(best.name)}`;
   }
   if (!others.length) return "We only have your school's portal prices for this country";
-  if (routes.some((r) => r.unconfirmed && !r.uncertain && !r.suspicious && r.savingCad > 0)) return `Cheapest option we can confirm: ${own.name}`;
+  if (routes.some((r) => (r.uncertain ? r.feeKnown : r.unconfirmed) && !r.suspicious && r.savingCad > 0)) return `Cheapest option we can confirm: ${own.name}`;
   const maybe = routes.find((r) => !r.feeKnown && !r.uncertain && r.savingCad > 0);
   if (maybe) return `${maybe.name} may be cheaper, depending on its fee`;
   return "Your school's portal is the cheapest option here.";

@@ -15,6 +15,22 @@ import { state, setState, onChange } from '../state.js';
 import { SEE_SCHOOLS, countryOption, schoolOption, setupCombobox } from './combobox.js';
 import { TABS } from './views.js';
 
+// The two quote boxes in the form: the names of their fields, and the boxes that hold them.
+const PORTAL_QUOTE = { row: 'quote-row', type: 'quoteType', total: 'total', rate: 'rate', fee: 'fee', totalBox: 'quote-total-box', rateBox: 'quote-rate-box' };
+const BANK_QUOTE = { row: 'bank-row', type: 'bankQuoteType', total: 'bankTotal', rate: 'bankRate', fee: 'bankFee', totalBox: 'bank-total-box', rateBox: 'bank-rate-box' };
+const QUOTES = [PORTAL_QUOTE, BANK_QUOTE];
+
+const clearQuote = (fields, { total, rate: rateName, fee }) => { for (const name of [total, rateName, fee]) fields[name].value = ''; };
+
+// Goes back to the form, with one of the quote boxes open.
+export function askForQuote(row) {
+  setState({ step: 'form' });
+  const box = QUOTES.find((quote) => quote.row === row);
+  const fields = byId('search-form').elements;
+  byId(row).open = true;
+  fields[fields[box.type].value === 'rate' ? box.rate : box.total].focus();
+}
+
 // views: the data for each destination, as { CAD, USD }. Gives back showSchool, which school links use.
 export function setupSearch(views) {
   const form = byId('search-form');
@@ -56,12 +72,14 @@ export function setupSearch(views) {
     const code = fields.corridor.value;
     const data = view();
     byId('funding-box').hidden = !data.providers.taxes.some((tax) => tax.currency === code && tax.kind === 'upfront');
-    byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
-    byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
     form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code || 'your currency'; });
     const shown = examples(code && rateOn(data.rates, code, todayIso())?.mid, code);
-    for (const name of ['total', 'rate', 'fee']) fields[name].placeholder = shown[name];
-    for (const name of ['total', 'fee']) fields[name].dataset.money = code;
+    for (const box of QUOTES) {
+      byId(box.totalBox).hidden = fields[box.type].value !== 'total';
+      byId(box.rateBox).hidden = fields[box.type].value !== 'rate';
+      for (const name of ['total', 'rate', 'fee']) fields[box[name]].placeholder = shown[name];
+      for (const name of ['total', 'fee']) fields[box[name]].dataset.money = code;
+    }
     fitAmount();
     form.querySelector('.due-box').classList.toggle('unset', !fields.due.value);
     byId('reference').innerHTML = referenceText(data, code, parseAmount(fields.amount.value));
@@ -74,9 +92,9 @@ export function setupSearch(views) {
   });
   form.addEventListener('change', ({ target }) => {
     if (target.name === 'dest') {
-      for (const name of ['total', 'rate', 'fee']) fields[name].value = ''; // a quote for the other country's dollars
+      for (const box of QUOTES) clearQuote(fields, box); // a quote for the other country's dollars
       showErrors(form, {});
-      setState({ dest: target.value, schoolId: '', quote: null, routes: null });
+      setState({ dest: target.value, schoolId: '', quote: null, bankQuote: null, routes: null });
     }
     showHints();
   });
@@ -133,15 +151,17 @@ export function setupSearch(views) {
     const entry = history.state;
     const step = linkStep({ entry, step: state.step, hasResults: Boolean(state.routes) });
     const isNew = schoolId !== state.schoolId;
-    if (isNew) for (const name of ['total', 'rate', 'fee']) fields[name].value = ''; // a quote is for one school
-    const search = entry?.search ?? { dest, cad: state.cad, corridor: state.corridor, schoolId, dueDate: state.dueDate, quote: isNew ? null : state.quote, funding: state.funding };
+    if (isNew) clearQuote(fields, PORTAL_QUOTE); // a portal's quote is for one school
+    if (dest !== state.dest) clearQuote(fields, BANK_QUOTE);
+    const bankQuote = dest === state.dest ? state.bankQuote : null;
+    const search = entry?.search ?? { dest, cad: state.cad, corridor: state.corridor, schoolId, dueDate: state.dueDate, quote: isNew ? null : state.quote, bankQuote, funding: state.funding };
     if (step === 'results' && listedCorridors(views[dest], todayIso()).some((c) => c.code === search.corridor)) {
       if (!entry) history.replaceState({ results: true, linked: true, search }, '');
       showResults(search);
       return;
     }
     if (!entry) history.replaceState({ form: true }, '');
-    setState({ dest, schoolId, step: 'form', ...(isNew ? { quote: null, routes: null } : {}) });
+    setState({ dest, schoolId, bankQuote, step: 'form', ...(isNew ? { quote: null, routes: null } : {}) });
     byId('page-title').focus({ preventScroll: true });
   };
 
@@ -177,7 +197,7 @@ function setupPresets(form) {
 }
 
 function readSearch(form, rates) {
-  const { dest, amount, corridor, school, due, quoteType, total, rate: rateField, fee, funding } = form.elements;
+  const { dest, amount, corridor, school, due, bankName, funding } = form.elements;
   const errors = {};
   const cadAmount = parseAmount(amount.value);
   if (!(cadAmount > 0)) errors.amount = 'Enter an amount in numbers, for example 10,000.';
@@ -185,27 +205,34 @@ function readSearch(form, rates) {
   if (!school.value) errors.school = 'Choose your school.';
   if (due.value && due.value < todayIso()) errors.due = 'This date has passed. Choose today or later.';
 
-  let quote = null;
-  if (quoteType.value === 'total' && total.value.trim()) {
-    const value = parseAmount(total.value);
-    if (value > 0) quote = { total: value, fee: null };
-    else errors.total = `Enter the total in numbers, for example ${examples(corridor.value && rateOn(rates, corridor.value, todayIso())?.mid, corridor.value).total.slice(5)}.`;
-  }
-  if (quoteType.value === 'rate' && (rateField.value.trim() || fee.value.trim())) {
-    const quotedRate = parseAmount(rateField.value);
-    const quotedFee = fee.value.trim() ? parseAmount(fee.value) : 0;
-    const reference = corridor.value ? rateOn(rates, corridor.value, todayIso()) : null;
-    if (!(quotedRate > 0)) errors.rate = 'Enter the rate in numbers, for example 66.9.';
-    if (quotedFee === null) errors.fee = 'Enter the fee in numbers, or leave it empty.';
-    if (quotedRate > 0 && quotedFee !== null && cadAmount > 0 && reference) {
-      quote = { total: schoolTotal({ rate: quotedRate, fee: quotedFee }, cadAmount, reference.mid), fee: quotedFee };
-    }
-  }
+  const context = { cad: cadAmount, corridor: corridor.value, rates };
+  const quote = readQuote(form.elements, PORTAL_QUOTE, context, errors);
+  const bankQuote = readQuote(form.elements, BANK_QUOTE, context, errors);
   if (Object.keys(errors).length) return { errors, search: null };
   return {
     errors,
-    search: { dest: dest.value, cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote, funding: funding.value },
+    search: { dest: dest.value, cad: cadAmount, corridor: corridor.value, schoolId: school.value, dueDate: due.value, quote, bankQuote: bankQuote && { name: bankName.value.trim(), ...bankQuote }, funding: funding.value },
   };
+}
+
+// One of the two quote boxes: a total, or a rate and a fee. Null if it is empty or has an error.
+function readQuote(fields, box, { cad, corridor, rates }, errors) {
+  const [total, rateText, fee] = [box.total, box.rate, box.fee].map((name) => fields[name].value.trim());
+  const reference = corridor ? rateOn(rates, corridor, todayIso()) : null;
+  if (fields[box.type].value === 'total') {
+    if (!total) return null;
+    const value = parseAmount(total);
+    if (value > 0) return { total: value, fee: null };
+    errors[box.total] = `Enter the total in numbers, for example ${examples(reference?.mid, corridor).total.slice(5)}.`;
+    return null;
+  }
+  if (!rateText && !fee) return null;
+  const quotedRate = parseAmount(rateText);
+  const quotedFee = fee ? parseAmount(fee) : 0;
+  if (!(quotedRate > 0)) errors[box.rate] = 'Enter the rate in numbers, for example 66.9.';
+  if (quotedFee === null) errors[box.fee] = 'Enter the fee in numbers, or leave it empty.';
+  if (!(quotedRate > 0) || quotedFee === null || !(cad > 0) || !reference) return null;
+  return { total: schoolTotal({ rate: quotedRate, fee: quotedFee }, cad, reference.mid), fee: quotedFee };
 }
 
 function showErrors(form, errors) {
@@ -217,7 +244,8 @@ function showErrors(form, errors) {
     else input.removeAttribute('aria-invalid');
   }
   const first = form.querySelector('[aria-invalid=true]');
-  if (first?.closest('#quote-row')) byId('quote-row').open = true;
+  const box = first?.closest('details');
+  if (box) box.open = true;
   first?.focus();
 }
 
