@@ -86,6 +86,7 @@ class Page(unittest.TestCase):
     def test_the_table_heading_is_on_one_line(self):
         self.page.open("#laurier", 1280)
         self.page.run(SEARCH.replace("SCHOOL", "'laurier'"))
+        self.page.run("document.body.style.fontFamily = 'Verdana, DejaVu Sans'")  # a wide font, as on some computers
         for room, text in self.page.run("return [...document.querySelectorAll('#columns span')].map((s) => [s.clientWidth, s.scrollWidth])"):
             self.assertLessEqual(text, room)
         self.assertLess(self.page.run("return document.querySelector('#columns').clientHeight"), 44)
@@ -200,7 +201,10 @@ class Page(unittest.TestCase):
             for page in ("", "#receipt", "#about"):
                 self.page.open(page, width)
                 self.page.run("document.body.style.paddingRight = innerWidth < 768 ? '' : '17px'")  # a scrollbar that takes up room, as on Windows
-                self.assertEqual(self.page.run("return document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0, f"{page} at {width}px")
+                # The tabs all fit in an ordinary font. In a very wide one they scroll by themselves, and the page still doesn't.
+                for font in ("Verdana, DejaVu Sans", "Arial, Liberation Sans"):
+                    self.page.run(f"document.body.style.fontFamily = '{font}'")
+                    self.assertEqual(self.page.run("return document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0, f"{page} at {width}px in {font}")
                 self.assertLessEqual(self.page.run("const t = document.querySelector('.tabs'); return innerWidth < 768 ? 0 : t.scrollWidth - t.clientWidth"), 0, f"tabs at {width}px")
 
 
