@@ -158,6 +158,8 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .hero h1 span { display: block; }
 .hero p { margin-top: 12px; color: var(--sec); }
 .hero .note, .hero .note a { color: var(--warn); }
+#to-form { margin-top: 24px; }
+.linked #to-form { display: none; } /* the form is right below */
 .stage { position: sticky; top: var(--header); height: 384px; margin: 0 calc(var(--side) * -1); }
 .stage canvas { display: block; width: 100%; height: 100%; }
 .sheet { position: relative; margin: 0 calc(var(--side) * -1); padding: 16px var(--side) 0; border-radius: 24px 24px 0 0; background: var(--bg); }
@@ -173,7 +175,9 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .amount { display: flex; align-items: baseline; justify-content: center; gap: 8px; border-radius: 12px; }
 .amount:focus-within { outline: 2px solid var(--accent); }
 .amount span { font-size: 28px; font-weight: 500; color: var(--sec); }
-.amount input { --size: min(64px, calc((100vw - 110px) / var(--chars, 6) / .56)); width: calc(var(--chars, 6) * .56em); field-sizing: content; min-width: 1ch; max-width: 100%; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; font-size: var(--size); font-weight: 500; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.amount input { --size: min(64px, calc((100vw - 110px) / var(--ems, 3.2))); width: calc(var(--ems, 3.2) * 1em); max-width: 100%; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; font-size: var(--size); line-height: 1.1; }
+.amount input, .amount-copy { font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.amount-copy { position: absolute; visibility: hidden; font-size: 64px; white-space: pre; } /* measured in ui/search.js, so the amount fits in any font */
 .presets { padding: 12px 16px; border-radius: 16px; background: var(--card); }
 .presets legend { float: left; width: 100%; } /* keeps the label inside the grey box */
 .presets .chips { clear: both; }
@@ -426,7 +430,7 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
   html { scrollbar-gutter: stable; } /* locking the page behind the details must not move it sideways */
   .site-header { display: flex; align-items: center; justify-content: space-between; height: 69px; padding: 0 max(0px, (100% - 1180px) / 2); }
   .brand { font-size: 30px; }
-  .tabs { gap: 4px; padding: 0 calc(var(--side) - 12px) 0 0; overflow: visible; }
+  .tabs { gap: 4px; min-width: 0; padding: 0 calc(var(--side) - 12px) 0 0; } /* scrolls, as on a phone, if a font is too wide */
   .tabs a { padding: 0 8px; border-width: 4px 0; color: var(--label); }
   .tabs a[aria-current] { background-color: var(--card); color: var(--label); }
 
@@ -435,6 +439,7 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
   .hero { padding-top: 48px; }
   .hero h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.02; letter-spacing: -.04em; }
   .hero p { margin-top: 16px; }
+  #to-form { display: none; }
   .home .stage { display: block; position: relative; top: 0; grid-column: 2; grid-row: 2; align-self: stretch; height: auto; margin: 32px 0 0; }
   .stage canvas { position: absolute; inset: 0; }
   .sheet { display: contents; }
@@ -442,7 +447,7 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
   .search-box h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .amount-box { text-align: left; }
   .amount { justify-content: flex-start; }
-  .amount input { --size: min(64px, calc(220px / var(--chars, 6) / .56)); }
+  .amount input { --size: min(64px, calc(220px / var(--ems, 3.2))); }
   .home #school-info { grid-row: 3; margin-top: 32px; }
   .home .caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 48px 0 0; }
   .fact > div { height: 100%; padding: 24px; }
@@ -465,11 +470,16 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
   .close { top: 24px; right: 24px; }
 }
 
+/* Six tabs and the name need every pixel on a small tablet */
+@media (min-width: 768px) and (max-width: 899px) {
+  .tabs a:not([aria-current]) { padding: 0 4px; }
+}
+
 @media (min-width: 1000px) {
   :root { --side: 48px; }
   .tabs a { padding: 0 12px; }
   .home { grid-template-columns: 440px minmax(0, 1fr); column-gap: 64px; }
-  .amount input { --size: min(64px, calc(300px / var(--chars, 6) / .56)); }
+  .amount input { --size: min(64px, calc(300px / var(--ems, 3.2))); }
   #results { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 48px; align-items: start; }
   .results-side { position: sticky; top: calc(var(--header) + 8px); }
   .money { font-size: min(64px, calc(440px / var(--len, 12) / .58)); }
@@ -497,8 +507,8 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 @media (min-width: 1200px) {
   .routes-head { grid-template-columns: auto 1fr auto; align-items: center; }
   .routes-head .seg { grid-column: auto; width: calc(var(--n) * 72px); }
-  .columns, .row { display: grid; grid-template-columns: 10px minmax(0, 1fr) 96px 112px 9px; gap: 12px; padding: 12px 16px; }
-  .columns { padding-bottom: 8px; font-size: 13px; color: var(--sec); text-align: right; align-items: end; }
+  .columns, .row { display: grid; grid-template-columns: 10px minmax(0, 1fr) 120px 112px 9px; gap: 12px; padding: 12px 16px; }
+  .columns { white-space: nowrap; padding-bottom: 8px; font-size: 13px; color: var(--sec); text-align: right; align-items: end; }
   .columns :nth-child(2) { text-align: left; }
   .row .figures { display: contents; }
   .row .figures > * { text-align: right; }

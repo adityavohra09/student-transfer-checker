@@ -36,13 +36,13 @@ try {
   ]);
   const data = { rates, providers, live, portals, schools: schoolData.schools, usSchools: usSchoolData.schools };
   const views = { CAD: dataFor(data, 'CAD'), USD: dataFor(data, 'USD') };
-  setupSearch(views);
+  const showSchool = setupSearch(views);
   setupResults(schoolData, views);
   setupReceipt(views.CAD);
   setupMethods(schoolData);
   setupYear();
   setupSavings();
-  setupSchoolPages(data);
+  setupSchoolPages(data, showSchool);
   setupAbout(data);
   setupGlobe(views);
 } catch (error) {

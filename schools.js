@@ -12,12 +12,22 @@ function linkName(hash) {
   return text.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+// A school answers to its id, its common names and its full name, with or without the part in brackets: '(NYU)'.
+const linkNames = ({ id, name, aliases = [] }) => [id, ...aliases, linkName(`#${name}`), linkName(`#${name.replace(/\(.*\)/, '')}`)];
+
 // Reads a link such as #laurier or #ottawa. isPagePart says whether a name is a tab or another part of the page.
 // unknown is true for a link that leads nowhere.
 export function readSchoolLink(schools, hash, isPagePart) {
   const name = linkName(hash);
-  const school = schools.find((s) => s.id === name || s.aliases?.includes(name)) ?? null;
+  const school = (name && schools.find((s) => linkNames(s).includes(name))) || null;
   return { school, unknown: !school && hash.length > 1 && !isPagePart(hash.slice(1)) };
+}
+
+// What a school link shows. entry is what this step in the browser's history remembers: { form: true } or
+// { results: true }, or null for a link just opened, which keeps whatever is on screen.
+export function linkStep({ entry, step, hasResults }) {
+  if (!hasResults || entry?.form) return 'form';
+  return entry?.results ? 'results' : step;
 }
 
 const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

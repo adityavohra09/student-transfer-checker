@@ -3,7 +3,7 @@ import { track } from '../analytics.js';
 import { DESTINATIONS } from '../destinations.js';
 import { findCorridor } from '../corridors.js';
 import { byId, escapeHtml, link } from '../html.js';
-import { findSchool } from '../schools.js';
+import { findSchool, linkStep } from '../schools.js';
 import { PRESETS, presetHint, presetsFor } from '../presets.js';
 import { parseAmount } from '../math.js';
 import { rateOn } from '../rates.js';
@@ -14,7 +14,7 @@ import { findRoutes, listedCorridors, referenceRate, schoolTotal } from '../rout
 import { state, setState, onChange } from '../state.js';
 import { TABS } from './views.js';
 
-// views: the data for each destination, as { CAD, USD }.
+// views: the data for each destination, as { CAD, USD }. Gives back showSchool, which school links use.
 export function setupSearch(views) {
   const form = byId('search-form');
   const fields = form.elements;
@@ -42,6 +42,13 @@ export function setupSearch(views) {
   };
   showDestination();
 
+  // How wide the amount is for its font size, from a hidden copy of it. style.css sizes the field with this.
+  const copy = document.body.appendChild(Object.assign(document.createElement('span'), { className: 'amount-copy', ariaHidden: 'true' }));
+  const fitAmount = () => {
+    copy.textContent = fields.amount.value || '0';
+    form.querySelector('.amount').style.setProperty('--ems', copy.offsetWidth / 64 + 0.1);
+  };
+
   const showHints = () => {
     const code = fields.corridor.value;
     const data = view();
@@ -52,7 +59,7 @@ export function setupSearch(views) {
     const shown = examples(code && rateOn(data.rates, code, todayIso())?.mid, code);
     for (const name of ['total', 'rate', 'fee']) fields[name].placeholder = shown[name];
     for (const name of ['total', 'fee']) fields[name].dataset.money = code;
-    form.querySelector('.amount').style.setProperty('--chars', Math.max(fields.amount.value.replace(/[^,.]/g, '').length * 0.6 + fields.amount.value.replace(/[,.]/g, '').length, 2));
+    fitAmount();
     form.querySelector('.due-box').classList.toggle('unset', !fields.due.value);
     byId('reference').innerHTML = referenceText(data, code, parseAmount(fields.amount.value));
   };
@@ -86,36 +93,65 @@ export function setupSearch(views) {
     showErrors(form, errors);
     if (!search) return;
     // A step in the browser's history, so the back button returns to the form.
-    history.pushState({ results: true }, '', `#${search.schoolId}`);
-    run(search);
+    history.replaceState({ form: true }, '');
+    history.pushState({ results: true, search }, '', `#${search.schoolId}`);
+    showResults(search);
     track('comparison');
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    byId('results-title').focus({ preventScroll: true });
   });
 
-  const run = (search) => {
+  const showResults = (search) => {
     const data = views[search.dest];
     const routes = findRoutes({ ...search, ...data, school: findSchool(data.schools, search.schoolId), today: todayIso() });
     setState({ ...search, routes, step: 'results' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    byId('results-title').focus({ preventScroll: true });
   };
 
   const backToForm = () => {
     setState({ step: 'form' });
+    history.replaceState({ form: true }, '');
     byId('form-title').scrollIntoView();
     byId('form-title').focus({ preventScroll: true });
   };
   byId('edit-search').addEventListener('click', () => {
-    if (history.state?.results) history.back();
+    if (history.state?.results && !history.state.linked) history.back();
     else backToForm();
   });
   window.addEventListener('popstate', ({ state: entry }) => {
-    // Coming from or going to another tab leaves the results as they were.
-    if (byId('search').hidden || TABS.includes(location.hash.slice(1))) return;
-    if (entry?.results && state.routes) setState({ step: 'results' });
+    // Another tab leaves the results as they were, and a link to another school is for showSchool, just after this.
+    const hash = location.hash.slice(1);
+    if (byId('search').hidden || TABS.includes(hash) || (hash && hash !== state.schoolId)) return;
+    if (linkStep({ entry, step: 'form', hasResults: Boolean(state.routes) }) === 'results') showResults(entry.search);
     else if (state.step === 'results') backToForm();
   });
 
+  // Opens a school from its link, or from a step in the history: its results if results are on screen, or else the form.
+  const showSchool = (schoolId, dest) => {
+    const entry = history.state;
+    const step = linkStep({ entry, step: state.step, hasResults: Boolean(state.routes) });
+    const isNew = schoolId !== state.schoolId;
+    if (isNew) for (const name of ['total', 'rate', 'fee']) fields[name].value = ''; // a quote is for one school
+    const search = entry?.search ?? { dest, cad: state.cad, corridor: state.corridor, schoolId, dueDate: state.dueDate, quote: isNew ? null : state.quote, funding: state.funding };
+    if (step === 'results' && listedCorridors(views[dest], todayIso()).some((c) => c.code === search.corridor)) {
+      if (!entry) history.replaceState({ results: true, linked: true, search }, '');
+      showResults(search);
+      return;
+    }
+    if (!entry) history.replaceState({ form: true }, '');
+    setState({ dest, schoolId, step: 'form', ...(isNew ? { quote: null, routes: null } : {}) });
+    byId('page-title').focus({ preventScroll: true });
+  };
+
+  // On a phone the form is below the globe, so the headline has a button that goes down to it.
+  byId('to-form').addEventListener('click', (event) => {
+    event.preventDefault(); // the address bar is used for school links
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    byId('form-title').scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
+    byId('form-title').focus({ preventScroll: true });
+  });
+
   form.querySelector('.go').disabled = false; // off until the data has loaded
+  return showSchool;
 }
 
 function setupPresets(form) {

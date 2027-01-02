@@ -56,7 +56,8 @@ function setupSchoolList({ schools, usSchools }) {
   follow();
 }
 
-export function setupSchoolPages({ schools, usSchools }) {
+// showSchool: from ui/search.js. Switches the form or the results to a school.
+export function setupSchoolPages({ schools, usSchools }, showSchool) {
   const heading = byId('page-heading').textContent;
   const all = [...schools, ...usSchools];
 
@@ -71,18 +72,15 @@ export function setupSchoolPages({ schools, usSchools }) {
     if (school) byId('no-school').hidden = true;
     // Keep the address in step with the search, without adding to the back button.
     const onSearch = !byId('search').hidden;
-    if (!school && onSearch && findSchool(all, location.hash.slice(1))) history.replaceState(null, '', location.pathname);
-    if (school && onSearch && location.hash !== `#${school.id}`) history.replaceState(null, '', `#${school.id}`);
+    if (!school && onSearch && findSchool(all, location.hash.slice(1))) history.replaceState(history.state, '', location.pathname);
+    if (school && onSearch && location.hash !== `#${school.id}`) history.replaceState(history.state, '', `#${school.id}`);
   };
 
   const openLinkedSchool = () => {
     const { school, unknown } = readSchoolLink(all, location.hash, byId);
-    if (unknown) setState({ schoolId: '', quote: null, routes: null }); // never keep showing the last school
+    if (unknown) setState({ schoolId: '', quote: null, routes: null, step: 'form' }); // never keep showing the last school
     byId('no-school').hidden = !unknown;
-    if (!school) return; // a tab such as #receipt
-    if (state.routes && school.id === state.schoolId) return; // the back and forward buttons keep the results
-    setState({ dest: usSchools.includes(school) ? 'USD' : 'CAD', schoolId: school.id, routes: null });
-    byId('page-title').focus({ preventScroll: true });
+    if (school) showSchool(school.id, usSchools.includes(school) ? 'USD' : 'CAD'); // otherwise a tab such as #receipt
   };
 
   window.addEventListener('hashchange', openLinkedSchool);
