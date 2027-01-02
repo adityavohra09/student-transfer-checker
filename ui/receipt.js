@@ -10,18 +10,20 @@ import { receiptMessage } from '../receipt.js';
 import { extraCost } from '../strip.js';
 import { state, onChange } from '../state.js';
 import { todayIso } from '../dates.js';
+import { examples } from '../quotes.js';
+import { preview, usNote } from './preview.js';
 import { field, providerField, fillProviders, showErrors, clearErrorsOnInput, readQuote } from './quote-fields.js';
 
 export function setupReceipt(data) {
   const { rates } = data;
   const form = byId('receipt-form');
   byId('receipt-fields').innerHTML = [
-    `<div class="field"><label for="receipt-currency">Paid from</label>
+    `<div class="field wide"><label for="receipt-currency">Paid from</label>
       <select id="receipt-currency" name="currency" aria-describedby="receipt-currency-error"><option value="">Choose country</option>${listedCorridors(data, todayIso()).map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('')}</select>
       <p id="receipt-currency-error" class="error"></p></div>`,
     providerField('receipt', 'Paid through'),
-    field({ prefix: 'receipt', name: 'total', label: 'Total you paid, fees included<span id="receipt-code"></span>', attributes: 'inputmode="decimal"' }),
-    field({ prefix: 'receipt', name: 'cad', label: 'Amount that arrived (CAD)', attributes: 'inputmode="decimal"' }),
+    field({ prefix: 'receipt', name: 'total', label: 'Total you paid, fees included<span id="receipt-code"></span>', attributes: 'inputmode="decimal" data-money' }),
+    field({ prefix: 'receipt', name: 'cad', label: 'Amount that arrived (CAD)', attributes: 'inputmode="decimal" data-money="CAD" placeholder="e.g. 10,000"' }),
     field({ prefix: 'receipt', name: 'date', label: 'Date you paid', type: 'date', attributes: `max="${todayIso()}"` }),
     field({ prefix: 'receipt', name: 'time', label: 'Time (optional)', type: 'time', hint: 'Shown with your result. Our reference rates are daily.' }),
   ].join('');
@@ -29,13 +31,31 @@ export function setupReceipt(data) {
   clearErrorsOnInput(form);
 
   const currency = form.elements.currency;
-  const showCode = () => { byId('receipt-code').textContent = currency.value && ` (${currency.value})`; };
+  const showCode = () => {
+    const code = currency.value;
+    byId('receipt-code').textContent = code && ` (${code})`;
+    form.elements.total.placeholder = examples(code && rateOn(rates, code, todayIso())?.mid, code).total;
+    form.elements.total.dataset.money = code;
+  };
   const followCorridor = () => {
     if ([...currency.options].some((option) => option.value === state.corridor)) currency.value = state.corridor;
     showCode();
   };
+  // Before there is an answer, and as soon as something changes: an answer for old inputs would be misleading.
+  const box = byId('receipt-result');
+  let answered = true;
+  const showPreview = () => {
+    box.innerHTML = preview('Fill in what you paid, then press Check my receipt.', [
+      'How much more you paid than the real rate, in Canadian dollars', 'That markup as a percentage',
+      'The mid-market rate on that day, with its date and source', 'Where to find a cheaper route next time',
+    ], usNote(state.dest, 'This tool covers money sent to Canada. It doesn\'t check US dollar payments yet.'));
+    answered = false;
+  };
+  showPreview();
+
   let corridor = state.corridor;
   onChange(() => {
+    if (!answered) showPreview();
     if (state.corridor === corridor) return;
     corridor = state.corridor;
     followCorridor();
@@ -43,8 +63,7 @@ export function setupReceipt(data) {
   currency.addEventListener('change', showCode);
   followCorridor();
 
-  // An answer for old inputs would be misleading, so hide it as soon as something changes.
-  form.addEventListener('input', () => { byId('receipt-result').hidden = true; });
+  form.addEventListener('input', () => { if (answered) showPreview(); });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -56,13 +75,13 @@ export function setupReceipt(data) {
     if (Object.keys(errors).length) return;
     const reference = rateOn(rates, currency.value, quote.date);
     const cost = reference && trueCost({ total: quote.total, cad: amount, mid: reference.mid });
-    const box = byId('receipt-result');
     track('receipt');
-    box.hidden = false;
+    answered = true;
     box.innerHTML = receiptAnswer({
       quote, amount, currency: currency.value, reference, cost, firstDay: Object.keys(rates.days)[0],
       country: findCorridor(currency.value).country, next: cheapestToday(currency.value),
     });
+    box.scrollIntoView({ block: 'nearest' }); // on a phone the answer is below the button
   });
 }
 

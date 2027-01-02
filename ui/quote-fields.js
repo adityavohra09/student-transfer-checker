@@ -8,7 +8,7 @@ export function field({ prefix, name, label, hint = '', type = 'text', attribute
   const input = `<input id="${id}" name="${name}" type="${type}" autocomplete="off" aria-describedby="${id}-hint ${id}-error" ${attributes}>`;
   // An empty date or time says what to do, instead of the browser's own placeholder.
   const empty = { date: 'Choose date', time: 'Add' }[type];
-  return `<div class="field">
+  return `<div class="field${empty ? ' wide' : ''}">
     <label for="${id}">${label}</label>
     ${empty ? `<span class="due-box unset" data-empty="${empty}">${input}</span>` : input}
     <p id="${id}-hint" class="hint">${hint}</p>
@@ -18,7 +18,7 @@ export function field({ prefix, name, label, hint = '', type = 'text', attribute
 
 export function providerField(prefix, label) {
   const id = `${prefix}-provider`;
-  return `<div class="field">
+  return `<div class="field wide">
     <label for="${id}">${label}</label>
     <select id="${id}" name="provider" aria-describedby="${id}-error"></select>
     <p id="${id}-error" class="error"></p>
@@ -32,7 +32,7 @@ export function fillProviders(form, school) {
     const options = channels.map((c) => `<option>${escapeHtml(c)}</option>`).join('');
     return `<optgroup label="${escapeHtml(label)}">${options}</optgroup>`;
   });
-  select.innerHTML = `<option value="">Choose one</option>${groups.join('')}`;
+  select.innerHTML = `<option value="">Choose provider</option>${groups.join('')}`;
   select.value = chosen;
   if (select.selectedIndex < 0) select.value = '';
 }

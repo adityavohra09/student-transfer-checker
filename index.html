@@ -60,7 +60,7 @@
             </fieldset>
             <div class="amount-box">
               <label for="amount">The school needs<span class="visually-hidden">, in <span data-dest>CAD</span></span></label>
-              <div class="amount"><span id="amount-sign" aria-hidden="true">CA$</span><input id="amount" name="amount" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="amount-hint amount-error"></div>
+              <div class="amount"><span id="amount-sign" aria-hidden="true">CA$</span><input id="amount" name="amount" data-money="CAD" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="amount-hint amount-error"></div>
               <p id="amount-error" class="error"></p>
             </div>
             <fieldset class="presets">
@@ -208,12 +208,12 @@
             </div>
             <div class="field">
               <label for="card-amount">Amount (CAD)</label>
-              <input id="card-amount" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="card-amount-error">
+              <input id="card-amount" data-money="CAD" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="card-amount-error">
               <p id="card-amount-error" class="error"></p>
             </div>
             <div class="field">
               <label for="foreign-fee">Your card's foreign-transaction fee, in % (optional)</label>
-              <input id="foreign-fee" type="text" inputmode="decimal" autocomplete="off" aria-describedby="foreign-hint foreign-error">
+              <input id="foreign-fee" placeholder="e.g. 3.5" type="text" inputmode="decimal" autocomplete="off" aria-describedby="foreign-hint foreign-error">
               <p id="foreign-error" class="error"></p>
             </div>
           </div>
@@ -230,7 +230,7 @@
           <div id="receipt-fields" class="group"></div>
           <button type="submit" class="pill press">Check my receipt</button>
         </form>
-        <div id="receipt-result" aria-live="polite" hidden></div>
+        <div id="receipt-result" aria-live="polite"></div>
       </div>
     </section>
     <section id="year" class="tab-page" aria-labelledby="year-title" hidden>

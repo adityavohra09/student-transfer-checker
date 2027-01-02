@@ -5,6 +5,7 @@ import { cad, percent, day } from '../format.js';
 import { parseAmount } from '../math.js';
 import { findSchool } from '../schools.js';
 import { state, onChange } from '../state.js';
+import { preview, usNote } from './preview.js';
 
 const OTHERS = ['laurier', 'mcmaster', 'concordia']; // shown under the answer, to compare card rules
 
@@ -28,7 +29,9 @@ export function setupMethods({ schools, lastChecked }) {
     const school = findSchool(schools, fields.school.value);
     byId('methods-result').innerHTML = school
       ? cardAnswer(school, amount, percentValue / 100, lastChecked) + otherSchools(schools, school)
-      : `<p class="empty">${state.dest === 'USD' ? "This tool covers Canadian schools. We haven't checked card fees at US schools yet." : 'Choose your school to see what a card would add.'}</p>`;
+      : preview('Choose your school to see what a card would add.', [
+        "The school's card fee, in dollars", "Your card's foreign-transaction fee, if you enter one", "The school's own rule, and where we read it",
+      ], usNote(state.dest, "This tool covers Canadian schools. We haven't checked card fees at US schools yet."));
   };
 
   // The fields follow the comparison. Changing them here doesn't change the comparison.
@@ -58,7 +61,7 @@ export function cardAnswer(school, amount, foreignFee, lastChecked) {
     <p class="ends top"><b>Credit card</b><span>+${extra}</span></p>
     <div class="bar" aria-hidden="true"><i style="width: 100%"></i></div>
     <p class="ends top"><b>Bill payment from a Canadian bank</b><b class="accent">No card fee</b></p>
-    <div class="bar" aria-hidden="true"><i class="blue" style="width: 2%"></i></div>
+    <div class="bar" aria-hidden="true"></div>
     <dl class="facts">
       <dt>School's card fee</dt><dd>${percent(rule.share)}</dd>
       ${foreignFee ? `<dt>Your card's foreign-transaction fee</dt><dd>${percent(foreignFee)}</dd>` : ''}

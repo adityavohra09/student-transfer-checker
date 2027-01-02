@@ -11,10 +11,12 @@ import { setupSavings } from './ui/savings.js';
 import { setupSchoolPages } from './ui/school-pages.js';
 import { setupAbout } from './ui/about.js';
 import { setupGlobe } from './ui/globe.js';
+import { setupRows } from './ui/rows.js';
 import { setupViews } from './ui/views.js';
 
 loadAnalytics();
 setupShare();
+setupRows();
 setupViews();
 
 async function loadJson(path) {

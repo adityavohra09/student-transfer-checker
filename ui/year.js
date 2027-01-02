@@ -5,6 +5,7 @@ import { parseAmount } from '../math.js';
 import { GIC_AMOUNT } from '../presets.js';
 import { state, onChange } from '../state.js';
 import { yearMap } from '../year.js';
+import { preview, usNote } from './preview.js';
 import { field, clearErrorsOnInput } from './quote-fields.js';
 
 const AMOUNTS = ['tuition', 'gic', 'rent', 'living', 'months'];
@@ -12,14 +13,15 @@ const AMOUNTS = ['tuition', 'gic', 'rent', 'living', 'months'];
 export function setupYear() {
   const form = byId('year-form');
   const number = 'inputmode="decimal"';
+  const money = `${number} data-money="CAD"`;
   byId('year-fields').innerHTML = [
-    field({ prefix: 'year', name: 'tuition', label: 'Tuition for the year (CAD)', attributes: number }),
-    field({ prefix: 'year', name: 'gic', label: 'Proof of funds / GIC (CAD)', hint: 'Use 0 if you have already sent it.', attributes: `${number} value="${GIC_AMOUNT.toLocaleString('en-CA')}"` }),
+    field({ prefix: 'year', name: 'tuition', label: 'Tuition for the year (CAD)', attributes: `${money} placeholder="e.g. 40,000"` }),
+    field({ prefix: 'year', name: 'gic', label: 'Proof of funds / GIC (CAD)', hint: 'Use 0 if you have already sent it.', attributes: `${money} value="${GIC_AMOUNT.toLocaleString('en-CA')}"` }),
     field({ prefix: 'year', name: 'months', label: 'Months in Canada', attributes: `${number} value="8"` }),
-    field({ prefix: 'year', name: 'rent', label: 'Rent sent from home, per month (CAD)', hint: 'Your GIC is paid back to you monthly, so only count money sent on top of it.', attributes: `${number} value="0"` }),
-    field({ prefix: 'year', name: 'living', label: 'Other money from home, per month (CAD)', attributes: `${number} value="0"` }),
-    field({ prefix: 'year', name: 'markup', label: "Your school portal's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: number }),
-    field({ prefix: 'year', name: 'alternative', label: "Best alternative's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: number }),
+    field({ prefix: 'year', name: 'rent', label: 'Rent sent from home, per month (CAD)', hint: 'Your GIC is paid back to you monthly, so only count money sent on top of it.', attributes: `${money} value="0"` }),
+    field({ prefix: 'year', name: 'living', label: 'Other money from home, per month (CAD)', attributes: `${money} value="0"` }),
+    field({ prefix: 'year', name: 'markup', label: "Your school portal's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: `${number} placeholder="e.g. 1.5"` }),
+    field({ prefix: 'year', name: 'alternative', label: "Best alternative's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: `${number} placeholder="e.g. 1.2"` }),
   ].join('');
   clearErrorsOnInput(form);
 
@@ -66,7 +68,11 @@ function result(form) {
   }
   const plan = Object.fromEntries(AMOUNTS.map((name) => [name, values[name] ?? 0]));
   const share = (value) => (value === null ? null : value / 100);
-  if (!plan.tuition) return '<p class="empty">Enter your yearly tuition to start.</p>';
+  if (!plan.tuition) {
+    return preview('Enter your yearly tuition to start.', [
+      'Everything you send this year, split by type', 'How much of it the exchange markup takes', "What you'd keep with the best alternative",
+    ], usNote(state.dest, "This tool covers money sent to Canada. It doesn't add up US dollar payments yet."));
+  }
   return yearAnswer(plan, share(values.markup), share(values.alternative));
 }
 

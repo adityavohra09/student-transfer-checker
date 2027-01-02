@@ -1,5 +1,5 @@
 // Reading and checking the prices people type in.
-import { number } from './format.js';
+import { exampleTotal, number, rate } from './format.js';
 import { parseAmount } from './math.js';
 
 const SCHOOL_CHANNELS = ['PayMyTuition', 'Convera', 'Flywire', 'TransferMate'];
@@ -15,6 +15,20 @@ export function channelGroups(school) {
     { label: "Your school's payment service", channels: school ? school.officialChannels : SCHOOL_CHANNELS },
     { label: 'Another way to send money', channels: ALTERNATIVES },
   ];
+}
+
+// What an empty field shows, so it is clear what to type: a price for 10,000 dollars, a little above the real rate.
+export function examples(mid, currency) {
+  if (!mid) return { total: 'e.g. 10,000', rate: 'e.g. 1.25', fee: 'e.g. 20' };
+  return { total: `e.g. ${exampleTotal(mid, currency)}`, rate: `e.g. ${rate(mid * 1.015)}`, fee: `e.g. ${exampleTotal(mid / 400, currency)}` };
+}
+
+// '663000' becomes '6,63,000'. Anything we can't read, or would have to round, stays as typed.
+export function tidyAmount(text, currency) {
+  const value = parseAmount(text);
+  if (value === null) return text;
+  const tidy = number(value, currency, 2);
+  return parseAmount(tidy) === value ? tidy : text;
 }
 
 // Takes the raw form text. Returns { errors } keyed by field, and the quote if there are none.

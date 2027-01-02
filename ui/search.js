@@ -9,6 +9,7 @@ import { parseAmount } from '../math.js';
 import { rateOn } from '../rates.js';
 import { todayIso } from '../dates.js';
 import { home, day, money, rate } from '../format.js';
+import { examples } from '../quotes.js';
 import { findRoutes, listedCorridors, referenceRate, schoolTotal } from '../routes.js';
 import { state, setState, onChange } from '../state.js';
 import { TABS } from './views.js';
@@ -48,7 +49,10 @@ export function setupSearch(views) {
     byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
     byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
     form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code || 'your currency'; });
-    form.querySelector('.amount').style.setProperty('--chars', Math.max(fields.amount.value.replace(/[^,.]/g, '').length * 0.5 + fields.amount.value.replace(/[,.]/g, '').length, 2));
+    const shown = examples(code && rateOn(data.rates, code, todayIso())?.mid, code);
+    for (const name of ['total', 'rate', 'fee']) fields[name].placeholder = shown[name];
+    for (const name of ['total', 'fee']) fields[name].dataset.money = code;
+    form.querySelector('.amount').style.setProperty('--chars', Math.max(fields.amount.value.replace(/[^,.]/g, '').length * 0.6 + fields.amount.value.replace(/[,.]/g, '').length, 2));
     form.querySelector('.due-box').classList.toggle('unset', !fields.due.value);
     byId('reference').innerHTML = referenceText(data, code, parseAmount(fields.amount.value));
   };
@@ -146,7 +150,7 @@ function readSearch(form, rates) {
   if (quoteType.value === 'total' && total.value.trim()) {
     const value = parseAmount(total.value);
     if (value > 0) quote = { total: value, fee: null };
-    else errors.total = 'Enter the total in numbers, for example 669,000.';
+    else errors.total = `Enter the total in numbers, for example ${examples(corridor.value && rateOn(rates, corridor.value, todayIso())?.mid, corridor.value).total.slice(5)}.`;
   }
   if (quoteType.value === 'rate' && (rateField.value.trim() || fee.value.trim())) {
     const quotedRate = parseAmount(rateField.value);
