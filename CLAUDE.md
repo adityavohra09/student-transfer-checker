@@ -3,11 +3,11 @@
 ## What this is
 A free website that shows international students (and their parents) the true cost of paying Canadian or US university tuition from abroad: the visible fee plus the hidden exchange-rate markup.
 
-It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, complete prices first (cheapest at the top), then "Prices before their own fee", then "No price yet": a row for each of the school's payment portals, and a row for every other route. Above the list: the cheapest route, its total, the saving, and the "Extra over the real rate" dot strip. Pressing a row opens its card (a sheet from the bottom on a phone, a side panel on a laptop), which shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
+It works like a hotel booking site. The student picks Canada or the United States under "Studying in", then searches (amount, country, school, due date, and optionally their own quote), and gets one list, complete prices first (cheapest at the top), then "Fee not published", then "Charged in another currency" if there is one, then "No price yet": a row for each of the school's payment portals, and a row for every other route. Above the list: the cheapest route, its total, the saving, and the "Extra over the real rate" dot strip. Pressing a row opens its card (a sheet from the bottom on a phone, a side panel on a laptop), which shows, in this order: the total in home currency and "Save $X" (against the cheapest option of the school's cheapest portal), a cost breakdown (markup + fees + taxes = total), delivery time, warnings, and "How this route works". The cheapest card says why it is cheaper.
 
 The main alternative to the school's service is sending money with a transfer app or bank to the student's own Canadian account, then paying the school by online banking bill payment. Every school in `data/schools.json` accepts that. A direct bank wire only appears if `wireAccepted` is true.
 
-The receipt checker, card vs bank, full-year map, school list and "How it works" are secondary tabs. `#laurier` style links open the search with that school filled in, for US schools too (`#nyu`). Common names work as well (`#ottawa`, `#toronto`): they are the `aliases` of each school in the data files. A link to a school we don't have says so. The receipt checker, card vs bank and full-year map are for Canada only.
+The receipt checker, card vs bank, full-year map, school list and "How it works" are secondary tabs. `#laurier` style links open the search with that school filled in, for US schools too (`#nyu`). Common names work as well (`#ottawa`, `#toronto`): they are the `aliases` of each school in the data files. So does the full name (`#harvard-university`), without adding anything. Changing the link while the site is open switches the school, and reruns the results if they are on screen (`showSchool` in `ui/search.js`). A link to a school we don't have says so. The receipt checker, card vs bank and full-year map are for Canada only.
 
 Information only, not financial advice. The site never moves money, never logs into anyone's accounts, and never asks for bank details, passwords, student IDs or names.
 
@@ -32,7 +32,7 @@ I'm a first-year business + computer science student. I want this built, not tau
   - `data/live-quotes.json`: today's real Wise prices, overwritten daily. `quotes` has 1,000 / 5,000 / 10,000 / 25,000 CAD, `usdQuotes` has 10,000 / 25,000 / 50,000 USD. Other amounts are worked out between those.
   - `data/portal-quotes.json`: school portal prices (Flywire, Convera, PayMyTuition) I check by hand, copied daily from my Google Sheet. Never edit it by hand: change the sheet. `country` is the home currency code. The sheet's `dest_currency` column (CAD or USD) decides whether a row goes under `CAD` or `USD` in the file.
   - `data/providers.json`: markups and fees, who can use each provider, typical wire fees, taxes, delivery times, and prices we couldn't find. Every number has a source and a checked date.
-- Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first. `tests/real-data.test.js` runs every school and country on the real data files.
+- Tests: plain JavaScript tests run with Node (`node tests/math.test.js`), no framework at first. `tests/real-data.test.js` runs every school and country on the real data files. `tests/test_browser.py` opens the page in a hidden Chrome (`tests/browser.py`), and is skipped if Chrome isn't installed.
 - Hosting: GitHub Pages (free). The repo is public.
 - Analytics: one privacy-friendly script (GoatCounter or similar), no cookies, no personal data.
 
@@ -43,6 +43,9 @@ I'm a first-year business + computer science student. I want this built, not tau
 - Spacing and text sizes come from two fixed scales in the spec. `tests/test_design.py` fails on any other value. `docs/audit.md` is the January 2027 audit.
 - A new home currency that groups digits in lakhs goes in `LAKHS` in `format.js`.
 - `ui/preview.js` is the grey "What you'll see" panel. `ui/rows.js` makes whole form rows pressable and adds commas to typed amounts (`data-money`).
+- `ui/combobox.js` is the list you can type in, for every country, school and provider field. The real `<select>` stays in the page, hidden, and keeps the value: read it, set it and listen to it as usual. Grey text at the end of a row comes from `data-note`, other names that find it from `data-words`. `ui/sheet.js` opens and closes the phone sheets.
+- **"Official"**: a route through one of the school's `officialChannels` (`official` in `routes.js`) gets a badge in the list, a black dot in the strip and a link to the school's payment page in its card. Never say "recommended", and never suggest the school rejects other routes.
+- **Words on screen**: say "real rate" (only How it works explains that it is also called the mid-market rate), "over the real rate" for what a route adds, and the provider's name instead of "its" (`possessive()` in `format.js`). No "true cost", "hidden cost" or em dashes. Tests check this.
 - `images/` holds the share picture and the phone icon. When the domain changes, update the canonical and `og:` addresses in `index.html`.
 - `globe.js` and `data/land-dots.json` are the globe on the home page. `ui/globe.js` connects it, with one line from every country `listedCorridors()` gives. **A new country needs a line in `ORIGIN_POINTS` in `globe.js`**, or it has no arc (`tests/globe.test.js` fails). `data/land-dots.json` only changes if the map itself does.
 
@@ -69,9 +72,10 @@ I'm a first-year business + computer science student. I want this built, not tau
 
 ## Every cost we count
 For "send to your own Canadian account, then pay the bill", the total is: mid-market value + exchange-rate markup + fees + taxes.
-- **Sending fee**: the bank's own published fee. If unknown, the card says "before its own fee", sits below every complete price, and can't say "Cheapest" or "Save".
+- **Sending fee**: the bank's own published fee. If unknown, the row says "+ its fee" under "Fee not published", the card says "You pay, plus [provider]'s fee", it sits below every complete price, and can't say "Cheapest" or "Save".
 - **Wire costs** (`wireCosts`): US$25 taken by banks in the middle (our assumption, range US$15 to US$50) and CA$15 to receive the wire in Canada (range CA$14 to CA$17). A provider with `localPayout: true` pays inside Canada, so it skips both. One with `middleWaived: true` (DBS Hong Kong) covers the middle banks' charges itself.
 - **`wireFee`** on a school: what it adds to the student account for a direct wire, in `charge` Canadian dollars (McMaster, $100). It is part of that school's wire price.
+- **Delivery times** (`typicalDays`): `school` says whose guide a portal's time comes from, and other schools' cards say theirs may differ. A school that publishes its own time has `portalDays` (Laurier).
 - **Taxes** (`taxes`) must be the same on every route, or the comparison isn't fair:
   - **In every total**: Nepal's 3% Education Service Fee. It is on all foreign currency bought for study abroad, and Flywire's help page says students pay it at the bank on top of Flywire's price. It is added to portal prices, live prices and the user's own quote too (with a note, in case the quote already had it).
   - **In no total** (`separate: true`): India's GST and the Philippines' stamp tax. We couldn't confirm that they are missing from every portal's price, so each card says "May be added: about X. Not included above."
@@ -101,7 +105,7 @@ Price = CAD amount x today's mid-market rate x (1 + markup), plus any tax that i
 
 ## Where prices come from
 Every card has one label:
-- **Live**: Wise's no-key quote endpoint. Browsers can't call it (CORS), so the daily Action does. It covers INR, AED, PHP, HKD, USD and EUR. After its fetch date the label becomes **Price from [date]**, and after 30 days the price is dropped.
+- **Live**: Wise's no-key quote endpoint. Browsers can't call it (CORS), so the Action does. It covers INR, AED, PHP, HKD, USD and EUR. After its fetch date the label becomes **Price from [date]**, and after 30 days the price is dropped.
 - **Bank's published rate (indicative)**: the provider's own published CAD selling rate, checked by hand (Vietcombank daily). Markup = that rate divided by mid-market, minus 1.
 - **Estimate**: a rate reported by someone else, such as a comparison site (`markup.reported: true`).
 - **Your quote** and the portal labels: see the section above. With no portal price and no quote, the card says "Price unknown" and nothing claims a saving.
@@ -127,7 +131,7 @@ Every card has one label:
 - If prices go stale, a country that depends on them drops off the list until they update.
 
 ## What runs by itself
-`.github/workflows/update-data.yml` runs daily at 03:23 UTC:
+`.github/workflows/update-data.yml` runs twice a day, at 03:23 and 15:23 UTC, because GitHub sometimes starts a run hours late or skips it. A second run is safe: each script replaces its own rows, a day keeps the first mid-market rate saved for it, and runs wait for each other (`tests/test_two_runs.py`):
 1. `update_rates.py`: mid-market rates, cross-checked between two free sources.
 2. `update_portal_quotes.py`: my Google Sheet, Canadian and US rows. It works out each markup itself, skips and logs bad rows, and keeps the newest row for each school, portal, country and option.
 3. `update_quotes.py`: Wise prices in CAD and USD. If the repo secret `WISE_API_TOKEN` exists, it also adds every provider in Wise's Comparison API. No code change needed.

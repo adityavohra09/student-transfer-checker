@@ -197,8 +197,8 @@ function show(typed) {
     const heading = row.group && row.group !== group ? `<div class="combo-group" role="presentation">${escapeHtml(row.group)}</div>` : '';
     group = row.group;
     const chosen = row.value === select.value;
-    return `${heading}<div id="combo-row-${i}" class="combo-row" role="option" data-at="${i}" aria-selected="${chosen}" aria-posinset="${i + 1}" aria-setsize="${now.shown.length}" aria-label="${escapeHtml([row.name, row.note].filter(Boolean).join(', '))}">
-      <span>${escapeHtml(row.name)}</span>${row.note ? `<span class="note-text">${escapeHtml(row.note)}</span>` : ''}${chosen ? CHECK_ICON : '<i></i>'}</div>`;
+    return `${heading}<div id="combo-row-${i}" class="combo-row" role="option" data-at="${i}" aria-selected="${chosen}" aria-posinset="${i + 1}" aria-setsize="${now.shown.length}">
+      <span>${escapeHtml(row.name)}${row.note && '<span class="pause">, </span>'}</span>${row.note ? `<span class="note-text">${escapeHtml(row.note)}</span>` : ''}${chosen ? CHECK_ICON : '<i></i>'}</div>`;
   }).join('');
   list.scrollTop = 0;
   const none = box.querySelector('[role=status]');

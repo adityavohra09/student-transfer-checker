@@ -28,14 +28,14 @@ for f in tests/test_*.py; do python3 "$f"; done
 
 | File | What it holds | Updated by |
 | --- | --- | --- |
-| `data/rates.json` | Mid-market rates for 22 currencies, per Canadian dollar and per US dollar, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Daily |
-| `data/live-quotes.json` | Wise's real prices for India, UAE, the Philippines, Hong Kong, the US and France (China is fetched too, but not shown), in Canadian and US dollars | Daily |
-| `data/portal-quotes.json` | Flywire, Convera and PayMyTuition prices we check by hand, for Canadian and US schools | Daily, from a Google Sheet (link in the repo variable `PORTAL_QUOTES_CSV_URL`) |
-| `data/providers.json` | Markups, fees, wire costs, taxes and delivery times, each with a source and date | Vietcombank daily, the rest by hand |
+| `data/rates.json` | Mid-market rates for 22 currencies, per Canadian dollar and per US dollar, from [currency-api](https://github.com/fawazahmed0/exchange-api), cross-checked with [ExchangeRate-API](https://www.exchangerate-api.com) | Twice a day |
+| `data/live-quotes.json` | Wise's real prices for India, UAE, the Philippines, Hong Kong, the US and France (China is fetched too, but not shown), in Canadian and US dollars | Twice a day |
+| `data/portal-quotes.json` | Flywire, Convera and PayMyTuition prices we check by hand, for Canadian and US schools | Twice a day, from a Google Sheet (link in the repo variable `PORTAL_QUOTES_CSV_URL`) |
+| `data/providers.json` | Markups, fees, wire costs, taxes and delivery times, each with a source and date | Vietcombank twice a day, the rest by hand |
 | `data/schools.json` | What each Canadian school accepts | By hand |
 | `data/us-schools.json` | What each US school accepts | By hand |
 
-The daily job is `.github/workflows/update-data.yml`. It also keeps one GitHub issue, "Prices to check by hand", listing what is due for Canada, then the United States.
+The job is `.github/workflows/update-data.yml`, and it runs twice a day. It also keeps one GitHub issue, "Prices to check by hand", listing what is due for Canada, then the United States.
 
 ### Check a price by hand
 
@@ -45,7 +45,7 @@ The daily job is `.github/workflows/update-data.yml`. It also keeps one GitHub i
 
 ### Add a Wise API token
 
-In the GitHub repo, open Settings, then Secrets and variables, then Actions, and add a secret named `WISE_API_TOKEN`. The next daily run also saves the other providers Wise compares. Never put the token in a file.
+In the GitHub repo, open Settings, then Secrets and variables, then Actions, and add a secret named `WISE_API_TOKEN`. The next run also saves the other providers Wise compares. Never put the token in a file.
 
 Never collect prices by scraping PayMyTuition, Convera, Flywire, TransferMate or any provider's calculator.
 

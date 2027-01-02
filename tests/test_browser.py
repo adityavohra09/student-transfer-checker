@@ -92,11 +92,11 @@ class Page(unittest.TestCase):
 
     def combo(self, select):
         """What one dropdown shows now: [its text, the chosen value, open or not, the rows, the highlighted row]."""
-        return self.page.run(f"""const field = document.querySelector('#{select}-combo');
+        return self.page.run(f"""const name = (row) => row.textContent.replace(/\\s+/g, ' ').replace(/ ,/g, ',').trim(); const field = document.querySelector('#{select}-combo');
             const box = document.querySelector('#picker[open]') ?? document.querySelector('#combo-panel:not([hidden])');
             return [field.value, document.querySelector('#{select}').value, Boolean(box) && !box.matches('#picker:not(.on)'),
-              box ? [...box.querySelectorAll('[role=option]')].map((row) => row.getAttribute('aria-label')) : [],
-              box?.querySelector('[role=option].on')?.getAttribute('aria-label') ?? null];""")
+              box ? [...box.querySelectorAll('[role=option]')].map(name) : [],
+              box?.querySelector('[role=option].on') ? name(box.querySelector('[role=option].on')) : null];""")
 
     def tap(self, selector):
         x, y = self.page.run(f"""const e = document.querySelector("{selector}"); const r = e.getBoundingClientRect();
@@ -120,8 +120,10 @@ class Page(unittest.TestCase):
         self.page.type("nr")
         self.assertEqual(self.combo("corridor")[3:], [["India, INR"], "India, INR"])
         about = self.page.run("""const f = document.querySelector('#corridor-combo'); const row = document.getElementById(f.getAttribute('aria-activedescendant'));
-            return [f.getAttribute('role'), f.ariaExpanded, document.getElementById(f.getAttribute('aria-controls')).getAttribute('role'), row.getAttribute('aria-label'), row.ariaPosInSet, row.ariaSetSize, f.labels[0].textContent]""")
-        self.assertEqual(about, ["combobox", "true", "listbox", "India, INR", "1", "1", "Paying from"])
+            return [f.getAttribute('role'), f.ariaExpanded, document.getElementById(f.getAttribute('aria-controls')).getAttribute('role'), row.ariaPosInSet, row.ariaSetSize, f.labels[0].textContent]""")
+        self.assertEqual(about, ["combobox", "true", "listbox", "1", "1", "Paying from"])
+        tree = self.page.send("Accessibility.getFullAXTree")["nodes"]  # what a screen reader gets
+        self.assertEqual([n["name"]["value"] for n in tree if n.get("role", {}).get("value") == "option" and not n["ignored"]], ["India, INR"])
         self.page.key("Enter", "\r")
         self.assertEqual(self.combo("corridor")[:3], ["India", "INR", False])
         self.assertEqual(self.page.run("return [window.changes, document.activeElement.id, document.querySelector('#results').hidden]"), [1, "corridor-combo", True])
@@ -136,7 +138,7 @@ class Page(unittest.TestCase):
         self.tap("#card-school-combo")
         self.page.type("montreal")
         self.assertIn("Université de Montréal, QC", self.combo("card-school")[3])
-        self.tap("#combo-panel [aria-label='Université de Montréal, QC']")
+        self.tap("#combo-panel [role=option].on")
         self.assertEqual(self.combo("card-school")[:3], ["Université de Montréal", "umontreal", False])
         self.assertIn("Montréal", self.page.run("return document.querySelector('#methods-result').textContent"))
         self.tap("#card-school-combo")
