@@ -58,8 +58,13 @@ class StaticForm(unittest.TestCase):
             self.assertIn(f'value="{value}"', box)
             self.assertIn(f"<span>{label}</span>", box)
 
+    def test_the_page_uses_one_name_for_the_real_rate(self):
+        self.assertEqual(self.page.count("mid-market"), 1)  # the definition on How it works
+        for old in ("true cost", "hidden cost", "\u2014", "recommended"):
+            self.assertNotIn(old, self.page.lower())
+
     def test_the_quote_box_is_clearly_optional(self):
-        self.assertIn("Have your own quote? Enter it for an exact comparison.", self.page)
+        self.assertIn("Got a quote from your school's portal? Enter it to compare against your exact price.", self.page)
         self.assertNotIn(" required", self.page.split('id="search-form"')[1].split("</form>")[0])
 
     def test_quote_labels_never_show_empty_brackets(self):

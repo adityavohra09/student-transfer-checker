@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clorne: the true cost of paying tuition from abroad</title>
-  <meta name="description" content="See the true cost of paying Canadian or US university tuition from abroad: the fee you can see and the exchange-rate markup you can't.">
+  <title>Clorne: what paying tuition from abroad really costs</title>
+  <meta name="description" content="See what paying Canadian or US university tuition from abroad really costs: the fee you can see and the exchange-rate markup you can't.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Clorne">
-  <meta property="og:title" content="Clorne: the true cost of paying tuition from abroad">
-  <meta property="og:description" content="See the true cost of paying Canadian or US university tuition from abroad: the fee you can see and the exchange-rate markup you can't.">
+  <meta property="og:title" content="Clorne: what paying tuition from abroad really costs">
+  <meta property="og:description" content="See what paying Canadian or US university tuition from abroad really costs: the fee you can see and the exchange-rate markup you can't.">
   <meta property="og:url" content="https://adityavohra09.github.io/student-transfer-checker/">
   <meta property="og:image" content="https://adityavohra09.github.io/student-transfer-checker/images/share.png">
   <meta property="og:image:width" content="1200">
@@ -43,7 +43,7 @@
       <div id="home" class="wrap home">
         <div class="hero" id="hero">
           <h1 id="page-title" tabindex="-1"><span id="page-heading">Pay tuition from anywhere.</span> <span class="accent">Skip the hidden markup.</span></h1>
-          <p>Your school's payment portal next to every bank and app, with the exchange-rate markup counted.</p>
+          <p>We put your school's payment portal next to every bank and app, and count the exchange-rate markup on each.</p>
           <a id="to-form" class="pill press" href="#search-box">Compare your routes</a>
           <p id="no-school" class="note" role="alert" hidden>We don't have that school. Choose yours from the list below, or <a href="#schools">see every school we cover</a>.</p>
         </div>
@@ -51,9 +51,9 @@
         <div class="stage"><canvas id="globe" role="img" aria-label="Globe with lines from every country we cover arriving in Toronto."></canvas></div>
         <div class="sheet">
         <div class="caps" id="caps">
-          <div class="fact"><div class="lift">Students pay <span id="caps-country">Canadian</span> tuition from all over the world.<small>We cover <span id="caps-count">many</span> countries today, and more as prices come in.</small></div></div>
+          <div class="fact"><div class="lift">Students pay tuition in Canada and the US from all over the world.<small>We cover <span id="caps-count">many</span> countries today, and more as prices come in.</small></div></div>
           <div class="fact"><div class="lift">Every route hides an <span class="nowrap">exchange-rate</span> markup.<small>School portals, banks and apps all add one, on top of their fees.</small></div></div>
-          <div class="fact"><div class="lift">We price them all, side by side.<small>Markup, fees and taxes counted, so you see the real total.</small></div></div>
+          <div class="fact"><div class="lift">We price them all, side by side.<small>We count the markup, fees and taxes, so you see the real total.</small></div></div>
         </div>
 
         <section id="search-box" class="search-box lift" aria-labelledby="form-title">
@@ -68,7 +68,7 @@
               </div>
             </fieldset>
             <div class="amount-box">
-              <label for="amount">The school needs<span class="visually-hidden">, in <span data-dest>CAD</span></span></label>
+              <label for="amount">Amount the school needs<span class="visually-hidden">, in <span data-dest>CAD</span></span></label>
               <div class="amount"><span id="amount-sign" aria-hidden="true">CA$</span><input id="amount" name="amount" data-money="CAD" type="text" inputmode="decimal" value="10,000" autocomplete="off" aria-describedby="amount-hint amount-error"></div>
               <p id="amount-error" class="error"></p>
             </div>
@@ -81,7 +81,7 @@
                 <label><input type="radio" name="preset" value="living"><span>Monthly living</span></label>
                 <label><input type="radio" name="preset" value="custom" checked><span>Custom</span></label>
               </div>
-              <p id="amount-hint" class="hint">Type the amount you need to arrive in Canada.</p>
+              <p id="amount-hint" class="hint">Enter the amount your school needs to receive.</p>
             </fieldset>
             <div class="group">
               <div class="field wide">
@@ -95,7 +95,7 @@
                 <p id="school-error" class="error"></p>
               </div>
               <div class="field wide">
-                <label for="due">Due</label>
+                <label for="due">Due date</label>
                 <span class="due-box unset" data-empty="Choose date"><input id="due" name="due" type="date" aria-describedby="due-error"></span>
                 <p id="due-error" class="error"></p>
               </div>
@@ -112,14 +112,14 @@
             <details id="quote-row" class="group more">
               <summary class="cell press"><span>Add your portal's quote</span><span class="value">Optional</span><svg class="icon" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg></summary>
               <fieldset id="quote-box" class="quote">
-                <legend>Have your own quote? Enter it for an exact comparison. <span class="optional">(optional)</span></legend>
+                <legend>Got a quote from your school's portal? Enter it to compare against your exact price.</legend>
                 <div class="seg">
                   <span class="thumb" aria-hidden="true"></span>
                   <label><input type="radio" name="quoteType" value="total" checked><span>Total price</span></label>
                   <label><input type="radio" name="quoteType" value="rate"><span>Rate and fee</span></label>
                 </div>
                 <div id="quote-total-box" class="field">
-                  <label for="total">Total, fees included (<span data-currency>your currency</span>)</label>
+                  <label for="total">Total you'll pay, fees included, in <span data-currency>your currency</span></label>
                   <input id="total" name="total" type="text" inputmode="decimal" autocomplete="off" aria-describedby="total-hint total-error">
                   <p id="total-hint" class="hint">Use a quote from today. Without one, we use the portal prices we check by hand.</p>
                   <p id="total-error" class="error"></p>
@@ -142,7 +142,7 @@
             <p id="reference" class="hint reference"></p>
             <details class="why-not">
               <summary>Why isn't my country listed?</summary>
-              <p id="corridor-note" class="hint">Some countries aren't listed yet. For some, banks don't publish the exchange rates and fees we need, so we can't compare them fairly. For others, sanctions mean school payment partners can't accept payments. If your country isn't listed, contact your school's student accounts office.</p>
+              <p id="corridor-note" class="hint">For some countries, banks don't publish the rates and fees we need to compare them fairly. For others, sanctions stop school payment partners from accepting payments. If yours isn't listed, contact your school's student accounts office.</p>
             </details>
           </form>
         </section>
@@ -181,7 +181,7 @@
                   <label><input type="radio" name="method" value="school"><span>Official</span></label>
                   <label><input type="radio" name="method" value="app"><span>Apps</span></label>
                   <label><input type="radio" name="method" value="bank"><span>Banks</span></label>
-                  <label id="method-exchange"><input type="radio" name="method" value="exchange"><span>Exchange</span></label>
+                  <label id="method-exchange"><input type="radio" name="method" value="exchange"><span>Forex</span></label>
                 </div>
               </div>
               <div class="tools">
@@ -233,7 +233,7 @@
     </section>
     <section id="receipt" class="tab-page" aria-labelledby="receipt-title" hidden>
       <h1 id="receipt-title" tabindex="-1">Already paid? Check your receipt.</h1>
-      <p class="lead">Enter what you paid and what arrived. We compare it with the mid-market rate on the day you paid.</p>
+      <p class="lead">Enter what you paid and what arrived. We compare it with the real rate on the day you paid.</p>
       <div class="columns-2">
         <form id="receipt-form" novalidate>
           <div id="receipt-fields" class="group"></div>
@@ -244,7 +244,7 @@
     </section>
     <section id="year" class="tab-page" aria-labelledby="year-title" hidden>
       <h1 id="year-title" tabindex="-1">Your full-year money map</h1>
-      <p class="lead">Tuition is only part of what you send. Add up the year to see how much a small percentage takes in total.</p>
+      <p class="lead">Tuition is only part of what you send. Add up the whole year to see what a 1 or 2% markup really costs.</p>
       <div class="columns-2">
         <form id="year-form" novalidate>
           <div id="year-fields" class="group"></div>
@@ -283,19 +283,19 @@
       </nav>
       <div class="tab-main">
         <h1 id="about-title" tabindex="-1">How it works</h1>
-        <p class="lead">How we work out the true cost of every route, and where each number comes from.</p>
+        <p class="lead">How we work out what every route really costs, and where each number comes from.</p>
         <section aria-labelledby="about-rate">
           <h2 id="about-rate" tabindex="-1">The real rate</h2>
-          <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian or US dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
+          <p>The <strong>real rate</strong>, also called the <span class="nowrap">mid-market</span> rate, is the midpoint between what banks pay for a currency and what they sell it for. It's the rate you see when you search a currency pair, before anyone adds a margin. We compare every total, fees included, with what the same Canadian or US dollars would cost at the real rate. Anything you pay above that is what the transfer really costs you.</p>
           <div id="example"></div>
         </section>
         <section aria-labelledby="about-prices">
           <h2 id="about-prices" tabindex="-1">Where the prices come from</h2>
           <dl class="group terms">
             <div><dt>Live</dt><dd>A real price fetched today. From the next day it says <strong>Price from [date]</strong>, and after 30 days we drop it.</dd></div>
-            <div><dt>Bank's published rate (indicative)</dt><dd>Today's mid-market rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</dd></div>
+            <div><dt>Bank's published rate (indicative)</dt><dd>Today's real rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</dd></div>
             <div><dt>Estimate</dt><dd>The same, but the rate was reported by someone else, such as a comparison site.</dd></div>
-            <div><dt>Checked by hand</dt><dd>Your school's portal price. We look it up ourselves for 10,000 Canadian or US dollars, save the markup over the mid-market rate, and apply it to your amount and today's rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</dd></div>
+            <div><dt>Checked by hand</dt><dd>Your school's portal price. We look it up ourselves for 10,000 Canadian or US dollars, save the markup over the real rate, and apply it to your amount and today's real rate. After 35 days it is called an estimate, and after 60 days we drop it. We check India and China every week and other countries every month.</dd></div>
             <div><dt>Estimate for your school</dt><dd>If we haven't checked your school, we use the newest price from another school on the same portal. Your school's rate may differ.</dd></div>
             <div><dt>Your quote</dt><dd>The price you typed in. It replaces our portal prices, so the comparison is exact.</dd></div>
           </dl>
@@ -314,7 +314,7 @@
         </section>
         <section aria-labelledby="about-scams">
           <h2 id="about-scams" tabindex="-1">Watch out for "tuition discounts"</h2>
-          <p class="note">If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools flag these offers as scams: the payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</p>
+          <p class="note">If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools warn that these are scams. The payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</p>
         </section>
         <section aria-labelledby="about-privacy">
           <h2 id="about-privacy" tabindex="-1">Your privacy</h2>

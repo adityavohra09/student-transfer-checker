@@ -3,7 +3,7 @@ import { feeFor, indiaGstValue, taxLines, upfrontTax, priceTransfer } from '../c
 
 const wireCosts = { incoming: { cad: 15 }, intermediary: { usd: 25 } };
 const gst = { name: 'GST', kind: 'india-gst', share: 0.18 };
-const base = { cad: 10000, mid: 65, homePerUsd: 130, markup: 0.01, fee: { fixed: 500, percent: 0 }, wireCosts, taxes: [gst] };
+const base = { name: 'X', cad: 10000, mid: 65, homePerUsd: 130, markup: 0.01, fee: { fixed: 500, percent: 0 }, wireCosts, taxes: [gst] };
 
 test('a fee is a fixed part plus a share, kept between its minimum and maximum', () => {
   const fee = { fixed: 150, percent: 0.001, min: 50, max: 260 };
@@ -34,7 +34,7 @@ test('a wire to your own account sends extra to cover the deductions', () => {
   near(price.costs.taxes[0].amount, 774.690525, 1e-6);
   near(price.total, 662041.940525, 1e-6);
 });
-test('markup + fees + taxes is exactly what you pay above mid-market', () => {
+test('markup + fees + taxes is exactly what you pay over the real rate', () => {
   const { total, costs } = priceTransfer({ ...base, incomingWire: true });
   const sum = (lines) => lines.reduce((all, line) => all + line.amount, 0);
   near(costs.markup + sum(costs.fees) + sum(costs.taxes), total - 650000, 1e-6);
@@ -55,7 +55,7 @@ test('an unknown fee is left out, not counted as zero in the list', () => {
 
 test("a school's own charge for taking a wire is part of the price", () => {
   const charge = { name: "McMaster's charge for a wire", charge: 100, sourceName: 'S', source: 'https://s', checked: '2027-01-01' };
-  const price = priceTransfer({ cad: 1000, mid: 2, homePerUsd: 3, markup: 0.1, fee: null, wireCosts: null, taxes: [], schoolCharge: charge });
+  const price = priceTransfer({ name: 'X', cad: 1000, mid: 2, homePerUsd: 3, markup: 0.1, fee: null, wireCosts: null, taxes: [], schoolCharge: charge });
   equal([price.sendCad, Math.round(price.total), price.costs.fees.map((f) => [f.name, f.amount])], [1100, 2420, [["McMaster's charge for a wire", 200]]]);
 });
 

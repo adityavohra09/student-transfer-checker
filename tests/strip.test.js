@@ -2,7 +2,7 @@ import { test, equal, near, finish } from './check.js';
 import { dotStrip, extraCost, roundedMax } from '../strip.js';
 import { summary } from '../summary.js';
 import { dataFor } from '../destinations.js';
-import { findRoutes, headline, listedCorridors } from '../routes.js';
+import { findRoutes, groupRoutes, headline, listedCorridors } from '../routes.js';
 import { escapeHtml } from '../html.js';
 import { home } from '../format.js';
 import { kindOf, priceTag, routeCard } from '../ui/route-card.js';
@@ -99,7 +99,7 @@ test('each row of the list shows the price, its label and anything to watch out 
   const rowOf = (test) => html(nyu.find(test));
   equal(rowOf((r) => r.name === 'Wise').includes('If your school takes eCheck/ACH'), true);
   equal(/\+US\$\d+ .*INR [\d,]+/.test(rowOf((r) => r.name === 'Convera')), true);
-  equal(rowOf((r) => !r.feeKnown).includes('before its own fee'), true);
+  equal(rowOf((r) => !r.feeKnown).includes('+ its fee'), true);
   for (const [, routes] of everySearch) for (const r of routes) equal(/undefined|null|NaN/.test(routeRow(r, 'INR')), false);
 });
 
@@ -145,6 +145,36 @@ test('a portal card links to the school payment page, and an own-account card sa
   const nyu = card('nyu from INR', (r) => r.name === 'Wise');
   has(nyu, 'Check that your school accepts eCheck/ACH');
   equal(nyu.includes('accepts eCheck/ACH from a US bank account.'), false); // not confirmed, so never stated
+});
+const cards = (search) => everySearch.find(([name]) => name === search)[1];
+const plain = (html) => html.replace(/<[^>]+>/g, ' ').replaceAll('&#39;', "'").replace(/\s+/g, ' ');
+const cardOf = (search, name) => plain(routeCard(cards(search).find((r) => r.name === name), search.slice(-3)));
+test('a delivery time from another school says so, and a school with its own uses that', () => {
+  const at = (school) => cardOf(`${school} from INR`, 'PayMyTuition').match(/Delivery time from .*?(?=Real rate used)/)[0];
+  equal(at('laurier').includes("Laurier's payment page"), true);
+  equal(at('laurier').includes('may differ'), false);
+  equal(at('mcmaster').includes("University of Manitoba . Your school's may differ."), true);
+  equal(at('umanitoba').includes('may differ'), false);
+});
+test('cards name the provider, and say live only for a price fetched today', () => {
+  const has = (html, part) => equal([part, html.includes(part)], [part, true]);
+  has(cardOf('laurier from INR', 'State Bank of India'), "SBI's sending fee");
+  has(cardOf('laurier from INR', 'BookMyForex'), "BookMyForex's sending fee");
+  has(cardOf('laurier from INR', 'BookMyForex'), 'BookMyForex adds its own fee on top. Ask for it before you send.');
+  const wise = cards('laurier from INR').find((r) => r.name === 'Wise');
+  const line = (priceType) => plain(routeCard({ ...wise, priceType }, 'INR')).match(/(Live )?Wise price for a bank transfer, fetched/)[0];
+  equal([line('live'), line('daily')].map((text) => text.startsWith('Live ')), [true, false]);
+});
+test('every card keeps to one name for the real rate', () => {
+  for (const [name, routes] of everySearch) for (const r of routes) {
+    const text = plain(routeCard(r, 'INR') + routeRow(r, 'INR'));
+    equal([name, r.name, (text.match(/mid-market|true cost|hidden cost|\u2014/i) ?? text.match(/\bIts (own )?(sending )?fee/))?.[0]], [name, r.name, undefined]);
+  }
+});
+test('a portal charged in another currency is not listed as having no published fee', () => {
+  for (const [, routes] of everySearch) for (const { heading, routes: list } of groupRoutes(routes)) {
+    for (const r of list) equal([heading === 'Charged in another currency'], [r.total !== null && Boolean(r.chargedIn)]);
+  }
 });
 test('no route is ever called recommended', () => {
   for (const [, routes] of everySearch) for (const r of routes) equal(/recommend/i.test(routeRow(r, 'INR') + routeCard(r, 'INR')), false);

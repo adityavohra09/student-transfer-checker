@@ -4,17 +4,17 @@ import { byId } from '../html.js';
 
 export const TABS = ['receipt', 'methods', 'year', 'schools', 'about'];
 
-const HOME_TITLE = 'Clorne: the true cost of paying tuition from abroad'; // the same as in index.html
+const HOME_TITLE = 'Clorne: what paying tuition from abroad really costs'; // the same as in index.html
 const TITLES = {
   receipt: 'Check your tuition payment receipt | Clorne',
   methods: 'Bank transfer or credit card for tuition? | Clorne',
   year: 'Your full-year money map | Clorne',
   schools: 'Tuition payment rules by school | Clorne',
-  about: 'How Clorne works out the true cost',
+  about: 'How Clorne works out what a route really costs',
 };
 
 export function pageTitle(view, schoolName) {
-  return TITLES[view] ?? (schoolName ? `${schoolName}: true cost of paying from abroad | Clorne` : HOME_TITLE);
+  return TITLES[view] ?? (schoolName ? `${schoolName}: what paying from abroad really costs | Clorne` : HOME_TITLE);
 }
 
 // The view an address opens. tabOf finds the tab that holds a part of the page, such as #about-sum.

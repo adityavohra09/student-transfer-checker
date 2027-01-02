@@ -33,7 +33,7 @@ test('only a link that leads nowhere is an unknown school', () => {
   equal(['#hogwarts', '#%E0%A4%A', '#receipt', '#', ''].map((hash) => link(hash).unknown), [true, true, false, false, false]);
 });
 test('wire rule tells "not stated" apart from "no"', () => {
-  equal([true, false, null].map((accepted) => wireRule(accepted)), ['Accepted', 'Not accepted', 'Not stated by the school']);
+  equal([true, false, null].map((accepted) => wireRule(accepted)), ['Accepted', 'Not accepted', 'Not stated']);
 });
 test('a charge for taking a wire is spelled out', () => {
   equal(wireRule(true, { charge: 100 }), 'Accepted, with a CA$100 charge');

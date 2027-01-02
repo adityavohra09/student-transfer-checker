@@ -86,7 +86,7 @@ export function setupResults({ lastChecked }, views) {
       byId('results-title').textContent = "We can't compare this one today";
       byId('results-summary').textContent = hasRate
         ? `${school.officialChannels.join(' and ')} doesn't serve ${country}, and we haven't priced other routes yet. Ask your school's student accounts office how to pay.`
-        : `We don't have a recent mid-market rate for ${state.corridor}. Try again tomorrow.`;
+        : `We don't have a recent real rate for ${state.corridor}. Try again tomorrow.`;
       return;
     }
     bar.elements.inTime.disabled = !state.dueDate;
@@ -119,7 +119,7 @@ function showSummary(data, school) {
     ${route && !isName ? `<p class="money-label">With ${escapeHtml(route.name)}, you pay</p>` : ''}
     ${route ? `<p class="money" style="--len: ${number.length + 2}"><small>${code}</small> ${number}</p>` : ''}
     ${saving ? `<p class="saving"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${saving}${estimated ? ' (estimate)' : ''}</p>` : ''}
-    <p class="rate-line">Real rate ${day(date)}: 1 ${state.dest} = ${rate(mid)} ${state.corridor}, so ${money(state.cad, state.dest)} is ${home(state.cad * mid, state.corridor)}. ${link(source.url, source.name)}</p>`;
+    <p class="rate-line">Real rate ${day(date)}: 1 ${state.dest} = ${rate(mid)} ${state.corridor}, so ${money(state.cad, state.dest)} is ${home(state.cad * mid, state.corridor)}. Source: ${link(source.url, source.name)}.</p>`;
 }
 
 const LETTER = 7; // about how wide one letter of a label is, in pixels
@@ -132,12 +132,12 @@ function showStrip() {
   if (!strip) return;
   const { max, dots, gap } = strip;
   const sign = money(0, state.dest).slice(0, 3);
-  const amount = (value) => Math.round(value).toLocaleString('en-CA');
+  const amount = (value) => `+${money(Math.round(value), state.dest)}`;
   const best = dots.find((dot) => dot.role === 'best');
   const portal = dots.find((dot) => dot.role === 'portal');
   const room = (dot, text, share) => (share / 100) * STRIP > `${text} ${amount(dot.extra)}`.length * LETTER;
   // Side by side when both labels fit, or one under the other.
-  const beside = best && portal && best.x < portal.x && room(best, best.name, best.x) && room(portal, 'Portal', 100 - portal.x);
+  const beside = best && portal && best.x < portal.x && room(best, best.name, best.x) && room(portal, portal.name, 100 - portal.x);
   const place = (dot, toTheLeft) => (beside
     ? (toTheLeft ? `right: calc(${100 - dot.x}% - 9px)` : `left: calc(${dot.x}% - 9px)`)
     : `left: ${dot.x}%; transform: translateX(-${dot.x}%)`);
@@ -151,7 +151,7 @@ function showStrip() {
       ${gap ? `<span class="gap" style="left: ${left}%; width: ${Math.abs(gap.to - gap.from)}%"></span>
       <span class="gap-label" style="left: ${(gap.from + gap.to) / 2}%; transform: translateX(-${(gap.from + gap.to) / 2}%)">${gap.label}</span>` : ''}
       ${[...dots].sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role)).map((dot) => `<span class="dot ${dot.role}" data-key="${escapeHtml(dot.key)}" style="left: ${dot.x}%"><i></i></span>`).join('')}
-      ${label(best, best?.name, true)}${label(portal, 'Portal', false)}
+      ${label(best, best?.name, true)}${label(portal, portal?.name, false)}
     </div>
     <p class="hint">Each dot is one route with a full price, in ${sign} over the real rate. Left is cheaper. Black dots are the school's official portals.</p>`;
 }
@@ -187,5 +187,5 @@ function showGaps(providers) {
   const box = byId('gaps');
   box.hidden = !missing.length;
   box.innerHTML = `<h2>What we couldn't include</h2>
-    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)}${m.source ? ` ${link(m.source, 'Where we looked')}, <span class="nowrap">${day(m.checked)}</span>.` : ''}</li>`).join('')}</ul>`;
+    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)}${m.source ? ` <span class="nowrap">${link(m.source, `Checked ${day(m.checked)}`)}.</span>` : ''}</li>`).join('')}</ul>`;
 }

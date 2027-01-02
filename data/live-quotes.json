@@ -4,7 +4,7 @@
   "INR": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -45,7 +45,7 @@
   "CNY": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -88,7 +88,7 @@
   "AED": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -131,7 +131,7 @@
   "PHP": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -166,7 +166,7 @@
   "USD": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -207,7 +207,7 @@
   "EUR": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -248,7 +248,7 @@
   "HKD": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -291,7 +291,7 @@
   "BRL": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -332,7 +332,7 @@
   "MXN": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -364,7 +364,7 @@
   "INR": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -397,7 +397,7 @@
   "CNY": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -424,7 +424,7 @@
   "AED": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -459,7 +459,7 @@
   "PHP": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -478,7 +478,7 @@
   "EUR": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -511,7 +511,7 @@
   "HKD": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {
@@ -546,7 +546,7 @@
   "BRL": {
    "Wise": {
     "type": "app",
-    "sourceName": "Wise quote",
+    "sourceName": "Wise",
     "source": "https://wise.com/",
     "points": [
      {

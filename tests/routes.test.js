@@ -70,11 +70,11 @@ test('a price without a known fee is never called cheapest', () => {
   equal(named(list, 'SBI').feeKnown, false);
   equal(list.filter((r) => r.badges.includes('Cheapest')).map((r) => r.name), ['Wise']);
 });
-test('complete prices come first, cheapest first, then prices before their own fee', () => {
+test('complete prices come first, cheapest first, then prices whose fee is not published', () => {
   for (const by of ['price', 'speed', 'method']) equal(sortRoutes(routes(), by).at(-1).name, 'SBI');
   equal(routes().map((r) => r.name), ['Wise', 'ICICI', 'PayMyTuition', 'SBI']);
   const noQuote = routes({ quote: null });
-  equal(groupRoutes(noQuote).map((g) => [g.heading, g.routes.map((r) => r.name)]), [[null, ['Wise', 'ICICI']], ['Prices before their own fee', ['SBI']], ['No price yet', ['PayMyTuition']]]);
+  equal(groupRoutes(noQuote).map((g) => [g.heading, g.routes.map((r) => r.name)]), [[null, ['Wise', 'ICICI']], ['Fee not published', ['SBI']], ['No price yet', ['PayMyTuition']]]);
 });
 test('delivery adds 1 to 3 business days for the bill payment', () => {
   const wise = named(routes(), 'Wise');
@@ -188,7 +188,7 @@ test('a country with no other priced route says so', () => {
   equal([onlyPortals({ providers, live }, 'KES', today), onlyPortals({ providers, live }, 'INR', today)], [true, false]);
 });
 test('the cheapest card says why it is cheaper', () => {
-  equal(named(routes(), 'Wise').why, "It costs 0.77% above the mid-market rate, against 3.00% for your school's portal.");
+  equal(named(routes(), 'Wise').why, "Wise charges 0.77% over the real rate. Your school's portal charges 3.00%.");
   equal(named(routes({ quote: null }), 'Wise').why, 'Smaller markup on the exchange rate than ICICI.');
   equal(named(routes(), 'ICICI').why, null);
 });

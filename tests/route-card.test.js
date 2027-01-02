@@ -1,5 +1,5 @@
 import { test, equal, finish } from './check.js';
-import { optionLines } from '../portals.js';
+import { inSentence, optionLines } from '../portals.js';
 import { findRoutes } from '../routes.js';
 import { routeCard } from '../ui/route-card.js';
 
@@ -65,26 +65,23 @@ test('a portal card keeps its measured markup apart from the tax, and names a ta
   has(card(), 'Study fee');
   has(card(), 'plus the 1.50% markup we saw');
   has(card(), 'CA$361 more than bank transfer');
-  has(card({ separate: true }), 'May be added: about INR 19,792 Study fee.');
-  has(card({ separate: true }), 'Not included above.');
+  has(card({ separate: true, whyApart: 'Not in the total.' }), 'May be added: about INR 19,792 Study fee.</strong> Not in the total. N');
 });
 test('a price before its own fee never says Save, but can say it costs more', () => {
   const [icici] = search.providers.providers;
   const card = (value) => routeCard(cards({ providers: { ...search.providers, providers: [{ ...icici, fee: null, markup: { ...icici.markup, value } }] } }).find((r) => r.name === 'ICICI'), 'INR');
-  equal([card(0.001).includes('before its own fee'), card(0.001).includes('class="save"')], [true, false]);
+  equal([card(0.001).includes("You pay, plus ICICI's fee".replace("'", '&#39;')), card(0.001).includes('class="save"')], [true, false]);
   equal(card(0.00988).includes('About the same'), false);
   has(card(0.05), "more than your school's portal");
 });
 test('the markup line is a whole number and never negative', () => {
   const line = (total) => routeCard(cards({ quote: { total, fee: null } }).find((r) => r.kind === 'school'), 'INR').match(/Exchange-rate markup and fees.*?<dd>(.*?)<\/dd>/)[1];
   equal([line(650040.4), line(649000), line(660000)], ['INR 40', 'INR 0', 'INR 10,000']);
-  has(routeCard(cards({ quote: { total: 649000, fee: null } }).find((r) => r.kind === 'school'), 'INR'), 'Slightly better than the mid-market rate');
+  has(routeCard(cards({ quote: { total: 649000, fee: null } }).find((r) => r.kind === 'school'), 'INR'), 'Slightly better than the real rate');
 });
-test('India portal cards warn about taxes the bank adds', () => {
-  const list = cards();
-  const note = 'GST and TCS may be added by the bank later. Not included above.';
-  for (const route of list) equal(routeCard(route, 'INR').includes(note), route.kind === 'school');
-  equal(cards({ quote: { total: 680000, fee: null } }).some((r) => routeCard(r, 'INR').includes(note)), false);
+test('the portal card names its cheapest way to pay inside a sentence', () => {
+  has(routeCard(cards().find((r) => r.kind === 'school'), 'INR'), 'Using its cheapest way to pay: bank transfer');
+  equal(['Online banking (PIX)', 'PayPal', 'Card (Visa)', 'SPEI'].map(inSentence), ['online banking (PIX)', 'PayPal', 'card (Visa)', 'SPEI']);
 });
 test('a portal above 10% on every option explains the gap with official rates', () => {
   const note = 'Portals price at the market rate, which can be far from the official rate shown on rate sites.';

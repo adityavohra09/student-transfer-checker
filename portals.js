@@ -43,6 +43,9 @@ export function optionName({ option, category }) {
   return !kind || new RegExp(`\\b${kind}`, 'i').test(option) ? option : `${kind} (${option})`;
 }
 
+// 'Bank transfer' becomes 'bank transfer' inside a sentence. A brand such as PayPal keeps its capital.
+export const inSentence = (name) => (Object.values(CATEGORY_NAMES).some((kind) => name.startsWith(kind)) ? name[0].toLowerCase() + name.slice(1) : name);
+
 // What each option costs compared with the first (cheapest) one. taxShare: taxes charged on top of the price.
 export function optionLines(options, cad, dest = 'CAD', taxShare = 0) {
   const [best] = options;

@@ -12,8 +12,8 @@ export const GIC_AMOUNT = 23448;
 // A GIC is only for Canadian study permits.
 export const presetsFor = (dest) => PRESETS.filter((p) => dest === 'CAD' || p.id !== 'gic');
 
-export function presetHint(id, dest = 'CAD') {
+export function presetHint(id) {
   if (id === 'gic') return 'CA$23,448 is the living-cost amount for one student outside Quebec, for study permit applications from September 1, 2026.';
-  if (id === 'custom') return `Type the amount you need to arrive in ${dest === 'USD' ? 'the United States' : 'Canada'}.`;
+  if (id === 'custom') return 'Enter the amount your school needs to receive.';
   return 'This is only an example amount. Change it to match your invoice or budget.';
 }

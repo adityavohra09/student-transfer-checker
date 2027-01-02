@@ -25,7 +25,7 @@ export function setupReceipt(data) {
     field({ prefix: 'receipt', name: 'total', label: 'Total you paid, fees included<span id="receipt-code"></span>', attributes: 'inputmode="decimal" data-money' }),
     field({ prefix: 'receipt', name: 'cad', label: 'Amount that arrived (CAD)', attributes: 'inputmode="decimal" data-money="CAD" placeholder="e.g. 10,000"' }),
     field({ prefix: 'receipt', name: 'date', label: 'Date you paid', type: 'date', attributes: `max="${todayIso()}"` }),
-    field({ prefix: 'receipt', name: 'time', label: 'Time (optional)', type: 'time', hint: 'Shown with your result. Our reference rates are daily.' }),
+    field({ prefix: 'receipt', name: 'time', label: 'Time (optional)', type: 'time', hint: 'We use one rate per day, so the time is only shown on your result.' }),
   ].join('');
   fillProviders(form, null);
   clearErrorsOnInput(form);
@@ -47,7 +47,7 @@ export function setupReceipt(data) {
   const showPreview = () => {
     box.innerHTML = preview('Fill in what you paid, then press Check my receipt.', [
       'How much more you paid than the real rate, in Canadian dollars', 'That markup as a percentage',
-      'The mid-market rate on that day, with its date and source', 'Where to find a cheaper route next time',
+      'The real rate on that day, with its date and source', 'Where to find a cheaper route next time',
     ], usNote(state.dest, 'This tool covers money sent to Canada. It doesn\'t check US dollar payments yet.'));
     answered = false;
   };
@@ -111,8 +111,8 @@ export function receiptAnswer({ quote, amount, currency, reference, cost, firstD
       <dt>${cad(amount)} at the real rate</dt><dd>${home(real, currency)}</dd>
       <dt>You paid, through ${escapeHtml(quote.provider)}</dt><dd>${home(quote.total, currency)}</dd>
       <dt>Date</dt><dd>${when}</dd>
-      ${kind === 'bad' ? `<dt class="strong">Hidden cost</dt><dd class="strong">${home(Math.round(quote.total) - Math.round(real), currency)} (${cad(cost.extraCad)})</dd>` : ''}
+      ${kind === 'bad' ? `<dt class="strong">Extra over the real rate</dt><dd class="strong">${home(Math.round(quote.total) - Math.round(real), currency)} (${cad(cost.extraCad)})</dd>` : ''}
     </dl>
     <p class="next">${advice}</p>
-    <p class="hint">The hidden cost includes any fees. Mid-market rate for ${day(reference.date)}: 1 CAD = ${rate(reference.mid)} ${currency} (${link(reference.source.url, reference.source.name)}). Our reference rates are daily, so a rate from a different time of day can differ slightly.</p>`);
+    <p class="hint">The extra includes any fees. Real rate used: 1 CAD = ${rate(reference.mid)} ${currency} on ${day(reference.date)}. Source: ${link(reference.source.url, reference.source.name)}. We use one rate per day, so a rate from a different time of day can differ slightly.</p>`);
 }

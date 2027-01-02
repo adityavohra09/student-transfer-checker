@@ -20,8 +20,8 @@ export function setupYear() {
     field({ prefix: 'year', name: 'months', label: 'Months in Canada', attributes: `${number} value="8"` }),
     field({ prefix: 'year', name: 'rent', label: 'Rent sent from home, per month (CAD)', hint: 'Your GIC is paid back to you monthly, so only count money sent on top of it.', attributes: `${money} value="0"` }),
     field({ prefix: 'year', name: 'living', label: 'Other money from home, per month (CAD)', attributes: `${money} value="0"` }),
-    field({ prefix: 'year', name: 'markup', label: "Your school portal's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: `${number} placeholder="e.g. 1.5"` }),
-    field({ prefix: 'year', name: 'alternative', label: "Best alternative's true cost (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: `${number} placeholder="e.g. 1.2"` }),
+    field({ prefix: 'year', name: 'markup', label: "Markup on your school's portal (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: `${number} placeholder="e.g. 1.5"` }),
+    field({ prefix: 'year', name: 'alternative', label: "Markup on the cheapest other route (%)", hint: 'Filled in from your last comparison. You can change it.', attributes: `${number} placeholder="e.g. 1.2"` }),
   ].join('');
   clearErrorsOnInput(form);
 
@@ -70,7 +70,7 @@ function result(form) {
   const share = (value) => (value === null ? null : value / 100);
   if (!plan.tuition) {
     return preview('Enter your yearly tuition to start.', [
-      'Everything you send this year, split by type', 'How much of it the exchange markup takes', "What you'd keep with the best alternative",
+      'Everything you send this year, split by type', 'How much of it goes to exchange-rate markup', "What you'd save with the cheapest other route",
     ], usNote(state.dest, "This tool covers money sent to Canada. It doesn't add up US dollar payments yet."));
   }
   return yearAnswer(plan, share(values.markup), share(values.alternative));
@@ -84,9 +84,9 @@ export function yearAnswer(plan, markup, alternative) {
   const lines = map.lines.filter((line) => line.cad);
   const title = markup === null
     ? `<p class="big">You will send ${cad(map.totalCad)} to Canada this year.</p><p>Compare your options first, or type a percentage, to see what the transfers cost.</p>`
-    : `<p class="big">The exchange markup takes about <span class="accent">${cad(map.lost)}</span> of your year.</p>`;
+    : `<p class="big">The exchange-rate markup takes about <span class="accent">${cad(map.lost)}</span> of your year.</p>`;
   const compared = markup !== null && map.saving > 0
-    ? `<p>With the best alternative (${percent(alternative)}) it's ${cad(map.lostWithAlternative)}. You keep ${cad(map.saving)}.</p>`
+    ? `<p>With the cheapest other route (${percent(alternative)}) it's ${cad(map.lostWithAlternative)}. You save ${cad(map.saving)}.</p>`
     : '';
   return `<div class="res lift">${title}${compared}
     <div class="bar tall" aria-hidden="true">${lines.map((line) => `<i class="${COLOURS[line.label] ?? ''}" style="width: ${(line.cad / map.totalCad) * 100}%"></i>`).join('')}</div>

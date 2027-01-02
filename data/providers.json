@@ -4,13 +4,15 @@
     "PayMyTuition": {
       "min": 2,
       "max": 10,
-      "sourceName": "University of Manitoba's PayMyTuition guide",
+      "school": "umanitoba",
+      "sourceName": "PayMyTuition's guide for the University of Manitoba",
       "source": "https://umanitoba.ca/sites/default/files/2026-09/paymytuition-payments-guide-outside-canada.pdf",
       "checked": "2026-12-31"
     },
     "Convera": {
       "min": 2,
       "max": 7,
+      "school": "waterloo",
       "sourceName": "University of Waterloo's Convera page",
       "source": "https://uwaterloo.ca/finance/student-financial-services/how-become-fees-arranged/payment-options/making-payment-bank-outside-canada/convera-frequently-asked-questions",
       "checked": "2026-12-31"
@@ -64,10 +66,11 @@
   "taxes": [
     {
       "currency": "INR",
-      "name": "GST on currency conversion",
+      "name": "GST",
       "kind": "india-gst",
       "share": 0.18,
-      "note": "18% of a set part of the exchange, plus 18% of the bank's fee. Some services already count it in their price.",
+      "note": "GST is 18% of a set share of the amount converted, plus 18% of the bank's fee.",
+      "whyApart": "Not in the total, because some services already include it.",
       "sourceName": "CGST Rules, Rule 32(2)",
       "source": "https://cbic-gst.gov.in/pdf/CGST-Rules-2017-Part-A-Rules.pdf",
       "checked": "2027-01-01",
@@ -100,6 +103,7 @@
       "name": "Documentary stamp tax",
       "kind": "amount",
       "share": 0.003,
+      "whyApart": "Not in the total.",
       "note": "BPI charges ₱0.60 for every ₱200 sent from a peso account. We could not confirm it for other services.",
       "sourceName": "Wise's guide to BPI's published fees",
       "source": "https://wise.com/ph/blog/bpi-outward-remittance",
@@ -209,7 +213,7 @@
       "availableToResidents": {
         "value": true,
         "note": "A bank in this country, quoting its own customers.",
-        "sourceName": "SBI forex card rates",
+        "sourceName": "SBI daily exchange rate sheet (TT selling rate)",
         "source": "https://sbi.co.in/documents/16012/1400784/FOREX_CARD_RATES.pdf",
         "checked": "2026-12-31"
       },
@@ -219,7 +223,7 @@
         "midRate": 64.776069,
         "midDate": "2026-12-31",
         "midSource": "Wise quote",
-        "sourceName": "SBI forex card rates",
+        "sourceName": "SBI daily exchange rate sheet (TT selling rate)",
         "source": "https://sbi.co.in/documents/16012/1400784/FOREX_CARD_RATES.pdf",
         "checked": "2026-12-31",
         "note": "Rate for ₹10 lakh to ₹20 lakh. SBI calls it a reference rate."
@@ -238,7 +242,7 @@
         "midRate": 93.8435,
         "midDate": "2026-12-31",
         "midSource": "currency-api",
-        "sourceName": "SBI forex card rates",
+        "sourceName": "SBI daily exchange rate sheet (TT selling rate)",
         "source": "https://sbi.bank.in/documents/16012/1400784/FOREX_CARD_RATES.pdf",
         "checked": "2027-01-01",
         "note": "Rate for ₹10 lakh to ₹20 lakh. SBI calls it a reference rate."
@@ -1039,7 +1043,7 @@
         "sourceName": "Metrobank forex rates (DD/TT selling)",
         "source": "https://www.metrobank.com.ph/foreign-exchange",
         "checked": "2026-12-29",
-        "note": "Its fee page only lists incoming transfers, so we leave the fee out."
+        "note": "Metrobank's fee page only lists incoming transfers, so we leave the fee out."
       },
       "usd": {
         "value": 0.0049,
@@ -1050,7 +1054,7 @@
         "sourceName": "Metrobank forex rates (DD/TT selling)",
         "source": "https://www.metrobank.com.ph/foreign-exchange",
         "checked": "2026-12-29",
-        "note": "Its fee page only lists incoming transfers, so we leave the fee out."
+        "note": "Metrobank's fee page only lists incoming transfers, so we leave the fee out."
       },
       "fee": null
     },
@@ -1074,7 +1078,7 @@
         "sourceName": "BDO forex rates",
         "source": "https://www.bdo.com.ph/forex",
         "checked": "2026-12-29",
-        "note": "It publishes a US$10 wire fee, but only for US dollar accounts, so we leave the fee out. Currencies other than US dollars are only sold at some branches."
+        "note": "BDO publishes a US$10 wire fee, but only for US dollar accounts, so we leave the fee out. Currencies other than US dollars are only sold at some branches."
       },
       "usd": {
         "value": 0.0018,
@@ -1085,7 +1089,7 @@
         "sourceName": "BDO forex rates",
         "source": "https://www.bdo.com.ph/forex",
         "checked": "2026-12-29",
-        "note": "It publishes a US$10 wire fee, but only for US dollar accounts, so we leave the fee out. Currencies other than US dollars are only sold at some branches."
+        "note": "BDO publishes a US$10 wire fee, but only for US dollar accounts, so we leave the fee out. Currencies other than US dollars are only sold at some branches."
       },
       "fee": null
     },
@@ -1180,7 +1184,7 @@
         "sourceName": "Everest Bank forex rates",
         "source": "https://everestbankltd.com/supports/interest-and-rates/forex/",
         "checked": "2027-01-01",
-        "note": "Its fee is 0.25% (at least NPR 350) plus a SWIFT charge it doesn't state, so we leave the fee out."
+        "note": "Everest Bank's fee is 0.25% (at least NPR 350) plus a SWIFT charge it doesn't state, so we leave the fee out."
       },
       "fee": null,
       "usd": {
@@ -1256,7 +1260,7 @@
         "sourceName": "Standard Chartered Nepal counter rates",
         "source": "https://www.sc.com/np/forex-solutions/",
         "checked": "2027-01-01",
-        "note": "Its counter selling rate on the morning of Jan 1, 2027. Banks in Nepal sell close to the market rate. We couldn't find its transfer fee, so we leave it out."
+        "note": "Standard Chartered Nepal's counter selling rate on the morning of Jan 1, 2027. Banks in Nepal sell close to the real rate. We couldn't find its transfer fee, so we leave it out."
       },
       "usd": {
         "value": 0.0011,
@@ -1267,7 +1271,7 @@
         "sourceName": "Standard Chartered Nepal counter rates",
         "source": "https://www.sc.com/np/forex-solutions/",
         "checked": "2027-01-01",
-        "note": "Its counter selling rate on the morning of Jan 1, 2027. Banks in Nepal sell close to the market rate. We couldn't find its transfer fee, so we leave it out."
+        "note": "Standard Chartered Nepal's counter selling rate on the morning of Jan 1, 2027. Banks in Nepal sell close to the real rate. We couldn't find its transfer fee, so we leave it out."
       },
       "fee": null
     },
@@ -1291,7 +1295,7 @@
         "sourceName": "Nabil Bank forex rates",
         "source": "https://www.nabilbank.com/currency",
         "checked": "2026-12-31",
-        "note": "We couldn't open its fee sheet, so we leave the fee out."
+        "note": "We couldn't open Nabil's fee sheet, so we leave the fee out."
       },
       "usd": {
         "value": 0.0019,
@@ -1302,7 +1306,7 @@
         "sourceName": "Nabil Bank forex rates",
         "source": "https://www.nabilbank.com/currency",
         "checked": "2026-12-31",
-        "note": "We couldn't open its fee sheet, so we leave the fee out."
+        "note": "We couldn't open Nabil's fee sheet, so we leave the fee out."
       },
       "fee": null
     },
@@ -1451,7 +1455,7 @@
         "sourceName": "Family Bank forex rates",
         "source": "https://familybank.co.ke/?page_id=1141",
         "checked": "2026-12-22",
-        "note": "Its fee list covers US dollars, pounds and euros but not Canadian dollars, so we leave the fee out."
+        "note": "Family Bank's fee list covers US dollars, pounds and euros but not Canadian dollars, so we leave the fee out."
       },
       "usd": {
         "value": 0.0163,
@@ -2203,14 +2207,14 @@
         "sourceName": "Revolut France standard plan fees",
         "source": "https://www.revolut.com/fr-FR/legal/standard-fees/",
         "checked": "2027-01-01",
-        "note": "Revolut charges 1% on what you exchange above €1,000 a month. We count it on the whole amount. Weekends add another 1%. Its transfer fee only shows in the app, so we leave it out."
+        "note": "Revolut charges 1% on what you exchange above €1,000 a month. We count it on the whole amount. Weekends add another 1%. Revolut's transfer fee only shows in the app, so we leave it out."
       },
       "usd": {
         "value": 0.01,
         "sourceName": "Revolut France standard plan fees",
         "source": "https://www.revolut.com/fr-FR/legal/standard-fees/",
         "checked": "2027-01-01",
-        "note": "Revolut charges 1% on what you exchange above €1,000 a month. We count it on the whole amount. Weekends add another 1%. Its transfer fee only shows in the app, so we leave it out."
+        "note": "Revolut charges 1% on what you exchange above €1,000 a month. We count it on the whole amount. Weekends add another 1%. Revolut's transfer fee only shows in the app, so we leave it out."
       },
       "fee": null
     },
@@ -2319,7 +2323,7 @@
         "sourceName": "CBG banking rates (transfer selling)",
         "source": "https://www.cbg.com.gh/banking-rates",
         "checked": "2026-12-21",
-        "note": "We couldn't open its fee guide, so we leave the fee out."
+        "note": "We couldn't open CBG's fee guide, so we leave the fee out."
       },
       "usd": {
         "value": 0.0128,
@@ -2330,7 +2334,7 @@
         "sourceName": "CBG banking rates (transfer selling)",
         "source": "https://www.cbg.com.gh/banking-rates",
         "checked": "2026-12-21",
-        "note": "We couldn't open its fee guide, so we leave the fee out."
+        "note": "We couldn't open CBG's fee guide, so we leave the fee out."
       },
       "fee": null
     },
@@ -2399,7 +2403,7 @@
         "sourceName": "Fidelity Bank Ghana forex rates",
         "source": "https://fidelitybank.com.gh/",
         "checked": "2026-12-31",
-        "note": "Its page gives one selling rate and doesn't say if it is for cash or transfers."
+        "note": "Fidelity's page gives one selling rate and doesn't say if it is for cash or transfers."
       },
       "fee": {
         "fixed": 35,

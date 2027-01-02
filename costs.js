@@ -1,5 +1,7 @@
-// What a transfer costs on top of the mid-market rate: exchange-rate markup, fees and taxes.
+// What a transfer costs on top of the real (mid-market) rate: exchange-rate markup, fees and taxes.
 // Every amount is in home currency unless its name says cad or usd.
+
+import { possessive } from './format.js';
 
 const LAKH = 100000;
 
@@ -35,8 +37,9 @@ export function upfrontTax({ threshold, share, loanShare }, amount, funding) {
 // Prices a transfer from a published rate and fee. Banks on the way take their cut out of the
 // money, so we send enough extra for the full amount to arrive. wireCosts is null for a local payout.
 // schoolCharge: what the school itself adds to your student account for taking a wire.
+// name: who sends the money.
 // middleWaived: the bank covers the charges of the banks on the way itself.
-export function priceTransfer({ cad, mid, homePerUsd, markup, fee, wireCosts, incomingWire, middleWaived, taxes, schoolCharge }) {
+export function priceTransfer({ name, cad, mid, homePerUsd, markup, fee, wireCosts, incomingWire, middleWaived, taxes, schoolCharge }) {
   const middle = wireCosts && !middleWaived ? (wireCosts.intermediary.usd * homePerUsd) / mid : 0;
   const incoming = wireCosts && incomingWire ? wireCosts.incoming.cad : 0;
   const atSchool = schoolCharge?.charge ?? 0;
@@ -44,7 +47,7 @@ export function priceTransfer({ cad, mid, homePerUsd, markup, fee, wireCosts, in
   const exchanged = sendCad * mid * (1 + markup);
   const sending = fee ? feeFor(fee, exchanged, homePerUsd) : 0;
   const fees = [
-    { name: 'Its sending fee', amount: sending, ...fee },
+    { name: `${possessive(name)} sending fee`, amount: sending, ...fee },
     { name: 'Banks in the middle (typical)', amount: middle * mid, ...wireCosts?.intermediary },
     { name: "Your Canadian bank's incoming wire fee (typical)", amount: incoming * mid, ...wireCosts?.incoming },
     { amount: atSchool * mid, ...schoolCharge },

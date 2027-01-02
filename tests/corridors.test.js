@@ -16,8 +16,8 @@ test('sanctioned countries are never listed', () => {
   for (const name of ['Iran', 'Cuba', 'North Korea', 'Russia', 'Syria']) equal(CORRIDORS.some((c) => c.country === name), false);
 });
 
-test('India portal prices say what may be added later', () => {
-  equal(CORRIDORS.find((c) => c.code === 'INR').portalNote, 'GST and TCS may be added by the bank later. Not included above.');
+test('India says what may be collected later', () => {
+  equal(CORRIDORS.find((c) => c.code === 'INR').rule.short, 'India may collect tax upfront (TCS). We show it separately.');
 });
 
 test('the note about India agrees with the totals, which leave GST out', () => {

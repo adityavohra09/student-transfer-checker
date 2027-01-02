@@ -29,8 +29,7 @@ test('the school list shows portals and, for US schools, the source', () => {
 test('the GIC amount is only offered for Canada', () => {
   equal(presetsFor('USD').map((p) => p.id), ['deposit', 'tuition', 'living', 'custom']);
   equal(presetsFor('CAD').length, 5);
-  equal(presetHint('custom', 'USD'), 'Type the amount you need to arrive in the United States.');
-  equal(presetHint('custom', 'CAD'), 'Type the amount you need to arrive in Canada.');
+  equal(presetHint('custom'), 'Enter the amount your school needs to receive.');
 });
 test('the gaps list what is missing for the chosen destination', () => {
   const where = { source: 'https://s', checked: '2026-12-31' };

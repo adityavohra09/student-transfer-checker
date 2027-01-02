@@ -7,10 +7,7 @@ import { state, onChange } from '../state.js';
 // views: the data for each destination, as { CAD, USD }.
 export function setupGlobe(views) {
   const countries = () => listedCorridors(views[state.dest], todayIso());
-  const label = () => {
-    byId('caps-country').textContent = state.dest === 'USD' ? 'US' : 'Canadian';
-    byId('caps-count').textContent = countries().length;
-  };
+  const label = () => { byId('caps-count').textContent = countries().length; };
   label();
 
   // Loaded after everything else, so it never slows down the first view.

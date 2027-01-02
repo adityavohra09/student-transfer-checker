@@ -90,7 +90,7 @@ def collect(target="CAD", token=None, fetch=fetch_wise):
     with ThreadPoolExecutor(4) as pool:
         for (currency, *_), point in zip(jobs, pool.map(lambda job: fetch(*job), jobs)):
             if point:
-                add(currency, "Wise", "app", {"sourceName": "Wise quote", "source": "https://wise.com/"}, point)
+                add(currency, "Wise", "app", {"sourceName": "Wise", "source": "https://wise.com/"}, point)
         if token:
             source = {"sourceName": "Wise Comparison API", "source": "https://wise.com/gb/compare/"}
             replies = pool.map(lambda job: fetch_comparison(job[0], round(job[1] * mids[job[0]]), token, target), jobs)

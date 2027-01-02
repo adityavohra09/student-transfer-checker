@@ -159,7 +159,7 @@ function setupPresets(form) {
   const box = byId('presets');
   const choose = (id) => {
     box.querySelector(`[value=${id}]`).checked = true;
-    byId('amount-hint').textContent = presetHint(id, form.elements.dest.value);
+    byId('amount-hint').textContent = presetHint(id);
   };
   box.addEventListener('change', ({ target }) => {
     const preset = PRESETS.find((p) => p.id === target.value);
@@ -219,10 +219,10 @@ function showErrors(form, errors) {
 }
 
 function referenceText(data, code, amount) {
-  if (!code) return "Choose a country to see today's mid-market rate.";
+  if (!code) return "Choose a country to see today's real rate.";
   const reference = referenceRate({ ...data, corridor: code, today: todayIso() });
-  if (!reference) return `We don't have a recent mid-market rate for ${findCorridor(code).name}.`;
+  if (!reference) return `We don't have a recent real rate for ${findCorridor(code).name}.`;
   const { mid, date, source } = reference;
   const fair = amount > 0 ? ` ${money(amount, data.dest)} is ${home(amount * mid, code)} before any fees or markup.` : '';
-  return `Mid-market rate for ${day(date)}: 1 ${data.dest} = ${rate(mid)} ${code} (${link(source.url, source.name)}).${fair}`;
+  return `Real rate used: 1 ${data.dest} = ${rate(mid)} ${code} on ${day(date)}. Source: ${link(source.url, source.name)}.${fair}`;
 }

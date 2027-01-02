@@ -15,9 +15,18 @@
       ],
       "acceptsCanadianBillPayment": true,
       "wireAccepted": false,
+      "portalDays": {
+        "PayMyTuition": {
+          "min": 1,
+          "max": 10,
+          "sourceName": "Laurier's payment page (1 to 2 business days once PayMyTuition has your money, up to 10 for a bank wire)",
+          "source": "https://students.wlu.ca/paymentoptions",
+          "checked": "2027-01-02"
+        }
+      },
       "canadianCreditCard": "Not accepted",
       "source": "https://students.wlu.ca/paymentoptions",
-      "notes": "CIBC International Student Pay ended Dec 16, 2026. Rejects Flywire, Western Union, Plastiq, MPOWER and wires outside PayMyTuition."
+      "notes": "CIBC International Student Pay ended Dec 16, 2026. Laurier doesn't accept Flywire, Western Union, Plastiq, MPOWER, or wires sent outside PayMyTuition."
     },
     {
       "id": "uoft",
@@ -35,7 +44,7 @@
       "wireAccepted": false,
       "canadianCreditCard": "2.5% fee",
       "source": "https://registrar.utoronto.ca/fees-payments/payment-options",
-      "notes": "No wire transfers or Interac e-Transfer."
+      "notes": "U of T doesn't accept wire transfers or Interac e-Transfer."
     },
     {
       "id": "waterloo",
@@ -94,7 +103,7 @@
       "wireAccepted": null,
       "canadianCreditCard": "Not stated",
       "source": "https://registrar.uwo.ca/student_finances/fees_refunds/fee_payment_methods/international_payments.html",
-      "notes": "Discourages third-party services other than Convera."
+      "notes": "Western discourages third-party services other than Convera."
     },
     {
       "id": "queens",
@@ -199,7 +208,7 @@
       "wireAccepted": false,
       "canadianCreditCard": "Not stated",
       "source": "https://carleton.ca/studentaccounts/fee-payment/payment-methods/payment-from-outside-canada/",
-      "notes": "Warns about tuition 'discount' scams."
+      "notes": "Carleton warns about tuition 'discount' scams."
     },
     {
       "id": "mcgill",
@@ -213,7 +222,7 @@
       "wireAccepted": null,
       "canadianCreditCard": "Not stated",
       "source": "https://www.mcgill.ca/student-accounts/your-account/payment/make-payment-outside-canada",
-      "notes": "Direct wire only by request."
+      "notes": "McGill only accepts a direct wire by request."
     },
     {
       "id": "concordia",
@@ -260,7 +269,7 @@
       "wireAccepted": null,
       "canadianCreditCard": "1.75% fee on certain payments",
       "source": "https://students.ubc.ca/enrolment/finances/paying-tuition",
-      "notes": "TransferMate inside TouchNet."
+      "notes": "UBC uses TransferMate inside TouchNet."
     },
     {
       "id": "sfu",
@@ -292,7 +301,7 @@
       "wireAccepted": true,
       "canadianCreditCard": "Not stated",
       "source": "https://uvic.ca/graduate/admissions/how-to-apply/pay-your-acceptance-deposit",
-      "notes": "Wires accepted if Convera isn't possible; routing banks often deduct about $25."
+      "notes": "UVic accepts wires if Convera isn't possible; routing banks often deduct about $25."
     },
     {
       "id": "ualberta",
@@ -378,7 +387,7 @@
       "wireAccepted": false,
       "canadianCreditCard": "Convenience fee",
       "source": "https://www.dal.ca/admissions/money_matters/tuition_payments/Payment_Options/International_Payments.html",
-      "notes": "No cash or wire transfers."
+      "notes": "Dalhousie doesn't accept cash or wire transfers."
     }
   ]
 }

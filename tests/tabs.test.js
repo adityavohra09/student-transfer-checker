@@ -17,17 +17,17 @@ const receipt = (changes = {}) => receiptAnswer({
   reference: { mid: 64.5519, date: '2027-01-01', source: { url: 'https://s', name: 'S' } }, cost: { markup: 0.0271, extraCad: 271, extraHome: 17481 }, ...changes,
 });
 test('a receipt shows what was paid over the real rate, with the rate and its source', () => {
-  has(receipt(), 'You paid CA$271 more than the real rate.', "That's a 2.71% markup on what arrived.", 'INR 6,45,519', 'INR 6,63,000', 'PayMyTuition', 'Jan 1, 2027', '1 CAD = 64.552 INR', 'includes any fees', 'daily');
+  has(receipt(), 'You paid CA$271 more than the real rate.', "That's a 2.71% markup on what arrived.", 'INR 6,45,519', 'INR 6,63,000', 'PayMyTuition', 'Jan 1, 2027', '1 CAD = 64.552 INR', 'includes any fees', 'one rate per day');
 });
 test('a receipt points to the cheapest route only when we have compared one', () => {
   has(receipt(), "See today's routes from India");
   equal(text(receipt()).includes('cheapest route'), false);
   has(receipt({ next: { name: 'Wise', cad: 10000, markup: 0.0118 } }), 'the cheapest route from India today is Wise, CA$118 over the real rate');
 });
-test('a receipt with no hidden cost, a strange total or no rate keeps its wording', () => {
-  has(receipt({ cost: { markup: 0, extraCad: 0 } }), 'You paid no hidden costs.');
-  has(receipt({ cost: { markup: 5, extraCad: 50000 } }), 'These numbers are far from the market rate.', 'missing or extra zeros');
-  has(receipt({ cost: null, reference: null }), "We don't have a mid-market rate for that date.", 'Jan 1, 2026');
+test('a receipt with nothing over the real rate, a strange total or no rate keeps its wording', () => {
+  has(receipt({ cost: { markup: 0, extraCad: 0 } }), 'You paid nothing over the real rate.');
+  has(receipt({ cost: { markup: 5, extraCad: 50000 } }), 'These numbers are far from the real rate.', 'missing or extra zeros');
+  has(receipt({ cost: null, reference: null }), "We don't have a real rate for that date.", 'Jan 1, 2026');
 });
 test('the card answer adds the school fee and the foreign fee', () => {
   has(cardAnswer(school('uoft'), 10000, 0.035, '2026-12-31'), 'A credit card adds CA$600 to a CA$10,000 payment.', 'No card fee', '2.50%', '3.50%', 'School rule: "2.5% fee"');
@@ -38,7 +38,7 @@ test('schools that refuse cards, or do not say, keep their wording', () => {
 });
 test('the year answer shows the cost, the alternative and every amount', () => {
   const html = yearAnswer({ tuition: 40000, gic: 20000, rent: 0, living: 500, months: 8 }, 0.015, 0.0118);
-  has(html, 'The exchange markup takes about CA$960 of your year.', "With the best alternative (1.18%) it's CA$755. You keep CA$205.", 'Sent this year', 'CA$64,000', 'every transfer costs the same percentage');
+  has(html, 'The exchange-rate markup takes about CA$960 of your year.', "With the cheapest other route (1.18%) it's CA$755. You save CA$205.", 'Sent this year', 'CA$64,000', 'every transfer costs the same percentage');
   equal(text(html).includes('Rent'), false);
   has(yearAnswer({ tuition: 40000, gic: 0, rent: 0, living: 0, months: 8 }, null, null), 'CA$40,000', 'Compare your options first');
 });

@@ -1,6 +1,6 @@
 // Builds the search results: every way to get the money to the school, with its price and timing.
 import { rateOn } from './rates.js';
-import { money, percent } from './format.js';
+import { money, percent, possessive } from './format.js';
 import { looksWrong, markup } from './math.js';
 import { hasPortalPrice, portalPrice } from './portals.js';
 import { priceTransfer, taxLines, upfrontTax } from './costs.js';
@@ -41,7 +41,7 @@ export function priceAt(points, cad) {
 // One card per official portal, or a single card for the person's own quote.
 function schoolRoutes({ school, schools = [], corridor, cad, quote, providers, portals = NO_PORTALS, today }, reference) {
   const card = (names) => {
-    const known = names.map((name) => providers.typicalDays[name]).filter(Boolean);
+    const known = names.map((name) => school.portalDays?.[name] ?? providers.typicalDays[name]).filter(Boolean);
     const days = known.length === names.length
       ? { min: Math.min(...known.map((d) => d.min)), max: Math.max(...known.map((d) => d.max)) }
       : null;
@@ -113,7 +113,7 @@ function publishedPrices({ school, corridor, cad, rates, providers, today }, ref
   const usd = rateOn(rates, 'USD', today);
   return providers.providers.filter((p) => p.currency === corridor && usable(p)).map((p) => {
     const price = priceTransfer({
-      cad, mid: reference.mid, homePerUsd: reference.mid / usd.mid, markup: p.markup.value, fee: p.fee,
+      name: p.name, cad, mid: reference.mid, homePerUsd: reference.mid / usd.mid, markup: p.markup.value, fee: p.fee,
       wireCosts: p.localPayout ? null : providers.wireCosts, incomingWire: kind === 'own-account', middleWaived: p.middleWaived,
       schoolCharge: kind === 'wire' && school.wireFee ? { name: `${school.name}'s charge for a wire`, ...school.wireFee } : null,
       taxes: countedTaxes(providers, corridor),
@@ -128,11 +128,11 @@ function publishedPrices({ school, corridor, cad, rates, providers, today }, ref
   });
 }
 
-// A total we were given whole, split into its fee and everything else above mid-market.
-function splitTotal({ total, fee, mid }, cad) {
+// A total we were given whole, split into its fee and everything else over the real rate.
+function splitTotal({ name, total, fee, mid }, cad) {
   if (total === null) return null;
   const above = total - cad * mid;
-  return fee === null ? { markup: above, fees: null, taxes: [] } : { markup: above - fee, fees: [{ name: 'Its fee', amount: fee }], taxes: [] };
+  return fee === null ? { markup: above, fees: null, taxes: [] } : { markup: above - fee, fees: [{ name: `${name.includes(' or ') ? "Your portal's" : possessive(name)} fee`, amount: fee }], taxes: [] };
 }
 
 // Taxes that belong in the total. 'upfront' ones are claimed back later, and we aren't sure every route charges
@@ -188,7 +188,7 @@ export function findRoutes(search) {
   if (dest === 'USD' ? school.usBankPayment !== false : school.acceptsCanadianBillPayment) routes.push(...others('own-account'));
   if (school.wireAccepted) routes.push(...others('wire').filter((p) => p.method === 'bank'));
 
-  const { rule, ownAccountWarning, portalNote } = findCorridor(corridor);
+  const { rule, ownAccountWarning } = findCorridor(corridor);
   const upfront = providers.taxes.find((tax) => tax.currency === corridor && tax.kind === 'upfront');
   const unsure = providers.taxes.filter((tax) => tax.currency === corridor && tax.separate);
   const complete = routes.map((bare) => {
@@ -202,7 +202,7 @@ export function findRoutes(search) {
     return {
       ...route,
       key: `${route.kind}-${route.name}`,
-      dest, cad, reference, arrival, uncertain, unconfirmed, portalNote, school: { name: school.name, source: school.source },
+      dest, cad, reference, arrival, uncertain, unconfirmed, school: { id: school.id, name: school.name, source: school.source },
       costs: route.costs ?? null,
       maybeTaxes: route.total === null ? [] : taxLines(unsure, route.exchanged, route.fee ?? 0),
       upfront: upfront && route.total !== null ? { ...upfront, amount: upfrontTax(upfront, route.exchanged, funding) } : null,
@@ -263,10 +263,11 @@ function whyCheaper(best, routes) {
   const own = schoolBase(routes);
   const rivals = routes.filter((r) => canWin(r) && r !== best).sort((a, b) => a.total - b.total);
   const rival = own && best.kind !== 'school' && canWin(own) ? own : rivals[0];
-  const name = rival === own ? "your school's portal" : rival.name;
+  const isOwn = rival === own;
+  const name = isOwn ? "your school's portal" : rival.name;
   if (rival.total === best.total) return `Same total as ${name}. Pick the one you already bank with.`;
   if (!rival.costs.fees || !best.costs.fees) {
-    return `It costs ${percent(best.markup)} above the mid-market rate, against ${percent(rival.markup)} for ${name}.`;
+    return `${best.name} charges ${percent(best.markup)} over the real rate. ${isOwn ? "Your school's portal" : rival.name} charges ${percent(rival.markup)}.`;
   }
   const sum = (lines) => lines.reduce((all, line) => all + line.amount, 0);
   const gaps = [
@@ -278,8 +279,8 @@ function whyCheaper(best, routes) {
 }
 
 // Complete prices first. A price without its own fee looks cheaper than it is, so it goes below them.
-const GROUPS = [null, 'Prices before their own fee', 'No price yet'];
-const groupOf = (route) => (route.total === null ? 2 : route.feeKnown ? 0 : 1);
+const GROUPS = [null, 'Fee not published', 'Charged in another currency', 'No price yet'];
+const groupOf = (route) => (route.total === null ? 3 : route.feeKnown ? 0 : route.chargedIn ? 2 : 1);
 
 // Splits sorted routes under those headings, leaving out empty groups.
 export function groupRoutes(routes) {

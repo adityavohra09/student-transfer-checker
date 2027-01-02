@@ -5,7 +5,7 @@ import { todayIso } from '../dates.js';
 import { extraCost } from '../strip.js';
 import { STATUS } from './route-card.js';
 
-const KINDS = { school: 'Portal', app: 'Transfer app', bank: 'Bank', exchange: 'Exchange' };
+const KINDS = { school: 'Portal', app: 'Transfer app', bank: 'Bank', exchange: 'Forex' };
 
 // Where the price comes from, in a word or a date. An estimate always says so.
 function priceNote({ priceType, checked }, today) {
@@ -15,7 +15,7 @@ function priceNote({ priceType, checked }, today) {
 // The warnings that change whether a route is worth opening. The details hold all of them in full.
 function flags(route) {
   return [
-    route.suspicious && 'Far from the market rate. Check the numbers',
+    route.suspicious && 'Far from the real rate. Check the numbers',
     STATUS[route.status],
     route.unconfirmed && 'If your school takes eCheck/ACH',
     route.chargedIn && route.total !== null && `Before the cost of buying ${route.chargedIn}`,
@@ -25,8 +25,7 @@ function flags(route) {
 
 function figures(route, currency) {
   if (route.total === null) return ['Price unknown', 'Add your own quote'];
-  // The heading above these rows says it too.
-  const before = route.feeKnown || route.chargedIn ? '' : '<span class="visually-hidden"> before its own fee</span>';
+  const before = route.feeKnown || route.chargedIn ? '' : ' <span>+ its fee</span>';
   return [`+${money(Math.round(extraCost(route)), route.dest)}`, `${home(route.total, currency)}${before}`];
 }
 

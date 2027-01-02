@@ -78,7 +78,7 @@ test('only banks with a US dollar rate are priced, with US wire costs', () => {
   equal(list.map((r) => r.name), ['Wise', 'Both bank', 'USD only bank']);
   near(list[1].total, (10000 + 25 + 10) * 93 * 1.01 + 930, 1e-6);
   has(routeCard(list[1], 'INR'), "Your US bank's incoming wire fee (typical)");
-  has(routeCard(list[1], 'INR'), 'Usually US$0 to US$16.');
+  has(routeCard(list[1], 'INR'), 'usually US$0 to US$16.');
 });
 test('a school confirmed to take eCheck/ACH gets the route with no check-first warning', () => {
   const [best] = search('harvard');
@@ -112,7 +112,7 @@ test('a school with no portal says its wire is not checked and asks for a quote'
 });
 test('the card speaks about US dollars and a US account', () => {
   const html = routeCard(search('harvard')[0], 'INR');
-  for (const part of ['US$10,000 at the mid-market rate', 'your own US bank account', 'eCheck/ACH', '1 USD = 93']) has(html, part);
+  for (const part of ['US$10,000 at the real rate', 'your own US bank account', 'eCheck/ACH', '1 USD = 93']) has(html, part);
   equal(/CA\$|Canadian/.test(plain(html)), false);
 });
 test('Nigeria is warned about a US account, not a Canadian one', () => {

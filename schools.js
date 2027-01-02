@@ -41,7 +41,7 @@ export function searchSchools(schools, words) {
 }
 
 export function wireRule(accepted, fee) {
-  if (accepted === null) return 'Not stated by the school';
+  if (accepted === null) return 'Not stated';
   if (accepted && fee) return `Accepted, with a ${cad(fee.charge)} charge`;
   return accepted ? 'Accepted' : 'Not accepted';
 }

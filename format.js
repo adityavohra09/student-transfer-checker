@@ -27,6 +27,12 @@ export function percent(share) {
   return `${(share * 100).toFixed(2)}%`;
 }
 
+// 'Wise' becomes "Wise's". A long name that ends with its initials goes by those: "(CBG)" becomes "CBG's".
+export function possessive(name) {
+  const short = { 'State Bank of India': 'SBI' }[name] ?? name.match(/\(([A-Z]{2,})\)$/)?.[1] ?? name;
+  return `${short}'${short.endsWith('s') ? '' : 's'}`;
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // '2026-12-31' becomes 'Dec 31, 2026'

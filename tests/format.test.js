@@ -1,5 +1,5 @@
 import { test, equal, finish } from './check.js';
-import { cad, exampleTotal, home, percent, day, number, rate, shortDay } from '../format.js';
+import { cad, exampleTotal, home, percent, day, number, rate, shortDay, possessive } from '../format.js';
 
 test('Canadian dollars are labelled and rounded to the dollar', () => equal(cad(1234.6), 'CA$1,235'));
 test('small Canadian amounts keep cents', () => equal(cad(12.345), 'CA$12.35'));
@@ -20,5 +20,9 @@ test('percent keeps one or two useful digits', () => equal([percent(0.0312), per
 test('dates do not shift with the time zone', () => equal(day('2026-12-31'), 'Dec 31, 2026'));
 
 test('rates show five digits at any size', () => equal([rate(2.547279), rate(18069.11)], ['2.5473', '18,069']));
+
+test('a name gets its apostrophe, and long names use their initials', () => {
+  equal(['Wise', 'BNP Paribas', 'State Bank of India', 'Diamond Trust Bank (DTB)', 'ICBC (Asia)'].map(possessive), ["Wise's", "BNP Paribas'", "SBI's", "DTB's", "ICBC (Asia)'s"]);
+});
 
 finish('format');
