@@ -59,6 +59,8 @@ test('the worked example uses a real price, or is left out', () => {
   const live = { quotes: { INR: { Wise: { points: [{ cad: 10000, total: 653158, mid: 64.5519, date: '2027-01-01' }] } } } };
   has(workedExample(live), 'Example: CA$10,000 from India with Wise on Jan 1, 2027', 'INR 6,53,158', 'INR 6,45,519', '1.18%', '(amount × real rate)');
   equal(workedExample({ quotes: {} }), '');
+  const close = { quotes: { INR: { Wise: { points: [{ cad: 10000, total: 656350.4, mid: 64.86766, date: '2027-01-01' }] } } } };
+  has(workedExample(close), 'INR 6,56,350', 'INR 6,48,677', 'INR 7,673'); // the lines add up, as in the details
 });
 
 finish('tabs');

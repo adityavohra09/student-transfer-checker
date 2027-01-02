@@ -111,7 +111,7 @@ export function receiptAnswer({ quote, amount, currency, reference, cost, firstD
       <dt>${cad(amount)} at the real rate</dt><dd>${home(real, currency)}</dd>
       <dt>You paid, through ${escapeHtml(quote.provider)}</dt><dd>${home(quote.total, currency)}</dd>
       <dt>Date</dt><dd>${when}</dd>
-      ${kind === 'bad' ? `<dt class="strong">Hidden cost</dt><dd class="strong">${home(quote.total - real, currency)} (${cad(cost.extraCad)})</dd>` : ''}
+      ${kind === 'bad' ? `<dt class="strong">Hidden cost</dt><dd class="strong">${home(Math.round(quote.total) - Math.round(real), currency)} (${cad(cost.extraCad)})</dd>` : ''}
     </dl>
     <p class="next">${advice}</p>
     <p class="hint">The hidden cost includes any fees. Mid-market rate for ${day(reference.date)}: 1 CAD = ${rate(reference.mid)} ${currency} (${link(reference.source.url, reference.source.name)}). Our reference rates are daily, so a rate from a different time of day can differ slightly.</p>`);

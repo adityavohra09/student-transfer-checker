@@ -26,8 +26,8 @@ export function workedExample(live) {
     <dl class="facts">
       <dt>You pay, fees included</dt><dd>${home(point.total, 'INR')}</dd>
       <dt>At the real rate</dt><dd>${home(real, 'INR')}</dd>
-      <dt class="strong">Hidden cost</dt><dd class="strong">${home(point.total - real, 'INR')} = ${percent(cost.markup)}</dd>
+      <dt class="strong">Hidden cost</dt><dd class="strong">${home(Math.round(point.total) - Math.round(real), 'INR')} = ${percent(cost.markup)}</dd>
     </dl>
-    <p class="hint">Hidden markup = what you pay ÷ (amount × real rate) − 1</p>
+    <p class="hint">Hidden markup = what you pay ÷ (amount × real rate)&nbsp;−&nbsp;1</p>
   </div>`;
 }

@@ -40,6 +40,10 @@ I'm a first-year business + computer science student. I want this built, not tau
 - The full spec is `design/DESIGN.md`, with screenshots and mock-ups in `design/reference/`. Read it before changing how anything looks.
 - White and electric blue, light mode only, system fonts only. Coral is only for the wordmark and the icon. All colours and motion settings are at the top of `style.css`.
 - The design never hides information: everything about a route is in its card (`ui/route-card.js`). A new warning that changes whether a route is usable also needs a short line in `flags()` in `ui/route-row.js`.
+- Spacing and text sizes come from two fixed scales in the spec. `tests/test_design.py` fails on any other value. `docs/audit.md` is the January 2027 audit.
+- A new home currency that groups digits in lakhs goes in `LAKHS` in `format.js`.
+- `ui/preview.js` is the grey "What you'll see" panel. `ui/rows.js` makes whole form rows pressable and adds commas to typed amounts (`data-money`).
+- `images/` holds the share picture and the phone icon. When the domain changes, update the canonical and `og:` addresses in `index.html`.
 - `globe.js` and `data/land-dots.json` are the globe on the home page. `ui/globe.js` connects it, with one line from every country `listedCorridors()` gives. **A new country needs a line in `ORIGIN_POINTS` in `globe.js`**, or it has no arc (`tests/globe.test.js` fails). `data/land-dots.json` only changes if the map itself does.
 
 ## The United States section

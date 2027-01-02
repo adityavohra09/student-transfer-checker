@@ -71,6 +71,15 @@ class Design(unittest.TestCase):
         sizes = set(re.findall(r"font-size: (?:min\(|clamp\()?(\d+)px", STYLE)) | set(re.findall(r"font: (\d+)px", STYLE))
         self.assertLessEqual(sizes, {"13", "15", "17", "22", "28", "34", "48", "60", "52", "64", "26", "30"})
 
+    def test_sharing_details_are_in_the_page(self):
+        page = (ROOT / "index.html").read_text()
+        home = "https://adityavohra09.github.io/student-transfer-checker/"
+        self.assertIn(f'<link rel="canonical" href="{home}">', page)
+        self.assertIn(f'<meta property="og:image" content="{home}images/share.png">', page)
+        for picture in re.findall(r'images/[\w-]+\.png', page):
+            self.assertTrue((ROOT / picture).exists(), picture)
+        self.assertRegex((ROOT / ".github/workflows/site.yml").read_text(), r"cp -r .*\bimages\b.* _site/")
+
     def test_light_mode_no_web_fonts_and_no_transition_all(self):
         page = (ROOT / "index.html").read_text()
         for banned in ("prefers-color-scheme", "@import", "@font-face", "transition: all"):

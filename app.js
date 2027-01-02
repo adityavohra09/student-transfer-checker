@@ -48,4 +48,6 @@ try {
 } catch (error) {
   console.error(error);
   document.getElementById('load-error').hidden = false;
+} finally {
+  document.documentElement.classList.remove('opening', 'filling'); // see index.html
 }

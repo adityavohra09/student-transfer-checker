@@ -2,6 +2,7 @@
 import { byId, escapeHtml, link } from '../html.js';
 import { findSchool, readSchoolLink, searchSchools, wireRule } from '../schools.js';
 import { state, setState, onChange } from '../state.js';
+import { showTitle } from './views.js';
 
 const CHEVRON = '<svg class="icon" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg>';
 const cell = (label, value, style = '') => `<span class="${style}"><span class="lbl">${label}: </span>${escapeHtml(value)}</span>`;
@@ -56,7 +57,6 @@ function setupSchoolList({ schools, usSchools }) {
 }
 
 export function setupSchoolPages({ schools, usSchools }) {
-  const title = document.title;
   const heading = byId('page-heading').textContent;
   const all = [...schools, ...usSchools];
 
@@ -66,7 +66,7 @@ export function setupSchoolPages({ schools, usSchools }) {
     const school = findSchool(all, state.schoolId);
     byId('page-heading').textContent = school ? `Paying ${school.name} from abroad.` : heading;
     byId('home').classList.toggle('linked', Boolean(school)); // on a phone, go straight to the form
-    document.title = school ? `${school.name}: true cost of paying from abroad | Clorne` : title;
+    showTitle(school?.name ?? '');
     byId('school').value = state.schoolId;
     if (school) byId('no-school').hidden = true;
     // Keep the address in step with the search, without adding to the back button.

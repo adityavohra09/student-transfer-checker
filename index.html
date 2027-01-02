@@ -10,9 +10,17 @@
   <meta property="og:title" content="Clorne: the true cost of paying tuition from abroad">
   <meta property="og:description" content="See the true cost of paying Canadian or US university tuition from abroad: the fee you can see and the exchange-rate markup you can't.">
   <meta property="og:url" content="https://adityavohra09.github.io/student-transfer-checker/">
+  <meta property="og:image" content="https://adityavohra09.github.io/student-transfer-checker/images/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Clorne. Pay tuition from anywhere. Skip the hidden markup.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://adityavohra09.github.io/student-transfer-checker/">
+  <link rel="apple-touch-icon" href="images/icon-180.png">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff6f61'/><text x='16' y='23.5' font-size='21' font-family='-apple-system,system-ui,sans-serif' font-weight='700' text-anchor='middle' fill='white'>C</text></svg>">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js" onerror="document.getElementById('load-error').hidden = false"></script>
+  <script>if (location.hash.length > 1) document.documentElement.classList.add('opening');</script>
+  <script type="module" src="app.js" onerror="document.documentElement.classList.remove('opening', 'filling'); document.getElementById('load-error').hidden = false"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the main content</a>
@@ -315,6 +323,16 @@
     </section>
     </div>
   </main>
+  <script>
+    // Opens the right page for a link such as #about or #laurier before the rest loads, so nothing jumps. ui/views.js takes over.
+    if (location.hash.length > 1) {
+      const part = document.getElementById(location.hash.slice(1));
+      const tab = part && part.closest('.tab-page');
+      if (tab) { document.getElementById('search').hidden = true; tab.hidden = false; }
+      else document.getElementById('home').classList.add('linked');
+      document.documentElement.classList.replace('opening', 'filling');
+    }
+  </script>
 
   <footer class="site-footer">
     <div class="wrap">

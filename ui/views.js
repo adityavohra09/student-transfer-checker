@@ -4,10 +4,36 @@ import { byId } from '../html.js';
 
 export const TABS = ['receipt', 'methods', 'year', 'schools', 'about'];
 
+const HOME_TITLE = 'Clorne: the true cost of paying tuition from abroad'; // the same as in index.html
+const TITLES = {
+  receipt: 'Check your tuition payment receipt | Clorne',
+  methods: 'Bank transfer or credit card for tuition? | Clorne',
+  year: 'Your full-year money map | Clorne',
+  schools: 'Tuition payment rules by school | Clorne',
+  about: 'How Clorne works out the true cost',
+};
+
+export function pageTitle(view, schoolName) {
+  return TITLES[view] ?? (schoolName ? `${schoolName}: true cost of paying from abroad | Clorne` : HOME_TITLE);
+}
+
+// The view an address opens. tabOf finds the tab that holds a part of the page, such as #about-sum.
+export function viewOf(hash, tabOf = (id) => byId(id)?.closest('.tab-page')?.id) {
+  return TABS.includes(hash) ? hash : (hash && tabOf(hash)) || 'search';
+}
+
+const hashNow = () => location.hash.slice(1);
+
+let school = '';
+export function showTitle(schoolName = school) {
+  school = schoolName;
+  document.title = pageTitle(viewOf(hashNow()), school);
+}
+
 export function setupViews() {
   const show = () => {
-    const hash = location.hash.slice(1);
-    const current = TABS.includes(hash) ? hash : 'search';
+    const current = viewOf(hashNow());
+    showTitle();
     for (const id of ['search', ...TABS]) byId(id).hidden = id !== current;
     document.querySelectorAll('.tabs a').forEach((tab) => {
       if (tab.dataset.view !== current) {
@@ -22,8 +48,10 @@ export function setupViews() {
   };
   window.addEventListener('hashchange', () => {
     const current = show();
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    if (current !== 'search') byId(`${current}-title`).focus({ preventScroll: true });
+    const section = current !== 'search' && current !== hashNow() && byId(hashNow());
+    if (section) section.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+    if (current !== 'search') (section || byId(`${current}-title`)).focus({ preventScroll: true });
   });
   show();
 }

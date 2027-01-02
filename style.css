@@ -38,7 +38,8 @@
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--header) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html:has(#details[open]) { overflow: hidden; } /* the page behind the details stays still */
-html.opening main, html.opening footer { visibility: hidden; } /* a link to a tab or a school: shown once it is ready, so nothing jumps */
+/* A page opened by a link: the parts that wait for data, and what is below them, show once they are in place, so nothing jumps */
+html.opening main, html.filling :is(footer, .hero h1, #trust, #school-list, .school-head, .columns-2, #example, #example ~ *, .tab-main section ~ section) { visibility: hidden; }
 body {
   margin: 0;
   background: var(--bg);
