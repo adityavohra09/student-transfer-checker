@@ -5,7 +5,7 @@ import { todayIso } from '../dates.js';
 import { rateOn } from '../rates.js';
 import { findCorridor } from '../corridors.js';
 import { forDestination } from '../destinations.js';
-import { filterRoutes, groupRoutes, onlyPortals, sortRoutes } from '../routes.js';
+import { filterRoutes, groupRoutes, portalsOnlyNote, sortRoutes } from '../routes.js';
 import { findSchool } from '../schools.js';
 import { state, setState, onChange } from '../state.js';
 import { dotStrip } from '../strip.js';
@@ -158,10 +158,11 @@ function showStrip() {
 
 // Above the results, for a country where the school's portal is all we could price.
 function showOnlyPortals(data) {
-  const { code, country, ownAccountWarning = '' } = findCorridor(state.corridor);
+  const corridor = findCorridor(state.corridor);
+  const note = portalsOnlyNote(data, corridor, todayIso());
   const box = byId('only-portals');
-  box.hidden = !onlyPortals(data, code, todayIso());
-  box.textContent = `We haven't priced other routes from ${country} yet. ${forDestination(ownAccountWarning, state.dest)}`.trim();
+  box.hidden = !note;
+  box.textContent = `${note} ${forDestination(corridor.ownAccountWarning ?? '', state.dest)}`.trim();
 }
 
 function showCountryNote() {

@@ -1,5 +1,5 @@
 import { test, equal, near, finish } from './check.js';
-import { groupRoutes, schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline, listedCorridors, onlyPortals } from '../routes.js';
+import { groupRoutes, schoolTotal, priceAt, findRoutes, sortRoutes, filterRoutes, bestSaving, headline, listedCorridors, portalsOnlyNote } from '../routes.js';
 
 const today = '2026-12-31';
 const rates = { sources: { x: { name: 'X', url: 'https://x' } }, days: { '2026-12-31': { source: 'x', INR: 65, NGN: 965, USD: 0.5 } } };
@@ -185,7 +185,11 @@ test('a country with a portal price from the last 60 days is listed too', () => 
   equal(codes('2027-02-28'), ['NGN']);
 });
 test('a country with no other priced route says so', () => {
-  equal([onlyPortals({ providers, live }, 'KES', today), onlyPortals({ providers, live }, 'INR', today)], [true, false]);
+  const note = (code, country, extra = []) => portalsOnlyNote({ providers: { ...providers, providers: [...providers.providers, ...extra] }, live }, { code, country }, today);
+  equal(note('INR', 'India'), '');
+  equal(note('KES', 'Kenya'), "We haven't priced other routes from Kenya yet.");
+  const noFee = { ...providers.providers[0], currency: 'KES', name: 'Bank without a fee', fee: null };
+  equal(note('KES', 'Kenya', [noFee]), 'We have no complete price for other routes from Kenya yet, because the banks below don\'t publish their full fee.');
 });
 test('the cheapest card says why it is cheaper', () => {
   equal(named(routes(), 'Wise').why, "Wise charges 0.77% over the real rate. Your school's portal charges 3.00%.");

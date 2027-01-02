@@ -105,6 +105,25 @@ class Data(unittest.TestCase):
             self.assertNotIn(name, {p["name"] for p in data["providers"]})
             self.assertEqual([n["dest"] for n in data["noPrice"] if n["name"] == name], ["all"])
 
+    def test_moroccan_banks_have_no_price_because_their_rates_are_for_banknotes(self):
+        data = load("providers.json")
+        self.assertNotIn("MAD", {p["currency"] for p in data["providers"]})
+        [gap] = [n for n in data["noPrice"] if n["currency"] == "MAD"]
+        self.assertEqual(gap["dest"], "all")
+        self.assertIn("banknotes", gap["why"])
+
+    def test_bangladeshi_banks_use_their_student_file_rate_and_have_no_guessed_fee(self):
+        banks = [p for p in load("providers.json")["providers"] if p["currency"] == "BDT"]
+        self.assertEqual([b["name"] for b in banks], ["Eastern Bank (EBL)", "Prime Bank"])
+        for bank in banks:
+            self.assertIsNone(bank["fee"])
+            for price in (bank["markup"], bank["usd"]):
+                self.assertIn("student file", price["sourceName"])
+                self.assertIn("fee", price["note"])
+                self.assertEqual(price["midRate"], load("rates.json")["days" if price is bank["markup"] else "usdDays"][price["midDate"]]["BDT"])
+                self.assertTrue(price["noteSource"]["source"].startswith("https://"))
+                date.fromisoformat(price["noteSource"]["checked"])
+
     def test_columbia_takes_echeck(self):
         columbia = next(s for s in load("us-schools.json")["schools"] if s["id"] == "columbia")
         self.assertEqual((columbia["usBankPayment"], columbia["source"]), (True, "https://sfs.columbia.edu/content/make-online-payment"))

@@ -2879,6 +2879,96 @@
         "reported": true,
         "note": "Rate reported by Masarif, not by the company itself. Lari only publishes a starting fee, AED 10, so we leave its fee out."
       }
+    },
+    {
+      "currency": "BDT",
+      "name": "Eastern Bank (EBL)",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers who have a student file.",
+        "sourceName": "Eastern Bank student file rates, December 30, 2026",
+        "source": "https://www.ebl.com.bd/assets/other/exchange/Exchange_Rate_30_December_2026.pdf",
+        "checked": "2027-01-02"
+      },
+      "markup": {
+        "value": 0.0083,
+        "bankRate": 87.8204,
+        "midRate": 87.0977,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Eastern Bank student file rates, December 30, 2026",
+        "source": "https://www.ebl.com.bd/assets/other/exchange/Exchange_Rate_30_December_2026.pdf",
+        "checked": "2027-01-02",
+        "note": "This rate is for customers with a student file. Eastern Bank says its transfer fee is in its price list, but we couldn't find the one for personal customers, so we leave the fee out. Opening a student file costs BDT 8,625 and renewing it costs BDT 7,475, VAT included.",
+        "noteSource": {
+          "sourceName": "Eastern Bank student file page",
+          "source": "https://ebl.com.bd/student-banking/EBL-Student-File-Services",
+          "checked": "2027-01-02"
+        }
+      },
+      "usd": {
+        "value": 0.0014,
+        "bankRate": 125.75,
+        "midRate": 125.572,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Eastern Bank student file rates, December 30, 2026",
+        "source": "https://www.ebl.com.bd/assets/other/exchange/Exchange_Rate_30_December_2026.pdf",
+        "checked": "2027-01-02",
+        "note": "This rate is for customers with a student file. Eastern Bank says its transfer fee is in its price list, but we couldn't find the one for personal customers, so we leave the fee out. Opening a student file costs BDT 8,625 and renewing it costs BDT 7,475, VAT included.",
+        "noteSource": {
+          "sourceName": "Eastern Bank student file page",
+          "source": "https://ebl.com.bd/student-banking/EBL-Student-File-Services",
+          "checked": "2027-01-02"
+        }
+      },
+      "fee": null
+    },
+    {
+      "currency": "BDT",
+      "name": "Prime Bank",
+      "type": "bank",
+      "availableToResidents": {
+        "value": true,
+        "note": "A bank in this country, quoting its own customers who have a student file.",
+        "sourceName": "Prime Bank student file rates, December 30, 2026",
+        "source": "https://primebank.com.bd/assets/foreign-exchange/1798607837-Rate%20Sheet%2030%20Dec%202026.pdf",
+        "checked": "2027-01-02"
+      },
+      "markup": {
+        "value": 0.0288,
+        "bankRate": 89.6102,
+        "midRate": 87.0977,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Prime Bank student file rates, December 30, 2026",
+        "source": "https://primebank.com.bd/assets/foreign-exchange/1798607837-Rate%20Sheet%2030%20Dec%202026.pdf",
+        "checked": "2027-01-02",
+        "note": "This rate is for customers with a student file. Prime Bank only publishes part of its transfer fee: up to BDT 500, plus a SWIFT charge of at least BDT 300 and the other banks' charges \"at actual\", plus 15% VAT. So we leave the fee out. Opening a student file costs BDT 6,000 plus VAT.",
+        "noteSource": {
+          "sourceName": "Prime Bank price list, July to December 2026",
+          "source": "https://primebank.com.bd/assets/schedule-charge/sub/files/1783100859_Individual-Account-Conventional.pdf",
+          "checked": "2027-01-02"
+        }
+      },
+      "usd": {
+        "value": 0.0014,
+        "bankRate": 125.75,
+        "midRate": 125.572,
+        "midDate": "2026-12-30",
+        "midSource": "currency-api",
+        "sourceName": "Prime Bank student file rates, December 30, 2026",
+        "source": "https://primebank.com.bd/assets/foreign-exchange/1798607837-Rate%20Sheet%2030%20Dec%202026.pdf",
+        "checked": "2027-01-02",
+        "note": "This rate is for customers with a student file. Prime Bank only publishes part of its transfer fee: up to BDT 500, plus a SWIFT charge of at least BDT 300 and the other banks' charges \"at actual\", plus 15% VAT. So we leave the fee out. Opening a student file costs BDT 6,000 plus VAT.",
+        "noteSource": {
+          "sourceName": "Prime Bank price list, July to December 2026",
+          "source": "https://primebank.com.bd/assets/schedule-charge/sub/files/1783100859_Individual-Account-Conventional.pdf",
+          "checked": "2027-01-02"
+        }
+      },
+      "fee": null
     }
   ],
   "noPrice": [
@@ -3073,10 +3163,11 @@
     },
     {
       "currency": "BDT",
-      "name": "Eastern Bank (EBL)",
-      "why": "The only bank with a current rate: 87.8204 for student files on December 30, 2026. We found no fee schedule for it and no second bank.",
-      "source": "https://www.ebl.com.bd/assets/other/exchange/Exchange_Rate_30_December_2026.pdf",
-      "checked": "2026-12-31"
+      "name": "City Bank",
+      "why": "It publishes a student file rate and a price list, but its site blocked us from opening them, so we couldn't check either.",
+      "source": "https://www.citybankplc.com/",
+      "checked": "2027-01-02",
+      "dest": "all"
     },
     {
       "currency": "BRL",
@@ -3102,9 +3193,10 @@
     {
       "currency": "MAD",
       "name": "Morocco: Banque Populaire and Attijariwafa",
-      "why": "We found rates (7.342 and about 7.41 dirhams) but no transfer fees.",
-      "source": "https://bpnet.gbp.ma/Public/FinaServices/ExchangeRate",
-      "checked": "2026-12-31"
+      "why": "The rates we found are for banknotes, not for bank transfers. Attijariwafa's page says so, and a Moroccan rate site says the same about Banque Populaire's. Ask your bank for its transfer rate.",
+      "source": "https://attijarinet.attijariwafa.com/particulier/public/coursdevise",
+      "checked": "2027-01-02",
+      "dest": "all"
     },
     {
       "currency": "DZD",

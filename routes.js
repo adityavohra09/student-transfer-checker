@@ -86,9 +86,13 @@ export function listedCorridors({ providers, live, portals, dest = 'CAD' }, toda
   });
 }
 
-// True for a country that is only listed because of its portal prices.
-export function onlyPortals(data, code, today) {
-  return !otherPrices(data, code, today).length;
+// What to say about a country that is only listed because of its portal prices. Empty for every other country.
+export function portalsOnlyNote(data, { code, country }, today) {
+  const others = otherPrices(data, code, today);
+  if (others.some((price) => price.feeKnown)) return '';
+  return others.length
+    ? `We have no complete price for other routes from ${country} yet, because the banks below don't publish their full fee.`
+    : `We haven't priced other routes from ${country} yet.`;
 }
 
 function livePrices({ corridor, cad, live, providers, today }) {
@@ -122,7 +126,7 @@ function publishedPrices({ school, corridor, cad, rates, providers, today }, ref
     return {
       ...price, name: p.name, method: p.type, feeKnown: Boolean(p.fee), mid: reference.mid,
       priceType: p.markup.reported ? 'estimate' : 'published', sourceName: p.markup.sourceName, source: p.markup.source, checked: p.markup.checked,
-      note: [p.markup.note, p.fee?.note].filter(Boolean).join(' '),
+      note: [p.markup.note, p.fee?.note].filter(Boolean).join(' '), noteSource: p.markup.noteSource,
       days: days && { min: days.min, max: days.max }, daysSources: days ? [days] : [],
     };
   });

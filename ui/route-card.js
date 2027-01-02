@@ -193,7 +193,7 @@ export function routeCard(route, currency) {
     <details>
       <summary>How this route works</summary>
       <ol>${route.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
-      ${route.note ? `<p>${escapeHtml(route.note)}</p>` : ''}
+      ${route.note ? `<p>${escapeHtml(route.note)}${route.noteSource ? ` ${link(route.noteSource.source, route.noteSource.sourceName)}, checked ${day(route.noteSource.checked)}.` : ''}</p>` : ''}
       ${daySource ? `<p class="hint">Delivery time from ${daySource}.${elsewhere ? " Your school's may differ." : ''}</p>` : ''}
       <p class="hint">Real rate used: 1 ${route.dest} = ${rate(route.mid)} ${currency} on ${route.mid === mid ? `${day(date)}. Source: ${link(rateSource.url, rateSource.name)}` : `${day(route.checked)}, from the same quote`}.</p>
     </details>

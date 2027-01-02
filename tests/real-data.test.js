@@ -3,6 +3,7 @@ import { test, equal, finish } from './check.js';
 import { dataFor } from '../destinations.js';
 import { readSchoolLink } from '../schools.js';
 import { findRoutes, headline, listedCorridors } from '../routes.js';
+import { routeCard } from '../ui/route-card.js';
 import schools from '../data/schools.json' with { type: 'json' };
 import usSchools from '../data/us-schools.json' with { type: 'json' };
 import rates from '../data/rates.json' with { type: 'json' };
@@ -57,6 +58,24 @@ test('common school names open the right school', () => {
   const all = [...data.schools, ...data.usSchools];
   const expected = { ottawa: 'uottawa', calgary: 'ucalgary', toronto: 'uoft', uoft: 'uoft', alberta: 'ualberta', manitoba: 'umanitoba', montreal: 'umontreal', victoria: 'uvic', sask: 'usask', laurier: 'laurier', uiuc: 'illinois', penn: 'upenn' };
   for (const [name, id] of Object.entries(expected)) equal([name, readSchoolLink(all, `#${name}`, () => false).school?.id], [name, id]);
+});
+
+test('Bangladeshi banks show a rate without a fee, so they never win or claim a saving', () => {
+  for (const [dest, id] of [['CAD', 'laurier'], ['USD', 'nyu']]) {
+    const banks = search(dest, id, 'BDT').filter((r) => r.kind !== 'school');
+    equal([...new Set(banks.map((r) => r.name))].sort(), ['Eastern Bank (EBL)', 'Prime Bank']);
+    equal(banks.every((r) => r.total !== null && !r.feeKnown && !r.badges.includes('Cheapest')), true);
+    equal(banks.filter((r) => routeCard(r, 'BDT').includes('class="save"')).map((r) => r.name), []);
+    equal(headline(search(dest, id, 'BDT')).startsWith('Save'), false);
+  }
+});
+test('Bangladesh and Morocco are still listed for their portal prices only', () => {
+  const noPortals = { quotes: [], notOffered: [] };
+  for (const dest of ['CAD', 'USD']) {
+    const view = dataFor(data, dest);
+    const codes = (v) => listedCorridors(v, today).map((c) => c.code).filter((c) => ['BDT', 'MAD'].includes(c));
+    equal([codes(view), codes({ ...view, portals: noPortals })], [['BDT', 'MAD'], []]);
+  }
 });
 
 finish('real-data');
