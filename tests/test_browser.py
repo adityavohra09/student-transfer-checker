@@ -90,6 +90,109 @@ class Page(unittest.TestCase):
             self.assertLessEqual(text, room)
         self.assertLess(self.page.run("return document.querySelector('#columns').clientHeight"), 44)
 
+    def combo(self, select):
+        """What one dropdown shows now: [its text, the chosen value, open or not, the rows, the highlighted row]."""
+        return self.page.run(f"""const field = document.querySelector('#{select}-combo');
+            const box = document.querySelector('#picker[open]') ?? document.querySelector('#combo-panel:not([hidden])');
+            return [field.value, document.querySelector('#{select}').value, Boolean(box) && !box.matches('#picker:not(.on)'),
+              box ? [...box.querySelectorAll('[role=option]')].map((row) => row.getAttribute('aria-label')) : [],
+              box?.querySelector('[role=option].on')?.getAttribute('aria-label') ?? null];""")
+
+    def tap(self, selector):
+        x, y = self.page.run(f"""const e = document.querySelector("{selector}"); const r = e.getBoundingClientRect();
+            return [r.left + r.width / 2, r.top + r.height / 2];""")
+        for kind in ("mousePressed", "mouseReleased"):
+            self.page.send("Input.dispatchMouseEvent", type=kind, x=x, y=y, button="left", clickCount=1)
+
+    def test_a_dropdown_works_with_the_keyboard(self):
+        self.page.open()
+        self.page.run("document.querySelector('#corridor-combo').focus(); window.changes = 0; document.querySelector('#corridor').addEventListener('change', () => { window.changes += 1; })")
+        self.assertFalse(self.combo("corridor")[2])  # passing by with Tab opens nothing
+        self.page.key("ArrowDown")
+        text, value, is_open, rows, active = self.combo("corridor")
+        self.assertEqual([text, value, is_open, active], ["", "", True, rows[0]])
+        self.assertGreater(len(rows), 15)
+        self.page.key("End")
+        self.assertEqual(self.combo("corridor")[4], rows[-1])
+        self.page.key("ArrowDown")
+        self.assertEqual(self.combo("corridor")[4], rows[0])
+        self.page.key("Home")
+        self.page.type("nr")
+        self.assertEqual(self.combo("corridor")[3:], [["India, INR"], "India, INR"])
+        about = self.page.run("""const f = document.querySelector('#corridor-combo'); const row = document.getElementById(f.getAttribute('aria-activedescendant'));
+            return [f.getAttribute('role'), f.ariaExpanded, document.getElementById(f.getAttribute('aria-controls')).getAttribute('role'), row.getAttribute('aria-label'), row.ariaPosInSet, row.ariaSetSize, f.labels[0].textContent]""")
+        self.assertEqual(about, ["combobox", "true", "listbox", "India, INR", "1", "1", "Paying from"])
+        self.page.key("Enter", "\r")
+        self.assertEqual(self.combo("corridor")[:3], ["India", "INR", False])
+        self.assertEqual(self.page.run("return [window.changes, document.activeElement.id, document.querySelector('#results').hidden]"), [1, "corridor-combo", True])
+        self.page.key("ArrowDown")
+        self.page.type("zz")
+        self.page.key("Escape")
+        self.assertEqual(self.combo("corridor")[:3], ["India", "INR", False])
+        self.assertEqual(self.page.run("return document.activeElement.id"), "corridor-combo")
+
+    def test_a_dropdown_works_with_the_mouse(self):
+        self.page.open("#methods")
+        self.tap("#card-school-combo")
+        self.page.type("montreal")
+        self.assertIn("Université de Montréal, QC", self.combo("card-school")[3])
+        self.tap("#combo-panel [aria-label='Université de Montréal, QC']")
+        self.assertEqual(self.combo("card-school")[:3], ["Université de Montréal", "umontreal", False])
+        self.assertIn("Montréal", self.page.run("return document.querySelector('#methods-result').textContent"))
+        self.tap("#card-school-combo")
+        self.assertEqual(self.combo("card-school")[4], "Université de Montréal, QC")
+        self.tap("#methods-title")
+        self.assertEqual(self.combo("card-school")[:3], ["Université de Montréal", "umontreal", False])
+
+    def test_the_panel_is_never_under_the_header_or_off_the_screen(self):
+        for height in (500, 800):
+            for block in ("start", "center", "end"):
+                self.page.open("#laurier", height=height)
+                self.page.run(f"document.querySelector('#school-combo').scrollIntoView({{ block: '{block}' }})")
+                self.page.run("const f = document.querySelector('#school-combo'); f.focus({ preventScroll: true }); f.click()")
+                top, bottom, field, header = self.page.run("""const r = document.querySelector('#combo-panel').getBoundingClientRect();
+                    const f = document.querySelector('#school-combo').closest('.field').getBoundingClientRect();
+                    return [r.top, r.bottom, [f.top, f.bottom], document.querySelector('.site-header').getBoundingClientRect().bottom];""")
+                self.assertGreater(top, header, f"{height} {block}")
+                self.assertLess(bottom, height, f"{height} {block}")
+                self.assertTrue(top > field[1] or bottom < field[0], f"{height} {block}")
+
+    def test_a_dropdown_says_when_nothing_matches(self):
+        self.page.open()
+        self.tap("#school-combo")
+        self.page.type("xyz")
+        self.assertEqual(self.page.run("return document.querySelector('#combo-panel [role=status]').textContent"), "No school matches 'xyz'. See every school")
+        self.page.key("Tab")
+        self.page.key("Enter", "\r")
+        self.page.wait("!document.querySelector('#schools').hidden")
+        self.assertFalse(self.combo("school")[2])
+
+    def test_a_phone_opens_a_sheet_with_the_search_box_at_the_top(self):
+        self.page.open(width=375, height=700)
+        self.page.run("document.querySelector('#school-combo').scrollIntoView({ block: 'center' })")
+        self.tap("#school-combo")
+        self.page.wait("document.querySelector('#picker.on')?.getBoundingClientRect().top < 100")
+        self.assertEqual(self.page.run("return document.activeElement.closest('dialog')?.id"), "picker")
+        self.assertLess(self.page.run("return document.activeElement.getBoundingClientRect().bottom"), 220)
+        self.page.type("uoft")
+        self.assertEqual(self.combo("school")[3], ["University of Toronto, ON"])
+        self.tap("#picker [role=option]")
+        self.page.wait("!document.querySelector('#picker').open")
+        self.assertEqual(self.combo("school")[:3], ["University of Toronto", "uoft", False])
+        self.assertEqual(self.page.run("return document.activeElement.id"), "school-combo")
+
+    def test_the_dropdowns_follow_links_the_country_switch_and_errors(self):
+        self.page.open("#laurier")
+        self.assertEqual(self.combo("school")[:2], ["Wilfrid Laurier University", "laurier"])
+        self.page.run("document.querySelector('.go').click(); await new Promise((done) => setTimeout(done))")
+        self.assertEqual(self.page.run("const f = document.activeElement; return [f.id, f.getAttribute('aria-invalid')]"), ["corridor-combo", "true"])
+        self.page.run("document.querySelector('[name=dest][value=USD]').click()")
+        self.assertEqual(self.combo("school")[:2], ["", ""])
+        self.tap("#school-combo")
+        self.page.type("harvard")
+        self.assertEqual(self.combo("school")[3], ["Harvard University, MA"])
+        self.assertEqual(self.page.run("return ['corridor', 'school', 'receipt-currency', 'receipt-provider', 'card-school'].filter((id) => !document.querySelector(`#${id}-combo`))"), [])
+
     def test_nothing_is_wider_than_the_screen(self):
         for width in (320, 375, 768, 800, 850, 900, 1000, 1280):
             for page in ("", "#receipt", "#about"):

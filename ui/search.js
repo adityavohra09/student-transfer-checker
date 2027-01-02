@@ -2,7 +2,7 @@
 import { track } from '../analytics.js';
 import { DESTINATIONS } from '../destinations.js';
 import { findCorridor } from '../corridors.js';
-import { byId, escapeHtml, link } from '../html.js';
+import { byId, link } from '../html.js';
 import { findSchool, linkStep } from '../schools.js';
 import { PRESETS, presetHint, presetsFor } from '../presets.js';
 import { parseAmount } from '../math.js';
@@ -12,6 +12,7 @@ import { home, day, money, rate } from '../format.js';
 import { examples } from '../quotes.js';
 import { findRoutes, listedCorridors, referenceRate, schoolTotal } from '../routes.js';
 import { state, setState, onChange } from '../state.js';
+import { SEE_SCHOOLS, countryOption, schoolOption, setupCombobox } from './combobox.js';
 import { TABS } from './views.js';
 
 // views: the data for each destination, as { CAD, USD }. Gives back showSchool, which school links use.
@@ -27,12 +28,12 @@ export function setupSearch(views) {
     const { dest, schools } = view();
     const country = fields.corridor.value || state.corridor;
     fields.corridor.innerHTML = '<option value="">Choose country</option>' + listedCorridors(view(), todayIso())
-      .map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`)
+      .map(countryOption)
       .join('');
     if ([...fields.corridor.options].some((option) => option.value === country)) fields.corridor.value = country;
     fields.school.innerHTML = '<option value="">Choose school</option>' + [...schools]
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
+      .map(schoolOption)
       .join('');
     form.querySelectorAll('[data-dest]').forEach((span) => { span.textContent = dest; });
     byId('amount-sign').textContent = money(0, dest).slice(0, 3);
@@ -41,6 +42,8 @@ export function setupSearch(views) {
     choosePreset(dest === 'USD' && preset === 'gic' ? 'custom' : preset);
   };
   showDestination();
+  setupCombobox(fields.corridor, { noun: 'country' });
+  setupCombobox(fields.school, { noun: 'school', more: SEE_SCHOOLS });
 
   // How wide the amount is for its font size, from a hidden copy of it. style.css sizes the field with this.
   const copy = document.body.appendChild(Object.assign(document.createElement('span'), { className: 'amount-copy', ariaHidden: 'true' }));

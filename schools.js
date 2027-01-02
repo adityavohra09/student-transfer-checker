@@ -30,7 +30,8 @@ export function linkStep({ entry, step, hasResults }) {
   return entry?.results ? 'results' : step;
 }
 
-const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Lower case, without accents.
+export const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Finds schools by name, short name, common name (the aliases), province or state.
 export function searchSchools(schools, words) {

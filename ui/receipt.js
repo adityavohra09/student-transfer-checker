@@ -11,6 +11,7 @@ import { extraCost } from '../strip.js';
 import { state, onChange } from '../state.js';
 import { todayIso } from '../dates.js';
 import { examples } from '../quotes.js';
+import { countryOption, setupCombobox } from './combobox.js';
 import { preview, usNote } from './preview.js';
 import { field, providerField, fillProviders, showErrors, clearErrorsOnInput, readQuote } from './quote-fields.js';
 
@@ -19,7 +20,7 @@ export function setupReceipt(data) {
   const form = byId('receipt-form');
   byId('receipt-fields').innerHTML = [
     `<div class="field wide"><label for="receipt-currency">Paid from</label>
-      <select id="receipt-currency" name="currency" aria-describedby="receipt-currency-error"><option value="">Choose country</option>${listedCorridors(data, todayIso()).map((c) => `<option value="${c.code}">${c.country} (${c.code})</option>`).join('')}</select>
+      <select id="receipt-currency" name="currency" aria-describedby="receipt-currency-error"><option value="">Choose country</option>${listedCorridors(data, todayIso()).map(countryOption).join('')}</select>
       <p id="receipt-currency-error" class="error"></p></div>`,
     providerField('receipt', 'Paid through'),
     field({ prefix: 'receipt', name: 'total', label: 'Total you paid, fees included<span id="receipt-code"></span>', attributes: 'inputmode="decimal" data-money' }),
@@ -29,6 +30,8 @@ export function setupReceipt(data) {
   ].join('');
   fillProviders(form, null);
   clearErrorsOnInput(form);
+  setupCombobox(form.elements.currency, { noun: 'country' });
+  setupCombobox(form.elements.provider, { noun: 'provider' });
 
   const currency = form.elements.currency;
   const showCode = () => {

@@ -5,6 +5,7 @@ import { cad, percent, day } from '../format.js';
 import { parseAmount } from '../math.js';
 import { findSchool } from '../schools.js';
 import { state, onChange } from '../state.js';
+import { SEE_SCHOOLS, schoolOption, setupCombobox } from './combobox.js';
 import { preview, usNote } from './preview.js';
 
 const OTHERS = ['laurier', 'mcmaster', 'concordia']; // shown under the answer, to compare card rules
@@ -12,7 +13,8 @@ const OTHERS = ['laurier', 'mcmaster', 'concordia']; // shown under the answer, 
 export function setupMethods({ schools, lastChecked }) {
   const fields = { school: byId('card-school'), amount: byId('card-amount'), fee: byId('foreign-fee') };
   fields.school.innerHTML = '<option value="">Choose school</option>' + [...schools].sort((a, b) => a.name.localeCompare(b.name))
-    .map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+    .map(schoolOption).join('');
+  setupCombobox(fields.school, { noun: 'school', more: SEE_SCHOOLS });
 
   const setError = (name, id, message) => {
     fields[name].setAttribute('aria-invalid', String(Boolean(message)));

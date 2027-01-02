@@ -4,10 +4,11 @@ import { tidyAmount } from '../quotes.js';
 export function setupRows() {
   document.addEventListener('click', ({ target }) => {
     const row = target.closest('.group .field');
-    if (!row || target.closest('input, select, a')) return;
-    const field = row.querySelector('input, select');
+    if (!row || target.closest('input, a')) return;
+    const field = row.querySelector('input');
     field.focus();
-    if (!field.matches('select, [type=date], [type=time]')) return;
+    if (field.matches('[role=combobox]')) return field.click(); // opens its list, see combobox.js
+    if (!field.matches('[type=date], [type=time]')) return;
     try { field.showPicker(); } catch { /* an older browser: the field has the focus, which is enough */ }
   });
   // data-money on a field is the currency of its amount. Runs first, so the other listeners see the tidy amount.

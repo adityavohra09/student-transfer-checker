@@ -37,7 +37,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--header) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html:has(#details[open]) { overflow: hidden; } /* the page behind the details stays still */
+html:has(#details[open], #picker[open]) { overflow: hidden; } /* the page behind the details stays still */
 /* A page opened by a link: the parts that wait for data, and what is below them, show once they are in place, so nothing jumps */
 html.opening main, html.filling :is(footer, .hero h1, #trust, #school-list, .school-head, .columns-2, #example, #example ~ *, .tab-main section ~ section) { visibility: hidden; }
 body {
@@ -102,12 +102,13 @@ button, .pill { font: inherit; color: inherit; cursor: pointer; }
 .group .field:focus-within { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 16px; }
 .group input, .group select { width: 100%; min-width: 0; min-height: 44px; padding: 0 16px 0 0; border: 0; outline: none; background: none; font: inherit; color: var(--label); text-align: right; font-variant-numeric: tabular-nums; }
 .group input::placeholder, .find-box input::placeholder { color: var(--sec); opacity: 1; }
-.group select { cursor: pointer; }
 .group select:has([value=""]:checked) { color: var(--sec); }
-.group select, .due-box {
+.due-box {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15' fill='none' stroke='%238a8a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 6 6-6 6'/%3E%3C/svg%3E") no-repeat right 16px center;
 }
-.group select { appearance: none; -webkit-appearance: none; padding-right: 37px; text-align-last: right; text-overflow: ellipsis; }
+.group select, .group .combo { appearance: none; -webkit-appearance: none; padding-right: 37px; text-align-last: right; text-overflow: ellipsis; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%238a8a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 5.5 3.5-4 3.5 4M1.5 10.5l3.5 4 3.5-4'/%3E%3C/svg%3E") no-repeat right 16px center; }
+.group .combo[aria-expanded=true] { cursor: text; }
+.group .combo-source { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
 .group [aria-invalid=true] { color: var(--bad); }
 /* A date row: the whole row opens the picker, and an empty one says what to do. */
 .due-box { position: relative; display: block; }
@@ -266,12 +267,29 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
 .note.good { background: var(--good-bg); color: var(--accent-text); }
 .share { margin-top: 24px; }
 
+/* A list you can type in (ui/combobox.js): a panel under its field on a laptop, a sheet on a phone */
+#combo-panel { position: absolute; z-index: 5; display: flex; flex-direction: column; max-height: 360px; border: 1px solid var(--sep); border-radius: 12px; background: var(--bg); box-shadow: 0 8px 32px rgba(17, 17, 17, .14); overflow: hidden; transform-origin: top; animation: combo-in 150ms var(--press); }
+#combo-panel.above { transform-origin: bottom; }
+#combo-panel[hidden] { display: none; }
+@keyframes combo-in { from { opacity: 0; transform: scale(.98); } }
+.combo-list { position: relative; flex: 1; min-height: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; }
+.combo-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 8px; line-height: 1.3; cursor: pointer; }
+.combo-row.on { background: var(--card); }
+.combo-row > span:first-child { flex: 1; min-width: 0; }
+.note-text { color: var(--sec); }
+.combo-row > .icon, .combo-row > i { flex: none; width: 18px; height: 18px; color: var(--accent-text); stroke-width: 2.6; }
+.combo-group { padding: 12px 12px 4px; font-size: 13px; color: var(--sec); }
+.combo-none:not(:empty) { padding: 16px; }
+#picker { height: 92dvh; }
+#picker h2 { margin: 0; padding: 16px 64px 4px 16px; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
+#picker .find-box { flex: none; margin: 8px 16px; max-width: none; }
+
 /* Details: a sheet from the bottom on a phone, a panel from the right on a laptop */
-#details { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; margin: 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--bg); color: inherit; overflow: hidden; transform: translateY(100%); transition: transform 400ms var(--drawer); }
-#details[open] { display: flex; flex-direction: column; }
-#details.on { transform: none; transition-duration: 500ms; }
-#details::backdrop { background: rgba(0, 0, 0, .4); opacity: 0; transition: opacity 200ms ease; }
-#details.on::backdrop { opacity: 1; }
+#details, #picker { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; margin: 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--bg); color: inherit; overflow: hidden; transform: translateY(100%); transition: transform 400ms var(--drawer); }
+#details[open], #picker[open] { display: flex; flex-direction: column; }
+#details.on, #picker.on { transform: none; transition-duration: 500ms; }
+#details::backdrop, #picker::backdrop { background: rgba(0, 0, 0, .4); opacity: 0; transition: opacity 200ms ease; }
+#details.on::backdrop, #picker.on::backdrop { opacity: 1; }
 .grab { flex: none; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--sep); }
 .close { position: absolute; top: 16px; right: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
 .close span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--card); color: var(--sec); }
@@ -523,6 +541,7 @@ legend { padding: 0; font-size: 15px; color: var(--sec); }
   .lift { transition: box-shadow 200ms ease-out; }
   .rise { animation: none; }
   .seg .thumb, .dot i { transition: none; }
-  #details, #details.on { transform: none; opacity: 0; transition: opacity 200ms ease; }
-  #details.on { opacity: 1; }
+  #combo-panel { animation: none; }
+  #details, #details.on, #picker, #picker.on { transform: none; opacity: 0; transition: opacity 200ms ease; }
+  #details.on, #picker.on { opacity: 1; }
 }
