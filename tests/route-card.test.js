@@ -95,4 +95,14 @@ test('a portal above 10% on every option explains the gap with official rates', 
   equal([at(0.13, 0.4), at(0.05, 0.14), at(0.1)], [true, false, false]);
 });
 
+test('the lines of the breakdown add up to the total, to the last rupee', () => {
+  const amount = (text) => Number(text.replace(/[^\d]/g, ''));
+  for (const total of [658350.4, 658350.6, 663000.49, 701234.5]) for (const fee of [null, 7673.7]) {
+    const html = routeCard(cards({ quote: { total, fee } }).find((r) => r.kind === 'school'), 'INR');
+    const lines = [...html.split('Where the money goes')[1].split('</dl>')[0].matchAll(/<dd>(.*?)<\/dd>/g)].map((m) => amount(m[1]));
+    const sum = lines.pop();
+    equal([total, fee, lines.reduce((a, b) => a + b, 0)], [total, fee, sum]);
+  }
+});
+
 finish('route-card');

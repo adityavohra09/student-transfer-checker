@@ -78,7 +78,7 @@ function portalOptions({ options, cad: amount, dest, costs }) {
     const when = checked ? `<span class="sub">Checked ${day(checked)}</span>` : '';
     return `<div><dt>${escapeHtml(name)}${when}</dt><dd>${escapeHtml(extra)}</dd></div>`;
   });
-  return `<div class="breakdown"><h4>Ways to pay on this portal</h4><dl class="costs options">${rows.join('')}</dl></div>`;
+  return `<div class="breakdown"><h3>Ways to pay on this portal</h3><dl class="costs options">${rows.join('')}</dl></div>`;
 }
 
 const HIGH_MARKUP = 0.1;
@@ -108,18 +108,32 @@ function costLine({ name, amount, sourceName, source: url, note }, currency, ext
 }
 
 // Whole numbers only. A price can sit a hair under our mid-market rate, which is not a negative cost.
-function markupLine(name, amount, currency) {
-  const better = Math.round(amount) < 0 ? '<span class="sub">Slightly better than the mid-market rate</span>' : '';
-  return `<div><dt>${name}${better}</dt><dd>${home(Math.max(Math.round(amount), 0), currency)}</dd></div>`;
+function markupLine(name, amount, currency, raw) {
+  const better = Math.round(raw) < 0 ? '<span class="sub">Slightly better than the mid-market rate</span>' : '';
+  return `<div><dt>${name}${better}</dt><dd>${home(amount, currency)}</dd></div>`;
+}
+
+// Rounding each line can leave the list a rupee or two away from its total. The markup takes the difference, or the
+// biggest fee if there is no markup. A real gap (a price under the mid-market rate) is left alone: the card explains it.
+function wholeLines({ markup, fees, taxes }, value, total) {
+  const round = (lines) => lines.map((line) => ({ ...line, amount: Math.round(line.amount) }));
+  const whole = { markup: Math.max(Math.round(markup), 0), fees: fees && round(fees), taxes: round(taxes) };
+  const all = [...(whole.fees ?? []), ...whole.taxes];
+  const gap = Math.round(total) - all.reduce((sum, line) => sum + line.amount, Math.round(value) + whole.markup);
+  if (Math.abs(gap) > all.length + 2) return whole;
+  const biggest = [...(whole.fees ?? [])].sort((a, b) => b.amount - a.amount)[0];
+  if (whole.markup + gap > 0 && whole.markup) whole.markup += gap;
+  else if (biggest?.amount + gap > 0) biggest.amount += gap;
+  return whole;
 }
 
 // Mid-market value + markup + fees + taxes = what you pay.
 function breakdown(route, currency) {
-  const { markup, fees, taxes } = route.costs;
+  const { markup, fees, taxes } = wholeLines(route.costs, route.cad * route.mid, route.total);
   const missing = route.feeKnown ? '' : `<div class="missing"><dt>${route.chargedIn ? `Your bank's cost of buying ${route.chargedIn}` : 'Its own sending fee'}</dt><dd>${route.chargedIn ? 'Not included' : 'Not published'}</dd></div>`;
   const lines = [
     costLine({ name: `${money(route.cad, route.dest)} at the mid-market rate`, amount: route.cad * route.mid }, currency),
-    markupLine(fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', markup, currency),
+    markupLine(fees ? 'Exchange-rate markup' : 'Exchange-rate markup and fees', markup, currency, route.costs.markup),
     ...(fees ?? []).map((line) => costLine({ ...line, note: line.cad || line.usd ? '' : undefined }, currency, range(line, route.dest))),
     missing,
     ...taxes.map((line) => costLine(line, currency)),
@@ -130,7 +144,7 @@ function breakdown(route, currency) {
     ? `<p class="upfront"><strong>Also collected: ${home(upfront.amount, currency)} ${escapeHtml(upfront.name)}.</strong> Not part of the total. ${escapeHtml(upfront.note)} ${link(upfront.source, upfront.sourceName)}</p>`
     : '';
   const maybe = route.maybeTaxes.map((tax) => `<p class="upfront"><strong>May be added: about ${home(tax.amount, currency)} ${escapeHtml(tax.name)}.</strong> Not included above. ${escapeHtml(tax.note)} ${link(tax.source, tax.sourceName)}</p>`);
-  return `<div class="breakdown"><h4>Where the money goes</h4><dl class="costs">${lines.join('')}</dl>${maybe.join('')}${later}</div>`;
+  return `<div class="breakdown"><h3>Where the money goes</h3><dl class="costs">${lines.join('')}</dl>${maybe.join('')}${later}</div>`;
 }
 
 export function routeCard(route, currency) {
@@ -149,9 +163,9 @@ export function routeCard(route, currency) {
   return `<article class="card ${route.kind === 'school' ? 'own' : ''} ${route.badges.includes('Cheapest') ? 'cheapest' : ''}" aria-labelledby="${id}">
     <div class="card-head">
       <p class="method">${kindOf(route)}</p>
-      <h3 id="${id}">${escapeHtml(route.name)}</h3>
-      <p class="tags">${[...good, priceTag(route)].map(tag).join('')}</p>
+      <h2 id="${id}">${escapeHtml(route.name)}</h2>
     </div>
+    <p class="tags">${[...good, priceTag(route)].map(tag).join('')}</p>
     ${known ? `<div class="card-price">
       <p class="total"><span class="total-label">${route.feeKnown ? 'You pay in total' : `You pay, before ${route.chargedIn ? 'the cost of buying ' + route.chargedIn : 'its own fee'}`}</span> ${home(route.total, currency)}</p>
       ${route.options ? `<p class="hint">${route.chargedIn ? 'Paying by' : 'With its cheapest option'}: ${escapeHtml(optionName(route.options[0]))}</p>` : ''}

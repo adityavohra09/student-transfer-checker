@@ -35,10 +35,13 @@ class Accessibility(unittest.TestCase):
     def test_page_structure(self):
         page = (ROOT / "index.html").read_text()
         self.assertIn('<html lang="en">', page)
-        self.assertEqual(page.count("<h1"), 1)
+        views = re.split(r'<(?:section|div) id="(home|results|methods|receipt|year|schools|about)"', page)
+        for name, part in zip(views[1::2], views[2::2]):
+            self.assertEqual(part.count("<h1"), 1, name)  # one page is shown at a time, each with its own main heading
         self.assertNotIn("<!-- slot", page)
         ids = re.findall(r'\sid="([^"]+)"', page)
         self.assertEqual(len(ids), len(set(ids)))
+        ids.append("school-info-title")  # comes with the school's rules, from ui/school-card.js
         for target in re.findall(r'(?:for|aria-labelledby)="([^"]+)"', page):
             self.assertIn(target, ids)
 

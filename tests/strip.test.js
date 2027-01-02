@@ -3,6 +3,9 @@ import { dotStrip, extraCost, roundedMax } from '../strip.js';
 import { summary } from '../summary.js';
 import { dataFor } from '../destinations.js';
 import { findRoutes, headline, listedCorridors } from '../routes.js';
+import { escapeHtml } from '../html.js';
+import { home } from '../format.js';
+import { kindOf, priceTag, routeCard } from '../ui/route-card.js';
 import { routeRow } from '../ui/route-row.js';
 import schools from '../data/schools.json' with { type: 'json' };
 import usSchools from '../data/us-schools.json' with { type: 'json' };
@@ -98,6 +101,25 @@ test('each row of the list shows the price, its label and anything to watch out 
   equal(/\+US\$\d+ .*INR [\d,]+/.test(rowOf((r) => r.name === 'Convera')), true);
   equal(rowOf((r) => !r.feeKnown).includes('before its own fee'), true);
   for (const [, routes] of everySearch) for (const r of routes) equal(/undefined|null|NaN/.test(routeRow(r, 'INR')), false);
+});
+
+const words = (r, today) => routeRow(r, 'INR', '', today).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const wiseRow = { key: 'w', name: 'Wise', method: 'app', kind: 'own-account', priceType: 'daily', checked: '2027-01-01', arrival: { latest: '2027-01-08' }, total: 656350, feeKnown: true, cad: 10000, markup: 0.0118, dest: 'CAD', badges: [] };
+test('a row says everything in one short line, and drops the year when it is this year', () => {
+  equal(words(wiseRow, '2027-01-02').includes('Wise Transfer app · Jan 1 · by Jan 8 +CA$118 INR 6,56,350'), true);
+  equal(words({ ...wiseRow, method: 'bank', priceType: 'published', checked: '2026-12-31' }, '2027-01-02').includes('Bank · Dec 31 · by Jan 8'), true);
+});
+test('a short row still says when a price is an estimate, a quote or unfinished', () => {
+  for (const priceType of ['estimate', 'elsewhere', 'measured']) equal(words({ ...wiseRow, priceType }, '2027-01-02').includes('· Estimate ·'), true);
+  equal(words({ ...wiseRow, priceType: 'yours', checked: null }, '2027-01-02').includes('· Your quote ·'), true);
+  equal(words({ ...wiseRow, feeKnown: false, chargedIn: 'USD' }, '2027-01-02').includes('Before the cost of buying USD'), true);
+});
+test('every row has its full wording in the details', () => {
+  for (const [, routes] of everySearch) for (const r of routes) {
+    const details = routeCard(r, 'INR');
+    for (const full of [escapeHtml(kindOf(r)).replaceAll('&#39;', "'"), priceTag(r)[0]]) equal([r.name, details.replaceAll('&#39;', "'").includes(full)], [r.name, true]);
+    if (r.total !== null) equal([r.name, details.includes(home(r.total, 'INR'))], [r.name, true]);
+  }
 });
 
 finish('strip');

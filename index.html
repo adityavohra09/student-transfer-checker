@@ -40,13 +40,14 @@
         </div>
 
         <div class="stage"><canvas id="globe" role="img" aria-label="Globe with lines from every country we cover arriving in Toronto."></canvas></div>
+        <div class="sheet">
         <div class="caps" id="caps">
           <div class="fact"><div class="lift">Students pay <span id="caps-country">Canadian</span> tuition from all over the world.<small>We cover <span id="caps-count">many</span> countries today, and more as prices come in.</small></div></div>
-          <div class="fact"><div class="lift">Every route hides an exchange-rate markup.<small>School portals, banks and apps all add one, on top of their fees.</small></div></div>
+          <div class="fact"><div class="lift">Every route hides an <span class="nowrap">exchange-rate</span> markup.<small>School portals, banks and apps all add one, on top of their fees.</small></div></div>
           <div class="fact"><div class="lift">We price them all, side by side.<small>Markup, fees and taxes counted, so you see the real total.</small></div></div>
         </div>
 
-        <section class="search-box lift" aria-labelledby="form-title">
+        <section id="search-box" class="search-box lift" aria-labelledby="form-title">
           <h2 id="form-title" tabindex="-1">Compare your routes</h2>
           <form id="search-form" class="search" novalidate>
             <fieldset>
@@ -99,8 +100,8 @@
               </div>
               <p class="hint">India collects 2% tax upfront (TCS) above ₹10 lakh a year, but not on an education loan.</p>
             </fieldset>
-            <details id="quote-row" class="group quote-row">
-              <summary class="cell press"><span>Add your portal's quote</span><span class="optional">Optional</span><svg class="icon" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg></summary>
+            <details id="quote-row" class="group more">
+              <summary class="cell press"><span>Add your portal's quote</span><span class="value">Optional</span><svg class="icon" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg></summary>
               <fieldset id="quote-box" class="quote">
                 <legend>Have your own quote? Enter it for an exact comparison. <span class="optional">(optional)</span></legend>
                 <div class="seg">
@@ -130,9 +131,14 @@
             </details>
             <button type="submit" class="go pill press" disabled>Compare every route <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <p id="reference" class="hint reference"></p>
-            <p id="corridor-note" class="hint">Some countries aren't listed yet. For some, banks don't publish the exchange rates and fees we need, so we can't compare them fairly. For others, sanctions mean school payment partners can't accept payments. If your country isn't listed, contact your school's student accounts office.</p>
+            <details class="why-not">
+              <summary>Why isn't my country listed?</summary>
+              <p id="corridor-note" class="hint">Some countries aren't listed yet. For some, banks don't publish the exchange rates and fees we need, so we can't compare them fairly. For others, sanctions mean school payment partners can't accept payments. If your country isn't listed, contact your school's student accounts office.</p>
+            </details>
           </form>
         </section>
+
+        <section id="school-info" class="panel-note" aria-labelledby="school-info-title" hidden></section>
 
         <div class="trust" id="trust">
           <div class="group">
@@ -140,6 +146,7 @@
             <p class="cell"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>No sign-up. We never ask for names, student IDs or bank details.</p>
             <p class="cell"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Free and independent. We never move your money.</p>
           </div>
+        </div>
         </div>
       </div>
 
@@ -149,14 +156,16 @@
             <button id="edit-search" type="button" class="edit press"><svg class="icon" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Edit search</button>
             <p id="results-summary"></p>
             <p id="kicker" class="kicker"></p>
-            <h2 id="results-title" tabindex="-1"></h2>
+            <h1 id="results-title" tabindex="-1"></h1>
             <div id="answer"></div>
             <div id="strip" class="group strip-box lift"></div>
           </div>
           <div class="routes rise" style="--i: 2">
+            <details id="school-rules" class="group more"></details>
             <form id="result-bar" aria-label="Sort and filter">
               <div class="routes-head">
-                <h3>Every route</h3>
+                <h2>Every route</h2>
+                <span id="result-count" role="status"></span>
                 <div id="method-seg" class="seg" role="group" aria-label="Show">
                   <span class="thumb" aria-hidden="true"></span>
                   <label><input type="radio" name="method" value="all" checked><span>All</span></label>
@@ -173,7 +182,6 @@
                   <option value="method">Method</option>
                 </select></label>
                 <label><input type="checkbox" name="inTime"> Arrives in time</label>
-                <span id="result-count" role="status"></span>
               </div>
             </form>
             <p id="only-portals" class="note" hidden></p>
@@ -183,14 +191,13 @@
             <div id="gaps" class="panel-note" hidden></div>
           </div>
         </section>
-        <div id="school-info" class="panel-note" hidden></div>
         <p class="share"><button id="share" type="button" class="quiet press">Share this page</button> <span id="share-status" class="hint" role="status"></span></p>
       </div>
     </div>
 
     <div class="wrap">
     <section id="methods" class="tab-page" aria-labelledby="methods-title" hidden>
-      <h2 id="methods-title" tabindex="-1">Bank transfer or credit card?</h2>
+      <h1 id="methods-title" tabindex="-1">Bank transfer or credit card?</h1>
       <p class="lead">Schools that take credit cards often add a percentage fee, and a card from outside Canada can add another on top. Paying a bill from a Canadian bank account avoids both.</p>
       <div class="columns-2">
         <div>
@@ -216,7 +223,7 @@
       </div>
     </section>
     <section id="receipt" class="tab-page" aria-labelledby="receipt-title" hidden>
-      <h2 id="receipt-title" tabindex="-1">Already paid? Check your receipt.</h2>
+      <h1 id="receipt-title" tabindex="-1">Already paid? Check your receipt.</h1>
       <p class="lead">Enter what you paid and what arrived. We compare it with the mid-market rate on the day you paid.</p>
       <div class="columns-2">
         <form id="receipt-form" novalidate>
@@ -227,7 +234,7 @@
       </div>
     </section>
     <section id="year" class="tab-page" aria-labelledby="year-title" hidden>
-      <h2 id="year-title" tabindex="-1">Your full-year money map</h2>
+      <h1 id="year-title" tabindex="-1">Your full-year money map</h1>
       <p class="lead">Tuition is only part of what you send. Add up the year to see how much a small percentage takes in total.</p>
       <div class="columns-2">
         <form id="year-form" novalidate>
@@ -237,7 +244,7 @@
       </div>
     </section>
     <section id="schools" class="tab-page" aria-labelledby="schools-title" hidden>
-      <h2 id="schools-title" tabindex="-1">Payment rules by school</h2>
+      <h1 id="schools-title" tabindex="-1">Payment rules by school</h1>
       <p class="lead">Pick a school to see its official payment channels and check a quote. Each school has its own link you can share.</p>
       <form id="school-finder">
         <div class="seg school-seg" role="group" aria-label="Country">
@@ -266,15 +273,15 @@
         <a href="#about-privacy">Your privacy</a>
       </nav>
       <div class="tab-main">
-        <h2 id="about-title" tabindex="-1">How it works</h2>
+        <h1 id="about-title" tabindex="-1">How it works</h1>
         <p class="lead">How we work out the true cost of every route, and where each number comes from.</p>
         <section aria-labelledby="about-rate">
-          <h3 id="about-rate" tabindex="-1">The real rate</h3>
+          <h2 id="about-rate" tabindex="-1">The real rate</h2>
           <p>The <strong>mid-market rate</strong> is the midpoint between what banks buy and sell a currency for. It is the rate you see on search engines, and the fairest yardstick there is. We compare every total, fees included, with what the same Canadian or US dollars would cost at the mid-market rate. Anything above that is the true cost of the transfer.</p>
           <div id="example"></div>
         </section>
         <section aria-labelledby="about-prices">
-          <h3 id="about-prices" tabindex="-1">Where the prices come from</h3>
+          <h2 id="about-prices" tabindex="-1">Where the prices come from</h2>
           <dl class="group terms">
             <div><dt>Live</dt><dd>A real price fetched today. From the next day it says <strong>Price from [date]</strong>, and after 30 days we drop it.</dd></div>
             <div><dt>Bank's published rate (indicative)</dt><dd>Today's mid-market rate, plus the markup in the bank's own published exchange rate, plus its published fee. The bank can change its rate before you send.</dd></div>
@@ -287,21 +294,21 @@
           <p>We only list a provider if we could confirm that people living in that country can send with it.</p>
         </section>
         <section aria-labelledby="about-sum">
-          <h3 id="about-sum" tabindex="-1">What we add up</h3>
+          <h2 id="about-sum" tabindex="-1">What we add up</h2>
           <p>For a bank wire to your own Canadian account: the exchange-rate markup, the bank's sending fee, a typical US$25 taken by banks in the middle, a typical CA$15 your Canadian bank charges to receive it, and taxes such as Nepal's 3% Education Service Fee. Every route gets the same taxes, including your school's portal. When we can't tell whether every route charges a tax (India's GST, the Philippines' stamp tax), we leave it out of every total and show it as "may be added". The two typical amounts are marked on each card with their range and source. Live prices already include the service's own fee.</p>
           <p>The main alternative to your school's payment service is to send money with a transfer app or bank wire to <strong>your own Canadian bank account</strong>, then pay the school as an online banking bill payment. Every Canadian school listed here accepts bill payment from a Canadian bank.</p>
         </section>
         <section aria-labelledby="about-us">
-          <h3 id="about-us" tabindex="-1">If you study in the United States</h3>
+          <h2 id="about-us" tabindex="-1">If you study in the United States</h2>
           <p>It works the same way in US dollars. The main alternative is to send money to <strong>your own US bank account</strong>, then pay your school by eCheck/ACH. We have confirmed that only some US schools accept this. For the others, the card asks you to check first, and we never call that route "Cheapest". For a bank wire we add a typical US$15 that US banks charge to receive it. The receipt, card and full-year tools are for Canada only.</p>
           <p id="savings" class="note good" hidden></p>
         </section>
         <section aria-labelledby="about-scams">
-          <h3 id="about-scams" tabindex="-1">Watch out for "tuition discounts"</h3>
+          <h2 id="about-scams" tabindex="-1">Watch out for "tuition discounts"</h2>
           <p class="note">If an agent or stranger offers to pay your tuition for less than you owe, don't take it. Schools flag these offers as scams: the payment is often made with a stolen card and later reversed, and you still owe the tuition. Only use your school's official channels or your own bank account.</p>
         </section>
         <section aria-labelledby="about-privacy">
-          <h3 id="about-privacy" tabindex="-1">Your privacy</h3>
+          <h2 id="about-privacy" tabindex="-1">Your privacy</h2>
           <p>The numbers you type stay in this browser tab and disappear when you close it. <span id="privacy-analytics">This site has no analytics or cookies.</span></p>
         </section>
       </div>

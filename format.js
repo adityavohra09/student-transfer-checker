@@ -35,8 +35,11 @@ export function day(isoDate) {
   return `${MONTHS[month - 1]} ${date}, ${year}`;
 }
 
-// Like day(), without the year when it is this year.
-export const shortDay = (isoDate, today) => (isoDate.slice(0, 4) === today.slice(0, 4) ? day(isoDate).split(',')[0] : day(isoDate));
+// Like day(), without the year when it is this year or less than about six months away.
+export function shortDay(isoDate, today) {
+  const near = Math.abs(new Date(isoDate) - new Date(today)) < 180 * 86400000;
+  return near || isoDate.slice(0, 4) === today.slice(0, 4) ? day(isoDate).split(',')[0] : day(isoDate);
+}
 
 // Exchange rates need more digits when they are small (AED) than when they are large (VND).
 export function rate(value) {

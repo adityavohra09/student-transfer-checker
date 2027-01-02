@@ -10,7 +10,10 @@ test('India, Nepal and Bangladesh group digits in lakhs, every other currency in
   for (const code of ['PKR', 'CNY', 'VND', 'KRW', 'EUR', 'AED', 'USD', 'NGN']) equal(home(1234567, code), `${code} 1,234,567`);
   equal([home(12.5, 'INR'), number(99999, 'INR'), number(100000, 'INR')], ['INR 12.5', '99,999', '1,00,000']);
 });
-test('a short date drops the year only when it is this year', () => equal([shortDay('2027-01-08', '2027-01-02'), shortDay('2026-12-31', '2027-01-02')], ['Jan 8', 'Dec 31, 2026']));
+test('a short date drops the year when it is this year, or so near that it is obvious', () => {
+  equal([shortDay('2027-01-08', '2027-01-02'), shortDay('2026-12-31', '2027-01-02'), shortDay('2027-01-05', '2026-12-30')], ['Jan 8', 'Dec 31', 'Jan 5']);
+  equal(shortDay('2026-05-01', '2027-01-02'), 'May 1, 2026');
+});
 test('an example total is a round number in the right currency', () => equal([exampleTotal(66.34, 'INR'), exampleTotal(18069, 'VND'), exampleTotal(0.62, 'EUR')], ['6,63,000', '181,000,000', '6,200']));
 test('a tiny negative amount is shown as zero, without a minus sign', () => equal([home(-0.0004, 'INR'), home(-120, 'INR')], ['INR 0', 'INR -120']));
 test('percent keeps one or two useful digits', () => equal([percent(0.0312), percent(-0.004)], ['3.12%', '-0.40%']));

@@ -47,10 +47,20 @@ export function setupGlobe(views) {
   else window.addEventListener('load', start, { once: true });
 }
 
-// The part of the page whose scrolling turns the globe: the headline and the three cards on a phone,
-// the whole left column on a laptop.
+// How far to scroll for the whole animation, always less than one screen. On a phone it ends as the globe reaches
+// the top, before the white sheet covers it. On a laptop it ends when the bottom of the form comes into view.
+export function globeDistance({ isLaptop, heroHeight, formBottom, screen, canScroll }) {
+  const wanted = isLaptop ? Math.max(formBottom + 32 - screen, 160) : heroHeight + 24;
+  return Math.max(0, Math.min(wanted, screen * 0.9, canScroll));
+}
+
 function trackBox() {
-  const { top } = byId('hero').getBoundingClientRect();
-  const last = matchMedia('(min-width: 768px)').matches ? byId('trust') : byId('caps');
-  return { top, height: last.getBoundingClientRect().bottom - top };
+  const distance = globeDistance({
+    isLaptop: matchMedia('(min-width: 768px)').matches,
+    heroHeight: byId('hero').offsetHeight,
+    formBottom: byId('search-box').getBoundingClientRect().bottom + scrollY,
+    screen: innerHeight,
+    canScroll: document.documentElement.scrollHeight - innerHeight,
+  });
+  return { top: -scrollY, height: innerHeight + distance };
 }

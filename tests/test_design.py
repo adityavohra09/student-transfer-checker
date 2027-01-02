@@ -48,6 +48,29 @@ class Design(unittest.TestCase):
         for name in ("index.html", "README.md", "CLAUDE.md"):
             self.assertNotRegex((ROOT / name).read_text(), "Student Transfer Cost Checker|SaveMyTuition")
 
+    def test_spacing_uses_one_scale(self):
+        scale = {0, 4, 8, 12, 16, 24, 32, 48, 64}
+        kept = {
+            "2px": "the thin frame around a segmented control, from DESIGN.md",
+            "1px": "hidden text for screen readers",
+            "37px": "room for the chevron at the end of a picker",
+            "20px": "the size of a checkbox",
+            "44px": "the smallest touch target", "52px": "a row or the main button",
+            "18px": "an icon", "-9px": "half a dot, so it sits on its value",
+            "80px": "where a link stops below the name at the top of the details",
+        }
+        css = re.sub(r"/\*.*?\*/", "", STYLE, flags=re.S)
+        for prop, value in re.findall(r"[\s{;](margin[\w-]*|padding[\w-]*|gap|column-gap|row-gap|min-height): ([^;}]+)", css):
+            plain = re.sub(r"(?:calc|max|min|env)\((?:[^()]|\([^()]*\))*\)", "", value)
+            for number in re.findall(r"-?[\d.]+(?:px|r?em)?", plain):
+                if number in kept:
+                    continue
+                self.assertIn(number.removesuffix("px").lstrip("-"), {str(n) for n in scale}, f"{prop}: {value}")
+
+    def test_text_uses_one_scale(self):
+        sizes = set(re.findall(r"font-size: (?:min\(|clamp\()?(\d+)px", STYLE)) | set(re.findall(r"font: (\d+)px", STYLE))
+        self.assertLessEqual(sizes, {"13", "15", "17", "22", "28", "34", "48", "60", "52", "64", "26", "30"})
+
     def test_light_mode_no_web_fonts_and_no_transition_all(self):
         page = (ROOT / "index.html").read_text()
         for banned in ("prefers-color-scheme", "@import", "@font-face", "transition: all"):

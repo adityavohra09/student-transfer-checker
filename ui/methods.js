@@ -70,5 +70,5 @@ export function cardAnswer(school, amount, foreignFee, lastChecked) {
 function otherSchools(schools, chosen) {
   const rows = OTHERS.map((id) => findSchool(schools, id)).filter((s) => s && s !== chosen)
     .map((s) => `<div class="cell"><span>${escapeHtml(s.name)}</span><span class="empty">${escapeHtml(s.canadianCreditCard)}</span></div>`);
-  return `<h3 class="list-heading">Credit cards at other schools</h3><div class="group">${rows.join('')}</div>`;
+  return `<h2 class="list-heading">Credit cards at other schools</h2><div class="group">${rows.join('')}</div>`;
 }

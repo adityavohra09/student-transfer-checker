@@ -48,7 +48,7 @@ export function setupSearch(views) {
     byId('quote-total-box').hidden = fields.quoteType.value !== 'total';
     byId('quote-rate-box').hidden = fields.quoteType.value !== 'rate';
     form.querySelectorAll('[data-currency]').forEach((span) => { span.textContent = code || 'your currency'; });
-    form.querySelector('.amount').style.setProperty('--chars', Math.max(fields.amount.value.length, 3));
+    form.querySelector('.amount').style.setProperty('--chars', Math.max(fields.amount.value.replace(/[^,.]/g, '').length * 0.5 + fields.amount.value.replace(/[,.]/g, '').length, 2));
     form.querySelector('.due-box').classList.toggle('unset', !fields.due.value);
     byId('reference').innerHTML = referenceText(data, code, parseAmount(fields.amount.value));
   };

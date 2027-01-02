@@ -13,7 +13,7 @@ import { summary } from '../summary.js';
 import { closeDetails, openDetails, setupDetails } from './details.js';
 import { slug } from './route-card.js';
 import { routeRow } from './route-row.js';
-import { schoolCard } from './school-card.js';
+import { schoolCard, schoolRow } from './school-card.js';
 
 // views: the data for each destination, as { CAD, USD }.
 export function setupResults({ lastChecked }, views) {
@@ -25,7 +25,7 @@ export function setupResults({ lastChecked }, views) {
     const role = (route) => strip?.dots.find((dot) => dot.key === route.key)?.role;
     byId('result-count').textContent = `${chosen.length} of ${state.routes.length} ${state.routes.length === 1 ? 'option' : 'options'}`;
     byId('cards').innerHTML = chosen.length
-      ? groupRoutes(sortRoutes(chosen, bar.elements.sort.value)).map(({ heading, routes }) => (heading ? `<h4 class="list-heading">${heading}</h4>` : '')
+      ? groupRoutes(sortRoutes(chosen, bar.elements.sort.value)).map(({ heading, routes }) => (heading ? `<h3 class="list-heading">${heading}</h3>` : '')
         + `<ul class="group route-list">${routes.map((route) => `<li class="row-item">${routeRow(route, state.corridor, role(route))}</li>`).join('')}</ul>`).join('')
       : '<p class="empty">No option matches these filters. Clear a filter to see more.</p>';
     byId('strip').querySelectorAll('.dot').forEach((dot) => dot.classList.toggle('off', !chosen.some((route) => route.key === dot.dataset.key)));
@@ -58,11 +58,17 @@ export function setupResults({ lastChecked }, views) {
   bar.addEventListener('change', showList);
   bar.addEventListener('submit', (event) => event.preventDefault());
 
+  let shownSchool = null;
   const show = () => {
     const data = views[state.dest];
     const school = findSchool(data.schools, state.schoolId);
     byId('school-info').hidden = !school;
-    if (school) byId('school-info').innerHTML = schoolCard(school, lastChecked);
+    if (school && school !== shownSchool) {
+      byId('school-info').innerHTML = schoolCard(school, lastChecked);
+      byId('school-rules').innerHTML = schoolRow(school, lastChecked);
+      byId('school-rules').open = false;
+    }
+    shownSchool = school;
     const onResults = Boolean(state.routes) && state.step === 'results';
     byId('results').hidden = !onResults;
     byId('home').hidden = onResults;
@@ -139,7 +145,7 @@ function showStrip() {
   const order = ['', 'portal', 'best'];
   const spoken = `Extra over the real rate: ${dots.map((dot) => `${dot.name} ${money(Math.round(dot.extra), state.dest)}`).join(', ')}.${gap ? ` The cheapest is ${gap.label} less than your school's portal.` : ''}`;
   const left = gap && Math.min(gap.from, gap.to);
-  box.innerHTML = `<div class="strip-head"><h3>Extra over the real rate</h3><span class="hint">${sign}0 to ${sign}${max.toLocaleString('en-CA')}</span></div>
+  box.innerHTML = `<div class="strip-head"><h2>Extra over the real rate</h2><span class="hint">${sign}0 to ${sign}${max.toLocaleString('en-CA')}</span></div>
     <div class="strip ${best && portal && !beside ? 'stacked' : ''}" role="img" aria-label="${escapeHtml(spoken)}">
       <span class="axis"></span>
       ${gap ? `<span class="gap" style="left: ${left}%; width: ${Math.abs(gap.to - gap.from)}%"></span>
@@ -163,7 +169,7 @@ function showCountryNote() {
   const box = byId('country-note');
   box.hidden = !rule;
   if (rule) {
-    box.innerHTML = `<h3>Sending from ${country}</h3><p>${escapeHtml(forDestination(rule.text, state.dest))}</p>
+    box.innerHTML = `<h2>Sending from ${country}</h2><p>${escapeHtml(forDestination(rule.text, state.dest))}</p>
       <p class="hint">Rules change, and this is not legal advice. Source: ${link(rule.source, rule.sourceName)}.</p>`;
   }
 }
@@ -180,6 +186,6 @@ function showGaps(providers) {
   const missing = gapList(providers, state.corridor, state.dest);
   const box = byId('gaps');
   box.hidden = !missing.length;
-  box.innerHTML = `<h3>What we couldn't include</h3>
-    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)}${m.source ? ` ${link(m.source, 'Where we looked')}, ${day(m.checked)}.` : ''}</li>`).join('')}</ul>`;
+  box.innerHTML = `<h2>What we couldn't include</h2>
+    <ul>${missing.map((m) => `<li><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.why)}${m.source ? ` ${link(m.source, 'Where we looked')}, <span class="nowrap">${day(m.checked)}</span>.` : ''}</li>`).join('')}</ul>`;
 }

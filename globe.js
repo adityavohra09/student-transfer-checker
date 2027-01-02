@@ -49,6 +49,7 @@ export async function mountGlobe({
   const arcs = sorted.map((o) => arcPoints(o, dest));
   const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const destPoint = vec(dest.lat, dest.lon), STOP = 11; // lines end this many pixels before the destination's dot
   let W = 0, H = 0, want = 0, shown = 0, raf = 0, last = 0, visible = true;
 
   const size = () => {
@@ -61,7 +62,8 @@ export async function mountGlobe({
 
   function draw() {
     if (!W || !H) return;
-    const p = shown, cx = W / 2, cy = H / 2 + 6, R = Math.min(W, H) * 0.42;
+    const p = shown, R = Math.min(W * 0.42, (H - 84) / 2), cx = W / 2;
+    const cy = Math.min(H / 2 + 4, H - 40 - R); // room for the lines above the globe and the count below it
     const v = ease(seg(p, 0, 0.85));
     const lat = (views.from[0] + (views.to[0] - views.from[0]) * v) * R2D;
     const lon = (views.from[1] + (views.to[1] - views.from[1]) * v) * R2D;
@@ -80,6 +82,7 @@ export async function mountGlobe({
       ctx.fillRect(s[0] - ds / 2, s[1] - ds / 2, ds, ds);
     }
     ctx.globalAlpha = 1; ctx.lineCap = 'round';
+    const d = proj(destPoint);
     let arrived = 0;
     arcs.forEach((pts, i) => {
       const t = ease(seg(p, 0.04 + i * 0.028, 0.34 + i * 0.028)); if (t <= 0) return; if (t >= 1) arrived++;
@@ -88,6 +91,15 @@ export async function mountGlobe({
       for (let k = 0; k < n; k++) {
         const s = proj(pts[k]);
         if (s[2] < -0.12) { on = false; continue; }
+        const near = Math.hypot(s[0] - d[0], s[1] - d[1]);
+        if (near < STOP && k > pts.length / 2) { // the last piece only goes as far as the ring around the dot
+          if (on && head) {
+            const from = Math.hypot(head[0] - d[0], head[1] - d[1]), part = (from - STOP) / (from - near);
+            head = [head[0] + (s[0] - head[0]) * part, head[1] + (s[1] - head[1]) * part];
+            ctx.lineTo(head[0], head[1]);
+          }
+          break;
+        }
         if (!on) { ctx.moveTo(s[0], s[1]); on = true; } else ctx.lineTo(s[0], s[1]);
         head = s;
       }
@@ -96,21 +108,26 @@ export async function mountGlobe({
       if (o[2] > 0) { ctx.fillStyle = colors.arc; ctx.beginPath(); ctx.arc(o[0], o[1], 2.8, 0, Math.PI * 2); ctx.fill(); }
       if (head && t < 1) { ctx.fillStyle = colors.text; ctx.beginPath(); ctx.arc(head[0], head[1], 3, 0, Math.PI * 2); ctx.fill(); }
     });
-    const d = proj(vec(dest.lat, dest.lon));
-    ctx.font = '600 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.font = '600 15px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
     if (d[2] > 0) {
       ctx.fillStyle = colors.arc; ctx.beginPath(); ctx.arc(d[0], d[1], 6, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = colors.bg; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.globalAlpha = seg(p, 0.3, 0.45); ctx.fillStyle = colors.text; ctx.fillText(dest.name, d[0] + 12, d[1] + 5); ctx.globalAlpha = 1;
+      // Drawn last, on the left because the lines arrive from the right, with a halo so the map never runs through it.
+      ctx.globalAlpha = seg(p, 0.3, 0.45); ctx.textAlign = 'right'; ctx.lineJoin = 'round'; ctx.lineWidth = 4;
+      ctx.strokeText(dest.name, d[0] - 12, d[1] + 5);
+      ctx.fillStyle = colors.text; ctx.fillText(dest.name, d[0] - 12, d[1] + 5); ctx.globalAlpha = 1;
     }
+    ctx.textAlign = 'center';
     ctx.globalAlpha = seg(p, 0.02, 0.12); ctx.fillStyle = colors.text;
-    ctx.fillText(label(arrived, arcs.length), 20, H - 18); ctx.globalAlpha = 1;
+    ctx.fillText(label(arrived, arcs.length), cx, cy + R + 28); ctx.globalAlpha = 1;
   }
 
   // Progress = how far the person has scrolled through `track` (0 at its top, 1 when its end reaches the bottom).
   const onScroll = () => {
     const r = track.getBoundingClientRect(), span = r.height - innerHeight;
-    want = span > 0 ? clamp(-r.top / span, 0, 1) : 1;
+    const next = span > 0 ? clamp(-r.top / span, 0, 1) : 1;
+    if (next === want) return; // nothing moved
+    want = next;
     kick();
   };
   function kick() {

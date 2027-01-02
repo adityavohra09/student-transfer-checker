@@ -13,7 +13,7 @@ export function openDetails(route, currency, row) {
   clearTimeout(closing);
   opener = row;
   byId('details-body').innerHTML = routeCard(route, currency);
-  const title = dialog.querySelector('h3');
+  const title = dialog.querySelector('h2');
   title.tabIndex = -1;
   dialog.setAttribute('aria-labelledby', title.id);
   if (!dialog.open) dialog.showModal();
