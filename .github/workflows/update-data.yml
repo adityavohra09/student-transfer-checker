@@ -3,12 +3,16 @@ name: Update prices and rates
 on:
   schedule:
     - cron: '23 3 * * *' # every day at 03:23 UTC
+    - cron: '23 15 * * *' # and again at 15:23, because GitHub sometimes starts a run hours late or not at all
   workflow_dispatch:
 
 permissions:
   contents: write
   actions: write
   issues: write
+
+# A late run can still be going when the next one starts, so they wait for each other.
+concurrency: update-data
 
 jobs:
   update:
@@ -17,6 +21,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # the newest data, even if this run had to wait
 
       # One source failing shouldn't stop the others. The last step reports it.
       - id: rates
@@ -45,12 +51,13 @@ jobs:
       - name: Save the new data and republish the site
         run: |
           if git diff --quiet -- data; then
-            echo "Nothing new today."
+            echo "Nothing has changed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update prices and rates" -- data
+          git pull --rebase # in case something else was pushed meanwhile
           git push
           # A push made by this job doesn't start other workflows, so start the publish job directly.
           # GitHub sometimes answers with a server error, so try up to three times.
@@ -64,7 +71,7 @@ jobs:
         run: |
           python3 scripts/check_stale.py > old.md
           title="Prices to check by hand"
-          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          number=$(gh issue list --state open --limit 200 --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
           if [ -s old.md ] && [ -n "$number" ]; then
             gh issue edit "$number" --body-file old.md
           elif [ -s old.md ]; then

@@ -1,7 +1,7 @@
 """Refreshes the parts of data/providers.json that may be automated.
 
 - Vietcombank publishes its rates as an XML feed for others to read ("Only one request
-  every 5 minutes"). We ask once a day.
+  every 5 minutes"). We ask twice a day.
 - World Bank Remittance Prices Worldwide (CC BY 4.0) comes out quarterly. The file is only
   downloaded when a new edition appears. The edition checked in December 2026 has no prices
   for sending money to Canada, so it adds nothing until that changes.

@@ -1,7 +1,7 @@
 """Saves today's real transfer prices to data/live-quotes.json.
 
 - Wise's public quote endpoint, which needs no key. Browsers can't call it from our
-  site, so it is fetched here once a day. Old quotes are overwritten, never kept.
+  site, so it is fetched here twice a day. Old quotes are overwritten, never kept.
 - Prices are kept apart by what the school receives: "quotes" is for CAD, "usdQuotes" for USD.
 - If WISE_API_TOKEN is set, Wise's Comparison API adds every other provider it knows.
 """
