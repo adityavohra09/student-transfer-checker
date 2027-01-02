@@ -95,6 +95,26 @@ class Page(unittest.TestCase):
             return [before, seen.at(-1)];""")
         self.assertEqual(seen, [0, 22])
 
+    def test_the_country_count_stays_in_view_on_a_phone(self):
+        for width, height in ((320, 568), (375, 667), (390, 844), (430, 932), (1280, 800)):
+            self.page.open(width=width, height=height)
+            self.page.wait("document.querySelector('#globe').ariaLabel")
+            count, at, globe, sheet = self.page.run("""const P = CanvasRenderingContext2D.prototype, text = P.fillText, arc = P.arc; let count, at, globe;
+                P.fillText = function (words, x, y) { if (/ of /.test(words)) [count, at] = [words, y]; return text.apply(this, arguments); };
+                P.arc = function (x, y, r) { if (r > 50) globe = [y - r, y + r]; return arc.apply(this, arguments); };
+                scrollTo({ top: innerWidth < 768 ? document.querySelector('#hero').offsetHeight + 24 : 700, behavior: 'instant' });
+                await new Promise((done) => setTimeout(done, 1800));
+                const top = document.querySelector('#globe').getBoundingClientRect().top;
+                return [count, at, globe, document.querySelector('.sheet').getBoundingClientRect().top - top];""")
+            self.assertEqual(count, "22 of 22 countries")
+            if width < 768:
+                self.assertGreaterEqual(at, 26, width)  # clear of the button and the tabs above it
+                self.assertLess(globe[1], sheet, width)
+                self.assertLess(at, globe[0] - 0.2 * (globe[1] - globe[0]) / 2, width)  # above the globe and its lines
+                self.assertLess(at, sheet, width)
+            else:
+                self.assertGreater(at, globe[1])
+
     def test_the_table_heading_is_on_one_line(self):
         self.page.open("#laurier", 1280)
         self.page.run(SEARCH.replace("SCHOOL", "'laurier'"))

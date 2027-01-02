@@ -49,6 +49,7 @@ export async function mountGlobe({
   colors = { dot: '#111111', arc: '#3D63FF', text: '#111111', body: 'rgba(17,17,17,0.06)', bg: '#FFFFFF' },
   views = { from: [24, 92], to: [36, -40] }, // [lat, lon] the globe faces at the start and at the end
   covered = () => false, // true when nobody can see the globe, so it finishes at once
+  countAbove = () => false, // puts the count above the globe and its lines, instead of below
   label = (arrived, total) => `${arrived} of ${total} countries`,
 }) {
   const raw = await (await fetch(dotsUrl)).json(); // [lat*10, lon*10, ...]
@@ -72,8 +73,11 @@ export async function mountGlobe({
 
   function draw() {
     if (!W || !H) return;
-    const p = shown, R = Math.min(W * 0.42, (H - 84) / 2), cx = W / 2;
-    const cy = Math.min(H / 2 + 4, H - 40 - R); // room for the lines above the globe and the count below it
+    const p = shown, above = countAbove(), cx = W / 2;
+    // Room for the lines, which never rise above 1.26 of the globe, and for the count: above them, or under the globe.
+    const R = Math.min(W * 0.42, above ? (H - 62) / 2.26 : (H - 84) / 2);
+    const spare = (H - 62 - R * 2.26) / 2;
+    const cy = above ? spare + 36 + R * 1.26 : Math.min(H / 2 + 4, H - 40 - R);
     const v = ease(seg(p, 0, 0.85));
     const lat = (views.from[0] + (views.to[0] - views.from[0]) * v) * R2D;
     const lon = (views.from[1] + (views.to[1] - views.from[1]) * v) * R2D;
@@ -130,7 +134,7 @@ export async function mountGlobe({
     }
     ctx.textAlign = 'center';
     ctx.globalAlpha = seg(p, 0.02, 0.12); ctx.fillStyle = colors.text;
-    ctx.fillText(label(arrived, arcs.length), cx, cy + R + 28); ctx.globalAlpha = 1;
+    ctx.fillText(label(arrived, arcs.length), cx, above ? spare + 27 : cy + R + 28); ctx.globalAlpha = 1;
   }
 
   // Progress = how far the person has scrolled through `track` (0 at its top, 1 when its end reaches the bottom).

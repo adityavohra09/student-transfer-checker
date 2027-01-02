@@ -24,7 +24,7 @@ export function setupGlobe(views) {
         canvas.setAttribute('aria-label', `Globe with lines from ${origins.length} countries arriving in ${dest.name}.`);
         stop();
         stop = () => {};
-        const stopThis = await mountGlobe({ canvas, track: { getBoundingClientRect: trackBox }, origins, dest, covered });
+        const stopThis = await mountGlobe({ canvas, track: { getBoundingClientRect: trackBox }, origins, dest, covered, countAbove: isPhone });
         if (turn === latest) stop = stopThis;
         else stopThis(); // the destination changed again while this one was loading
       };
@@ -51,15 +51,16 @@ export function globeDistance({ isLaptop, heroHeight, formBottom, screen, canScr
   return Math.max(0, Math.min(wanted, screen * 0.9, canScroll));
 }
 
-// On a phone the white sheet slides up over the globe.
+const isPhone = () => !matchMedia('(min-width: 768px)').matches;
+
+// On a phone the white sheet slides up over the globe. It would hide a count below the globe, so that goes above.
 function covered() {
-  return !matchMedia('(min-width: 768px)').matches
-    && document.querySelector('.sheet').getBoundingClientRect().top <= byId('globe').getBoundingClientRect().top;
+  return isPhone() && document.querySelector('.sheet').getBoundingClientRect().top <= byId('globe').getBoundingClientRect().top;
 }
 
 function trackBox() {
   const distance = globeDistance({
-    isLaptop: matchMedia('(min-width: 768px)').matches,
+    isLaptop: !isPhone(),
     heroHeight: byId('hero').offsetHeight,
     formBottom: byId('search-box').getBoundingClientRect().bottom + scrollY,
     screen: innerHeight,
